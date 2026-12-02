@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sketchwerx Studio v1.7</title>
+<title>Sketchwerx Studio v1.9</title>
 <style>
   :root {
     --bg-app: #191c21;
@@ -16,6 +16,7 @@
     --accent: #3b82f6;
     --accent-warm: #f59e0b;
     --danger: #ef4444;
+    --top-offset: 38px;
   }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body {
@@ -31,7 +32,7 @@
     position: fixed; top: 0; left: 0; right: 0; height: 38px;
     background: var(--bg-header); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; padding: 0 10px; gap: 6px;
-    z-index: 2000;
+    z-index: 2100;
   }
   .brand {
     font-weight: 800; letter-spacing: 0.6px; color: #fff;
@@ -51,6 +52,11 @@
   }
   .menu-btn:hover, .top-btn:hover { background: var(--bg-panel-alt); border-color: var(--border); }
   .top-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .top-btn.light-active {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border-color: #fcd34d; color: #fff;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+  }
   .dropdown {
     display: none; position: absolute; top: 34px; left: 0; min-width: 225px;
     background: #23272f; border: 1px solid #4b5362; border-radius: 7px;
@@ -74,9 +80,101 @@
     color: var(--text-dim); cursor: pointer;
   }
 
+  /* Dockable & Movable Tools Toolbar (Defaults to Left Side, Can Dock Left, Right, Top, Bottom, or Float Anywhere) */
+  #toolsIsland {
+    position: fixed;
+    top: 48px; left: 10px;
+    background: rgba(35, 39, 48, 0.97);
+    border: 1px solid #4a5364;
+    border-radius: 9px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    z-index: 2050;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.15s;
+  }
+  #toolsIsland .island-head {
+    height: 26px; background: #1c2026; border-bottom: 1px solid var(--border);
+    border-radius: 8px 8px 0 0; padding: 0 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    cursor: grab; font-weight: 700; font-size: 10.5px; color: #cbd5e1;
+  }
+  #toolsIsland .island-head:active { cursor: grabbing; }
+  .dock-quick-btns {
+    display: flex; align-items: center; gap: 2px;
+  }
+  .dock-mini {
+    background: #2b313c; border: 1px solid #434c5c; color: #9aa3b2;
+    font-size: 9px; padding: 1px 4px; border-radius: 3px; cursor: pointer; line-height: 1.2;
+  }
+  .dock-mini:hover, .dock-mini.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+  #toolsGrid {
+    padding: 6px;
+    display: grid;
+    gap: 5px;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+  /* Vertical / Left / Right / Floating Modes */
+  #toolsIsland.orient-vertical #toolsGrid {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--tool-rows, 10), 38px);
+    max-height: calc(100vh - 96px);
+  }
+  /* Horizontal Top / Bottom Dock Modes */
+  #toolsIsland.orient-horizontal {
+    border-radius: 0;
+    border-left: none; border-right: none;
+  }
+  #toolsIsland.orient-horizontal .island-head {
+    border-radius: 0;
+  }
+  #toolsIsland.orient-horizontal #toolsGrid {
+    display: flex; flex-wrap: wrap; align-items: center;
+  }
+  #toolsIsland.dock-left {
+    left: 0 !important; top: 38px !important; bottom: 0 !important; right: auto !important;
+    border-radius: 0; border-left: none; border-top: none; border-bottom: none;
+  }
+  #toolsIsland.dock-left .island-head { border-radius: 0; }
+  #toolsIsland.dock-right {
+    right: 0 !important; top: 38px !important; bottom: 0 !important; left: auto !important;
+    border-radius: 0; border-right: none; border-top: none; border-bottom: none;
+  }
+  #toolsIsland.dock-right .island-head { border-radius: 0; }
+  #toolsIsland.dock-top {
+    left: 0 !important; right: 0 !important; top: 38px !important; bottom: auto !important;
+  }
+  #toolsIsland.dock-bottom {
+    left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+  }
+
+  /* Magnetic Edge Snap Preview Ghost */
+  #dockSnapGhost {
+    display: none; position: fixed; z-index: 2040; pointer-events: none;
+    background: rgba(56, 189, 248, 0.18); border: 2px dashed #38bdf8;
+    border-radius: 6px;
+  }
+
+  .tool-btn {
+    width: 38px; height: 38px; flex-shrink: 0; border-radius: 8px;
+    background: #2b313b; border: 1.5px solid #444d5e;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: transform 0.06s, border-color 0.1s, background 0.1s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .tool-btn:hover { border-color: #7dd3fc; background: #363e4b; transform: translateY(-1px); }
+  .tool-btn.active {
+    background: #1e3a5f; border-color: #38bdf8;
+    box-shadow: 0 0 0 1.5px #38bdf8, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .tool-btn svg { width: 25px; height: 25px; pointer-events: none; }
+
   /* Viewport & Stage */
   #viewport {
-    position: fixed; top: 38px; left: 0; right: 0; bottom: 0;
+    position: fixed; top: var(--top-offset); left: 0; right: 0; bottom: 0;
     overflow: hidden; background: radial-gradient(circle at center, #22262e 0%, #16181d 100%);
     cursor: crosshair;
   }
@@ -113,73 +211,62 @@
   .island.collapsed .island-body { display: none; }
   .island.collapsed { width: auto !important; }
 
-  /* Unified Dynamic Multi-Column Tools Toolbar (Combines all Drawing Nibs & Utility Tools) */
-  #toolsIsland { top: 48px; left: 10px; width: auto; }
-  .unified-tools-wrap {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 5px;
-    padding: 6px;
-    max-height: calc(100vh - 185px);
-    background: #23272f;
-    border-radius: 0 0 8px 8px;
-  }
-  .tool-btn {
-    width: 40px; height: 40px; flex-shrink: 0; border-radius: 7px;
-    background: #d8dce3; border: 2px solid #4a5262;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; position: relative; transition: transform 0.06s, border-color 0.1s;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
-  }
-  .tool-btn.util-tool {
-    background: #2b303a; border-color: #3f4654;
-    box-shadow: none;
-  }
-  .tool-btn:hover { border-color: #38bdf8; background: #e8ecf2; }
-  .tool-btn.util-tool:hover { background: #343b48; border-color: #7dd3fc; }
-  .tool-btn.active {
-    background: #ffffff; border-color: #1d4ed8;
-    box-shadow: 0 0 0 2px #38bdf8, inset 0 1px 0 #fff;
-  }
-  .tool-btn.util-tool.active {
-    background: #1e3a5f; border-color: #38bdf8;
-    box-shadow: inset 0 0 0 1px #38bdf8, 0 2px 8px rgba(56,189,248,0.28);
-  }
-  .tool-btn svg { width: 27px; height: 27px; pointer-events: none; }
-
-  /* Layers Island */
-  #layersIsland { top: 48px; left: 118px; width: 210px; }
+  /* Layers Island (Multi-Select Shift+Click, Duplicate, Delete, Drag-and-Drop Reorder & Light Table Indicator) */
+  #layersIsland { top: 48px; left: 114px; width: 232px; }
   .layers-actions {
-    display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--border);
   }
   .mini-btn {
-    flex: 1; background: #2f3540; border: 1px solid #454d5c; color: var(--text);
-    border-radius: 5px; padding: 4px 6px; font-size: 11px; cursor: pointer;
+    flex: 1 1 auto; background: #2f3540; border: 1px solid #454d5c; color: var(--text);
+    border-radius: 5px; padding: 4px 6px; font-size: 10.5px; cursor: pointer; text-align: center;
   }
-  .mini-btn:hover { background: #3b4250; }
+  .mini-btn:hover { background: #3b4250; border-color: #7dd3fc; }
+  .mini-btn.danger:hover { background: #7f1d1d; border-color: #f87171; color: #fff; }
   .layer-op-row {
     display: flex; align-items: center; gap: 6px; padding: 6px 8px;
     border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
   }
   .layer-op-row input[type=range] { flex: 1; accent-color: #38bdf8; }
-  #layerList { max-height: 210px; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
-  .layer-row {
-    display: flex; align-items: center; gap: 6px; padding: 6px 7px;
-    background: #2b303a; border: 1px solid #3d4452; border-radius: 6px; cursor: pointer;
+  .layer-hint-bar {
+    padding: 3px 8px; background: #1b1f25; border-bottom: 1px solid #2d333f;
+    font-size: 9.5px; color: #8c96a6; display: flex; justify-content: space-between;
   }
-  .layer-row.active { background: #1e3a5f; border-color: #38bdf8; }
+  #layerList { max-height: 235px; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
+  .layer-row {
+    display: flex; align-items: center; gap: 5px; padding: 6px 7px;
+    background: #2b303a; border: 1px solid #3d4452; border-radius: 6px; cursor: pointer;
+    position: relative; transition: background 0.08s, border-color 0.08s;
+  }
+  .layer-row.selected {
+    background: #243b55; border-color: #60a5fa;
+  }
+  .layer-row.active {
+    background: #1e3a5f; border-color: #38bdf8;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+  .layer-row.drag-over-top {
+    border-top: 2.5px solid #38bdf8;
+  }
+  .layer-row.drag-over-bottom {
+    border-bottom: 2.5px solid #38bdf8;
+  }
+  .layer-grip {
+    color: #64748b; font-size: 11px; cursor: grab; padding-right: 2px;
+  }
   .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
   .ref-badge {
     font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px;
     background: #78350f; color: #fde68a; border: 1px solid #f59e0b;
   }
+  .lt-dim-badge {
+    font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px;
+    background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5);
+  }
   .icon-tiny {
     background: transparent; border: none; color: var(--text-dim); cursor: pointer;
-    padding: 2px 4px; font-size: 12px; border-radius: 4px;
+    padding: 2px 3px; font-size: 11.5px; border-radius: 4px;
   }
-  .icon-tiny:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .icon-tiny:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
   /* Dynamic Tool Properties & Presets Island */
   #propsIsland { top: 48px; right: 10px; width: 320px; }
@@ -233,7 +320,7 @@
   .sbp-preset-btns button:hover { background: #3c3c3c; }
 
   .sbp-grid-well {
-    background: #141414; border: 1px solid #262626; height: 120px;
+    background: #141414; border: 1px solid #262626; height: 115px;
     overflow-y: auto; padding: 2px;
   }
   .sbp-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
@@ -268,7 +355,7 @@
   .tp-note { font-size: 11px; color: #9aa3b2; line-height: 1.35; background: #1e2228; padding: 7px; border-radius: 6px; border: 1px solid #38404e; }
 
   /* Color Editor Island */
-  #colorIsland { top: 365px; right: 10px; width: 320px; max-height: calc(100vh - 375px); overflow-y: auto; }
+  #colorIsland { top: 370px; right: 10px; width: 320px; max-height: calc(100vh - 380px); overflow-y: auto; }
   .color-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
   .wheel-top-row { display: flex; gap: 10px; align-items: center; width: 100%; }
   #colorWheel { cursor: crosshair; border-radius: 50%; flex-shrink: 0; }
@@ -321,9 +408,9 @@
   .lt-row input[type=range] { flex: 1; accent-color: #38bdf8; height: 5px; }
   .lt-row span:last-child { width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: #94a3b8; }
 
-  /* Brush Properties Pop-Up Window (Double-Click any Brush Tool) */
+  /* Brush Properties Pop-Up Window */
   #brushEditorModal {
-    display: none; position: fixed; top: 68px; left: 345px; width: 410px;
+    display: none; position: fixed; top: 68px; left: 360px; width: 410px;
     background: #363636; border: 1px solid #595959; border-radius: 8px;
     box-shadow: 0 22px 60px rgba(0,0,0,0.82); z-index: 3200; color: #e2e2e2;
   }
@@ -411,14 +498,56 @@
   }
   .lagoon-btn:hover { background: #2563eb; border-color: #93c5fd; }
 
-  /* Brush Puck */
+  /* 1-Inch (96px) Teardrop Floating Brush Puck */
   #brushPuck {
-    position: fixed; left: 108px; bottom: 16px; width: 46px; height: 46px;
-    border-radius: 50%; background: radial-gradient(circle, #3b4252 0%, #1e222a 100%);
-    border: 2px solid #64748b; box-shadow: 0 6px 18px rgba(0,0,0,0.6);
-    z-index: 1300; cursor: move; display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; color: #e2e8f0;
+    position: fixed; left: 114px; bottom: 18px;
+    width: 96px; height: 96px;
+    border-radius: 50% 14px 50% 50%;
+    background: #eceef2;
+    border: 2px solid #8c939e;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 1px 0 #ffffff;
+    z-index: 1350;
+    display: flex; align-items: center; justify-content: center;
+    cursor: ew-resize;
+    transition: border-color 0.12s, box-shadow 0.12s;
   }
+  #brushPuck.scrubbing {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.4), 0 10px 26px rgba(0,0,0,0.65);
+  }
+  .puck-inner-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e4e7ec 0%, #d5d9e0 100%);
+    border: 1.5px solid #9aa1ac;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.16);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none; position: relative;
+  }
+  #puckNibDot {
+    border-radius: 50%;
+    background: #1e293b;
+    max-width: 54px; max-height: 54px;
+    min-width: 3px; min-height: 3px;
+    transition: width 0.04s, height 0.04s;
+  }
+  #puckSizeLabel {
+    position: absolute; bottom: 6px;
+    font-size: 9.5px; font-weight: 800; color: #334155;
+    font-variant-numeric: tabular-nums;
+  }
+  .puck-arrows {
+    position: absolute; top: 6px;
+    font-size: 8.5px; font-weight: 700; color: #64748b; letter-spacing: 1px;
+  }
+  #puckMoveHandle {
+    position: absolute; top: 6px; right: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #c5cad3; border: 1.5px solid #8a919c;
+    cursor: grab; z-index: 2;
+  }
+  #puckMoveHandle:hover { background: #93c5fd; border-color: #1d4ed8; }
+  #puckMoveHandle:active { cursor: grabbing; }
 
   /* 16-Point Warp HUD */
   #warpHud {
@@ -490,9 +619,9 @@
 <body>
 
 <div id="topbar">
-  <div class="brand"><span class="brand-dot"></span>SKETCHWERX <span class="brand-ver">v1.7</span></div>
+  <div class="brand"><span class="brand-dot"></span>SKETCHWERX <span class="brand-ver">v1.9</span></div>
 
-  <!-- Clean File Menu (Document I/O Only — No Tools) -->
+  <!-- Clean File Menu -->
   <div class="menu-wrap">
     <button class="menu-btn" data-menu="fileMenu">File ▾</button>
     <div class="dropdown" id="fileMenu">
@@ -520,6 +649,7 @@
     <button class="menu-btn" data-menu="windowMenu">Window ▾</button>
     <div class="dropdown" id="windowMenu">
       <button class="drop-item" data-toggle-island="toolsIsland">Toggle Tools Toolbar</button>
+      <button class="drop-item" id="actTogglePuck">Toggle 1" Brush Puck</button>
       <button class="drop-item" data-toggle-island="layersIsland">Toggle Layers Island</button>
       <button class="drop-item" data-toggle-island="propsIsland">Toggle Tool Properties</button>
       <button class="drop-item" data-toggle-island="colorIsland">Toggle Color Editor</button>
@@ -542,10 +672,186 @@
     Import Ref
   </button>
 
+  <!-- Optional Light Table Toggle Button -->
+  <button class="top-btn" id="btnLightTable" data-tip="Light Table Mode" data-kbd="L" data-desc="When active, keeps your currently active drawing layer at 100% opacity while dimming all other visible layers to 50% opacity for clean tracing and animation.">
+    <svg width="15" height="15" viewBox="0 0 24 24"><path d="M9 21h6m-5-3h4m-2-15a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Light Table
+  </button>
+
   <button class="top-btn" id="btnSymmetry" data-tip="Mirror Symmetry" data-kbd="M" data-desc="Cycle Off, Vertical, Horizontal, and Quad live drawing symmetry.">Sym: Off</button>
 
   <div class="spacer"></div>
   <div class="zoom-pill" id="zoomReadout" title="Click to fit stage (100%)">100%</div>
+</div>
+
+<!-- Magnetic Edge Snap Ghost for Dockable Tools Toolbar -->
+<div id="dockSnapGhost"></div>
+
+<!-- Dockable & Movable Tools Toolbar (Starts on Left Side; Drag Header to Float or Snap Left/Right/Top/Bottom) -->
+<div id="toolsIsland" class="orient-vertical">
+  <div class="island-head" id="toolsDragHead">
+    <span>Tools</span>
+    <div class="dock-quick-btns">
+      <button class="dock-mini active" data-dock="left" title="Dock Left">L</button>
+      <button class="dock-mini" data-dock="right" title="Dock Right">R</button>
+      <button class="dock-mini" data-dock="top" title="Dock Top">T</button>
+      <button class="dock-mini" data-dock="bottom" title="Dock Bottom">B</button>
+    </div>
+  </div>
+  <div id="toolsGrid">
+    <!-- 1. Sharp Graphite Pencil (Vibrant Amber-Cedar & Silver Ferrule) -->
+    <button class="tool-btn active" data-tool="pencil" data-tip="Graphite Pencil" data-kbd="P" data-desc="Crisp cedar-and-graphite pencil. Double-click to open Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M10 29 L10 15 L16 4 L22 15 L22 29 Z" fill="#f59e0b"/>
+        <path d="M10 15 L16 4 L22 15 Q16 17 10 15 Z" fill="#fde68a"/>
+        <path d="M14 8 L16 4 L18 8 Z" fill="#1e293b"/>
+        <rect x="10" y="24" width="12" height="5" rx="1" fill="#f472b6"/>
+        <rect x="10" y="22" width="12" height="2.5" fill="#cbd5e1"/>
+      </svg>
+    </button>
+    <!-- 2. Graphite-Airbrush Hybrid (Crimson Handle, Gold Ferrule, Cyan Mist Tip) -->
+    <button class="tool-btn" data-tool="brush" data-tip="Graphite-Airbrush" data-kbd="B" data-desc="Dense dark center core with smooth radial halo and outward micro-spatter (no paper grain). Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M21 4 L28 11 L15 24 L8 17 Z" fill="#ef4444"/>
+        <path d="M15 24 L8 17 L6 20 L12 26 Z" fill="#fbbf24"/>
+        <path d="M6 20 C3 23 3 28 3 29 C4 29 9 29 12 26 Z" fill="#38bdf8"/>
+      </svg>
+    </button>
+    <!-- 3. Soft Airbrush (Sky-Blue Body, Gold Trigger, Cyan Mist Cone) -->
+    <button class="tool-btn" data-tool="airbrush" data-tip="Soft Airbrush" data-kbd="A" data-desc="Chrome-and-azure airbrush with ultra-smooth radial mist spray. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M12 12 L3 7 L3 17 Z" fill="#38bdf8" opacity="0.75"/>
+        <rect x="11" y="9" width="17" height="6" rx="3" fill="#0ea5e9"/>
+        <rect x="16" y="6" width="4" height="3" rx="1" fill="#fbbf24"/>
+        <rect x="17" y="15" width="6" height="11" rx="2" fill="#64748b"/>
+      </svg>
+    </button>
+    <!-- 4. Chisel Marker (Emerald Barrel, Silver Collar, Bright Chisel Nib) -->
+    <button class="tool-btn" data-tool="marker" data-tip="Chisel Marker" data-kbd="K" data-desc="Broad angled felt-tip marker with translucent layering. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M12 8 L20 4 L20 12 L12 12 Z" fill="#34d399"/>
+        <rect x="10" y="12" width="12" height="4" fill="#cbd5e1"/>
+        <rect x="8" y="16" width="16" height="12" rx="2" fill="#10b981"/>
+      </svg>
+    </button>
+    <!-- 5. Chisel Calligrapher (Violet Barrel, Gold Chisel Nib) -->
+    <button class="tool-btn" data-tool="chisel" data-tip="Chisel Calligrapher" data-kbd="C" data-desc="Sharp angled chisel nib for architectural lines and bold strokes. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M11 9 L21 4 L21 15 L11 15 Z" fill="#fbbf24"/>
+        <rect x="10" y="15" width="12" height="13" rx="1.5" fill="#8b5cf6"/>
+      </svg>
+    </button>
+    <!-- 6. Technical Ink Pen (Cyan Barrel, Gold Collar, Steel Needle Tip) -->
+    <button class="tool-btn" data-tool="techpen" data-tip="Technical Ink Pen" data-kbd="T" data-desc="Consistent solid ink line for clean inking and borders. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M11 16 L16 6 L21 16 Z" fill="#e2e8f0"/>
+        <line x1="16" y1="3" x2="16" y2="7" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+        <rect x="10" y="16" width="12" height="3" fill="#fbbf24"/>
+        <rect x="10" y="19" width="12" height="9" rx="1" fill="#0284c7"/>
+      </svg>
+    </button>
+    <!-- 7. Round Sable Brush (Warm Red-Sable Tuft, Gold Ferrule, Teal Handle) -->
+    <button class="tool-btn" data-tool="sable" data-tip="Sable Round Brush" data-kbd="R" data-desc="Tapered natural sable brush with rich pressure swell. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 3 C20 10 21 15 20 18 L12 18 C11 15 12 10 16 3 Z" fill="#d97706"/>
+        <rect x="12" y="18" width="8" height="3.5" fill="#fde047"/>
+        <rect x="12" y="21.5" width="8" height="7.5" rx="1" fill="#14b8a6"/>
+      </svg>
+    </button>
+    <!-- 8. Sumi Ink Brush (Vermilion Bamboo Handle, Glossy Ink Tip) -->
+    <button class="tool-btn" data-tool="sumi" data-tip="Sumi Ink Brush" data-kbd="S" data-desc="High-contrast expressive ink brush with dry spatter edges. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 3 C19.5 10 20.5 14 19 18 L13 18 C11.5 14 12.5 10 16 3 Z" fill="#f8fafc"/>
+        <path d="M16 3 C18 7 18.5 10 17.5 12 L14.5 12 C13.5 10 14 7 16 3 Z" fill="#0f172a"/>
+        <rect x="12" y="18" width="8" height="11" rx="1" fill="#dc2626"/>
+      </svg>
+    </button>
+    <!-- 9. Fountain Nib Pen (Gold Nib, Indigo Grip) -->
+    <button class="tool-btn" data-tool="fountain" data-tip="Fountain Nib Pen" data-kbd="F" data-desc="Flexible split-nib comic inker with dramatic thick-to-thin line weight. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 3 L22 15 L19 24 L13 24 L10 15 Z" fill="#fbbf24"/>
+        <line x1="16" y1="3" x2="16" y2="15" stroke="#78350f" stroke-width="1.5"/>
+        <circle cx="16" cy="15" r="1.7" fill="#78350f"/>
+        <rect x="11" y="24" width="10" height="4" rx="1.5" fill="#6366f1"/>
+      </svg>
+    </button>
+    <!-- 10. Soft Blender (Sky Blue Dome) -->
+    <button class="tool-btn" data-tool="smudge" data-tip="Soft Blender" data-kbd="U" data-desc="Feathered translucent wash blender for smooth tonal transitions. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 5 C21 5 25 22 25 26 L7 26 C7 22 11 5 16 5 Z" fill="#38bdf8"/>
+        <path d="M16 5 C19 5 21 15 21 20 L11 20 C11 15 13 5 16 5 Z" fill="#bae6fd"/>
+      </svg>
+    </button>
+    <!-- 11. Water Wash Drop (Aqua & Cobalt Droplet) -->
+    <button class="tool-btn" data-tool="watercolor" data-tip="Water Wash" data-kbd="Y" data-desc="Transparent wet-edge wash brush for soft shading. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M16 4 C22 12 24 18 24 22 A8 8 0 0 1 8 22 C8 18 10 12 16 4 Z" fill="#0ea5e9"/>
+        <ellipse cx="13.5" cy="20" rx="2.2" ry="4" fill="#bae6fd" transform="rotate(-15 13.5 20)"/>
+      </svg>
+    </button>
+    <!-- 12. Tortillon Blending Stump (Teal & Mint Paper Cone) -->
+    <button class="tool-btn" data-tool="stump" data-tip="Tortillon Blending Stump" data-kbd="N" data-desc="Pointed paper blending stump for tight graphite shading. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <polygon points="16,4 24,27 8,27" fill="#2dd4bf"/>
+        <polygon points="16,4 20,16 12,16" fill="#ccfbf1"/>
+      </svg>
+    </button>
+    <!-- 13. Hard Block Eraser (Coral-Pink Eraser with Navy Sleeve) -->
+    <button class="tool-btn" data-tool="hardEraser" data-tip="Hard Block Eraser" data-kbd="Shift+E" data-desc="Crisp vinyl block eraser for clean sharp edges. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <rect x="8" y="6" width="16" height="9" rx="1.5" fill="#fb7185"/>
+        <rect x="7" y="14" width="18" height="14" rx="2" fill="#3b82f6"/>
+      </svg>
+    </button>
+    <!-- 14. Soft Kneaded Eraser (Lavender Dome with Sky Sleeve) -->
+    <button class="tool-btn" data-tool="eraser" data-tip="Soft Kneaded Eraser" data-kbd="E" data-desc="Rounded soft-edged eraser that lifts graphite gently. Double-click for Brush Properties.">
+      <svg viewBox="0 0 32 32">
+        <path d="M8 15 Q8 7 16 7 Q24 7 24 15 Z" fill="#f472b6"/>
+        <rect x="7" y="14" width="18" height="14" rx="2" fill="#0ea5e9"/>
+      </svg>
+    </button>
+    <!-- 15. Paint Bucket Fill (Gold Handle, Silver Bucket, Cyan Pour) -->
+    <button class="tool-btn" data-tool="fill" data-tip="Paint Bucket Fill" data-kbd="G" data-desc="Flood-fill areas with Line Edge Expand control so color tucks cleanly under line art without a white halo.">
+      <svg viewBox="0 0 32 32">
+        <path d="M14 6 L23 15 L14 24 L5 15 Z" fill="#94a3b8"/>
+        <path d="M23 15 C26 18 27 22 25 25 C23 27 21 24 23 15 Z" fill="#38bdf8"/>
+        <path d="M10 10 L14 4 L18 10" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+      </svg>
+    </button>
+    <!-- 16. Magic Wand (Amber Wand, Gold Tip, Cyan Sparkles) -->
+    <button class="tool-btn" data-tool="wand" data-tip="Magic Wand (Contiguous)" data-kbd="W" data-desc="Select connected pixels of matching color, then tweak Hue/Sat/Lightness in the Color Editor.">
+      <svg viewBox="0 0 32 32">
+        <line x1="6" y1="26" x2="21" y2="11" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="21" y1="11" x2="25" y2="7" stroke="#fef08a" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M25 3 v4 M29 7 h-4 M19 4 l2 2 M28 12 l-2 -2" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <!-- 17. Select by Color (Coral, Emerald & Cyan Linked Nodes) -->
+    <button class="tool-btn" data-tool="selectColor" data-tip="Select by Color (Global)" data-kbd="Shift+W" data-desc="Select every matching pixel across the entire active layer at once.">
+      <svg viewBox="0 0 32 32">
+        <circle cx="11" cy="11" r="5.5" fill="#f43f5e" stroke="#fff" stroke-width="1.3"/>
+        <circle cx="22" cy="13" r="4.5" fill="#f43f5e" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/>
+        <circle cx="14" cy="22" r="5" fill="#f43f5e" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/>
+      </svg>
+    </button>
+    <!-- 18. 16-Point Warp Lattice (Cyan Bezier Grid + Gold/Red Center Pivot) -->
+    <button class="tool-btn" data-tool="warp" data-tip="16-Point Warp Lattice" data-kbd="Ctrl+T" data-desc="4x4 bicubic mesh warp with Perspective, Skew, Flop H/V, and draggable Center Pivot.">
+      <svg viewBox="0 0 32 32">
+        <path d="M5 7 Q16 3 27 7 Q24 16 27 25 Q16 29 5 25 Q8 16 5 7 Z" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="16" y1="5" x2="16" y2="27" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="6" y1="16" x2="26" y2="16" stroke="#94a3b8" stroke-width="1.4"/>
+        <circle cx="16" cy="16" r="3.6" fill="#fbbf24" stroke="#ef4444" stroke-width="1.5"/>
+      </svg>
+    </button>
+    <!-- 19. Color Eyedropper (Crimson Bulb, Glass Pipette, Cyan Drop) -->
+    <button class="tool-btn" data-tool="eyedropper" data-tip="Color Eyedropper" data-kbd="I" data-desc="Sample any color directly from your stage or reference art.">
+      <svg viewBox="0 0 32 32">
+        <path d="M21 4 C24 4 28 8 28 11 L24 15 L17 8 Z" fill="#ef4444"/>
+        <path d="M17 8 L24 15 L11 28 L5 27 L4 21 Z" fill="#bae6fd"/>
+        <circle cx="6" cy="26" r="2.2" fill="#38bdf8"/>
+      </svg>
+    </button>
+  </div>
 </div>
 
 <!-- Main Drawing Viewport -->
@@ -556,98 +862,14 @@
   </div>
 </div>
 
-<!-- Unified Tools Toolbar (Combines all Drawing Nibs & Utility Tools — Dynamically Wraps into Extra Columns when Screen Height Requires) -->
-<div class="island" id="toolsIsland">
-  <div class="island-head"><span>Tools</span><button class="island-toggle" data-collapse="toolsIsland">▾</button></div>
-  <div class="island-body">
-    <div class="unified-tools-wrap" id="unifiedToolsGrid">
-      <!-- 1. Sharp Graphite Pencil -->
-      <button class="tool-btn active" data-tool="pencil" data-tip="Graphite Pencil" data-kbd="P" data-desc="Crisp cedar-and-graphite pencil. Double-click to open Brush Properties window.">
-        <svg viewBox="0 0 32 32"><path d="M10 29 L10 15 L16 4 L22 15 L22 29 Z" fill="#1e293b"/><path d="M10 15 L16 4 L22 15 Q16 17 10 15 Z" fill="#e7cfa8"/><path d="M14 8 L16 4 L18 8 Z" fill="#0f172a"/><rect x="13" y="16" width="6" height="13" fill="#475569"/></svg>
-      </button>
-      <!-- 2. Graphite-Airbrush Hybrid -->
-      <button class="tool-btn" data-tool="brush" data-tip="Graphite-Airbrush" data-kbd="B" data-desc="Dense dark center core with smooth radial halo and outward micro-spatter (no paper grain). Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M5 11 Q12 6 17 11 T28 11 Q21 16 15 11 T5 11 Z" fill="#0f172a"/><rect x="6" y="21" width="20" height="3" rx="1.5" fill="#475569"/><rect x="18" y="18" width="4" height="9" rx="1" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/></svg>
-      </button>
-      <!-- 3. Chrome Airbrush -->
-      <button class="tool-btn" data-tool="airbrush" data-tip="Soft Airbrush" data-kbd="A" data-desc="Chrome airbrush with ultra-smooth radial mist spray. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M13 5 h6 l2 6 h-10 z" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/><rect x="9" y="11" width="14" height="5" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/><rect x="8" y="16" width="16" height="12" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/><circle cx="16" cy="22" r="3" fill="#38bdf8"/></svg>
-      </button>
-      <!-- 4. Chisel Felt Marker -->
-      <button class="tool-btn" data-tool="marker" data-tip="Chisel Marker" data-kbd="K" data-desc="Broad angled felt-tip marker with translucent layering. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M12 7 L20 4 L20 12 L12 12 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/><rect x="10" y="12" width="12" height="5" fill="#1e293b"/><rect x="8" y="17" width="16" height="12" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/></svg>
-      </button>
-      <!-- 5. Broad Chisel Pen -->
-      <button class="tool-btn" data-tool="chisel" data-tip="Chisel Calligrapher" data-kbd="C" data-desc="Sharp angled chisel nib for architectural lines and bold strokes. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M11 8 L21 4 L21 15 L11 15 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/><rect x="10" y="15" width="12" height="13" rx="1" fill="#1e293b"/></svg>
-      </button>
-      <!-- 6. Technical Rollerball Pen -->
-      <button class="tool-btn" data-tool="techpen" data-tip="Technical Ink Pen" data-kbd="T" data-desc="Consistent solid ink line for clean inking and borders. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M11 16 L16 5 L21 16 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/><circle cx="16" cy="5" r="1.5" fill="#0f172a"/><rect x="10" y="16" width="12" height="12" fill="#1e293b"/></svg>
-      </button>
-      <!-- 7. Round Watercolor / Sable Brush -->
-      <button class="tool-btn" data-tool="sable" data-tip="Sable Round Brush" data-kbd="R" data-desc="Tapered natural sable brush with rich pressure swell. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M16 3 C20 10 21 15 20 19 L12 19 C11 15 12 10 16 3 Z" fill="#a89882" stroke="#475569" stroke-width="1.1"/><rect x="12" y="19" width="8" height="10" fill="#94a3b8" stroke="#334155" stroke-width="1.1"/></svg>
-      </button>
-      <!-- 8. Sumi Ink Brush -->
-      <button class="tool-btn" data-tool="sumi" data-tip="Sumi Ink Brush" data-kbd="S" data-desc="High-contrast expressive ink brush with dry spatter edges. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M16 4 C19 10 20 15 19 18 L13 18 C12 15 13 10 16 4 Z" fill="#0f172a"/><rect x="12" y="18" width="8" height="11" fill="#1e293b"/></svg>
-      </button>
-      <!-- 9. Fountain Nib Inker -->
-      <button class="tool-btn" data-tool="fountain" data-tip="Fountain Nib Pen" data-kbd="F" data-desc="Flexible split-nib comic inker with dramatic thick-to-thin line weight. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M16 3 L22 15 L19 24 L13 24 L10 15 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/><line x1="16" y1="3" x2="16" y2="15" stroke="#0f172a" stroke-width="1.4"/><circle cx="16" cy="15" r="1.6" fill="#0f172a"/><rect x="11" y="24" width="10" height="4" rx="1.5" fill="#1e293b"/></svg>
-      </button>
-      <!-- 10. Soft Smudge / Blender -->
-      <button class="tool-btn" data-tool="smudge" data-tip="Soft Blender" data-kbd="U" data-desc="Feathered translucent wash blender for smooth tonal transitions. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M16 6 C21 6 25 22 25 26 L7 26 C7 22 11 6 16 6 Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.6"/></svg>
-      </button>
-      <!-- 11. Water Drop Wash -->
-      <button class="tool-btn" data-tool="watercolor" data-tip="Water Wash" data-kbd="Y" data-desc="Transparent wet-edge wash brush for soft shading. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M16 5 C22 13 24 18 24 22 A8 8 0 0 1 8 22 C8 18 10 13 16 5 Z" fill="#bae6fd" stroke="#1d4ed8" stroke-width="1.6"/></svg>
-      </button>
-      <!-- 12. Sharp Blending Stump -->
-      <button class="tool-btn" data-tool="stump" data-tip="Tortillon Blending Stump" data-kbd="N" data-desc="Pointed paper blending stump for tight graphite shading. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><polygon points="16,5 24,27 8,27" fill="#bae6fd" stroke="#1d4ed8" stroke-width="1.6"/><line x1="16" y1="5" x2="16" y2="27" stroke="#60a5fa" stroke-width="1"/></svg>
-      </button>
-      <!-- 13. Hard Block Eraser -->
-      <button class="tool-btn" data-tool="hardEraser" data-tip="Hard Block Eraser" data-kbd="Shift+E" data-desc="Crisp vinyl block eraser for clean sharp edges. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><rect x="8" y="6" width="16" height="8" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/><rect x="7" y="14" width="18" height="14" rx="1.5" fill="#1e293b"/></svg>
-      </button>
-      <!-- 14. Soft Kneaded Eraser -->
-      <button class="tool-btn" data-tool="eraser" data-tip="Soft Kneaded Eraser" data-kbd="E" data-desc="Rounded soft-edged eraser that lifts graphite gently. Double-click for Brush Properties.">
-        <svg viewBox="0 0 32 32"><path d="M8 14 Q8 8 16 8 Q24 8 24 14 Z" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/><rect x="7" y="14" width="18" height="14" rx="1.5" fill="#1e293b"/></svg>
-      </button>
-      <!-- 15. Paint Bucket Fill -->
-      <button class="tool-btn util-tool" data-tool="fill" data-tip="Paint Bucket Fill" data-kbd="G" data-desc="Flood-fill areas with Line Edge Expand control so color tucks cleanly under line art without a white halo.">
-        <svg viewBox="0 0 32 32"><path d="M14 6 L23 15 L14 24 L5 15 Z" fill="#94a3b8"/><path d="M23 15 C26 18 27 22 25 25 C23 27 21 24 23 15 Z" fill="#38bdf8"/><path d="M10 10 L14 4 L18 10" fill="none" stroke="#fbbf24" stroke-width="2"/></svg>
-      </button>
-      <!-- 16. Magic Wand (Contiguous) -->
-      <button class="tool-btn util-tool" data-tool="wand" data-tip="Magic Wand (Contiguous)" data-kbd="W" data-desc="Select connected pixels of matching color, then tweak Hue/Sat/Lightness in the Color Editor.">
-        <svg viewBox="0 0 32 32"><line x1="6" y1="26" x2="21" y2="11" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><line x1="21" y1="11" x2="25" y2="7" stroke="#fef08a" stroke-width="3.6" stroke-linecap="round"/><path d="M25 3 v4 M29 7 h-4 M19 4 l2 2 M28 12 l-2 -2" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <!-- 17. Select by Color (Global) -->
-      <button class="tool-btn util-tool" data-tool="selectColor" data-tip="Select by Color (Global)" data-kbd="Shift+W" data-desc="Select every matching pixel across the entire active layer at once.">
-        <svg viewBox="0 0 32 32"><circle cx="11" cy="11" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.3"/><circle cx="22" cy="13" r="4.5" fill="#ef4444" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/><circle cx="14" cy="22" r="5" fill="#ef4444" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/></svg>
-      </button>
-      <!-- 18. 16-Point Warp Lattice -->
-      <button class="tool-btn util-tool" data-tool="warp" data-tip="16-Point Warp Lattice" data-kbd="Ctrl+T" data-desc="4x4 bicubic mesh warp with Perspective, Skew, Flop H/V, and draggable Center Pivot.">
-        <svg viewBox="0 0 32 32"><path d="M5 7 Q16 3 27 7 Q24 16 27 25 Q16 29 5 25 Q8 16 5 7 Z" fill="none" stroke="#38bdf8" stroke-width="2.2"/><line x1="16" y1="5" x2="16" y2="27" stroke="#64748b" stroke-width="1.4"/><line x1="6" y1="16" x2="26" y2="16" stroke="#64748b" stroke-width="1.4"/><circle cx="16" cy="16" r="3.5" fill="#f59e0b" stroke="#ef4444" stroke-width="1.5"/></svg>
-      </button>
-      <!-- 19. Color Eyedropper -->
-      <button class="tool-btn util-tool" data-tool="eyedropper" data-tip="Color Eyedropper" data-kbd="I" data-desc="Sample any color directly from your stage or reference art.">
-        <svg viewBox="0 0 32 32"><path d="M21 4 C24 4 28 8 28 11 L24 15 L17 8 Z" fill="#ef4444"/><path d="M17 8 L24 15 L11 28 L5 27 L4 21 Z" fill="#bae6fd"/></svg>
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- Layers Island -->
+<!-- Layers Island (Supports Multi-Select Shift+Click, Duplicate, Delete, Drag-and-Drop Reordering & Light Table Status) -->
 <div class="island" id="layersIsland">
   <div class="island-head"><span>Layers</span><button class="island-toggle" data-collapse="layersIsland">▾</button></div>
   <div class="island-body">
     <div class="layers-actions">
-      <button class="mini-btn" id="btnAddLayer" data-tip="New Layer" data-desc="Add a new transparent drawing layer above the current layer.">+ Layer</button>
-      <button class="mini-btn" id="btnImportRefLayer" data-tip="Import Reference" data-desc="Import reference image onto a new bottom layer at 65% opacity.">+ Ref</button>
+      <button class="mini-btn" id="btnAddLayer" data-tip="New Layer" data-desc="Add a new transparent drawing layer above the current layer.">+ New</button>
+      <button class="mini-btn" id="btnDupeLayer" data-tip="Duplicate Selected" data-desc="Duplicate all selected layers (Shift+Click layers to select multiple).">Dupe</button>
+      <button class="mini-btn danger" id="btnDelLayer" data-tip="Delete Selected" data-desc="Delete all selected layers.">Delete</button>
       <button class="mini-btn" id="btnMergeDown" data-tip="Merge Down" data-desc="Merge active layer into the layer directly beneath it.">Merge</button>
     </div>
     <div class="layer-op-row">
@@ -655,11 +877,15 @@
       <input type="range" id="layerOpacity" min="0" max="100" value="100" />
       <span id="layerOpacityVal">100%</span>
     </div>
+    <div class="layer-hint-bar">
+      <span id="layerSelCount">1 selected</span>
+      <span>Shift+Click multi · Drag reorder</span>
+    </div>
     <div id="layerList"></div>
   </div>
 </div>
 
-<!-- Context-Sensitive Tool Properties & Presets Island -->
+<!-- Context-Sensitive Tool Properties & Brush Presets Island -->
 <div class="island" id="propsIsland">
   <div class="island-head"><span id="propsIslandTitle">Tool Properties — Graphite Pencil</span><button class="island-toggle" data-collapse="propsIsland">▾</button></div>
   <div class="island-body">
@@ -814,7 +1040,7 @@
   </div>
 </div>
 
-<!-- Floating Brush Properties Modal Window (Opens on Double-Click of any Brush Tool) -->
+<!-- Floating Brush Properties Modal Window (Opens on Double-Click of any Brush Icon) -->
 <div id="brushEditorModal">
   <div class="bem-titlebar" id="bemTitleBar">
     <div class="bem-dots"><span class="bem-close-dot" id="btnCloseBem" title="Close Brush Properties"></span></div>
@@ -838,7 +1064,6 @@
     <button class="bem-tab" data-bemtab="spatter">Spatter & Halo</button>
   </div>
   <div class="bem-body">
-    <!-- Tab 1: Tip -->
     <div class="bem-pane active" id="bemPane-tip">
       <div class="bem-row">
         <label>Brush Tip Shape</label>
@@ -899,7 +1124,6 @@
       </div>
     </div>
 
-    <!-- Tab 2: Smoothing -->
     <div class="bem-pane" id="bemPane-smoothing">
       <div class="bem-row">
         <label>Stroke Stabilizer</label>
@@ -916,7 +1140,6 @@
       </div>
     </div>
 
-    <!-- Tab 3: Transparency -->
     <div class="bem-pane" id="bemPane-transparency">
       <div class="bem-row">
         <label>Flow / Opacity</label>
@@ -930,7 +1153,6 @@
       </div>
     </div>
 
-    <!-- Tab 4: Spatter & Halo -->
     <div class="bem-pane" id="bemPane-spatter">
       <div class="bem-row">
         <label>Outward Edge Spatter</label>
@@ -953,8 +1175,15 @@
   <button class="lagoon-btn" style="left:54px; bottom:10px;" id="lagFit" title="Fit Stage">1:1</button>
 </div>
 
-<!-- Brush Puck (Drag X = Size, Drag Y = Flow) -->
-<div id="brushPuck" title="Drag left/right for Size, up/down for Flow">2.5</div>
+<!-- 1-Inch (96px) Floating Teardrop Brush Puck -->
+<div id="brushPuck" data-tip="1-Inch Brush Size Puck" data-kbd="Scrub ⇄" data-desc="Drag your brush/stylus across the center disc left or right to shrink or grow the active brush size. Drag the top-right grip dot to reposition the puck.">
+  <div id="puckMoveHandle" title="Drag this handle to move the puck anywhere on screen"></div>
+  <div class="puck-inner-ring">
+    <span class="puck-arrows">◂ SIZE ▸</span>
+    <div id="puckNibDot" style="width:6px; height:6px;"></div>
+    <span id="puckSizeLabel">2.5</span>
+  </div>
+</div>
 
 <!-- 16-Point Warp HUD -->
 <div id="warpHud">
@@ -1015,6 +1244,9 @@
   let zoom = 0.65, panX = 180, panY = 65;
   let layers = [];
   let activeLayerIdx = 0;
+  let selectedLayerIds = new Set();
+  let lastClickedLayerIdx = 0;
+  let lightTableMode = false;
   let history = [], redoStack = [];
 
   // Active Tool & Symmetry
@@ -1023,34 +1255,112 @@
   let brushColor = '#14171c';
   let hue = 215, sat = 0.25, val = 0.11;
 
-  // Dynamic Multi-Column Layout Engine for the Unified Tools Toolbar
-  function layoutUnifiedToolsToolbar() {
-    const island = document.getElementById('toolsIsland');
-    const grid = document.getElementById('unifiedToolsGrid');
-    const layersIsl = document.getElementById('layersIsland');
-    if (!island || !grid) return;
+  // Dockable Tools Toolbar Controller (Supports Left, Right, Top, Bottom Dock + Free Floating Anywhere)
+  const toolsIsland = document.getElementById('toolsIsland');
+  const toolsDragHead = document.getElementById('toolsDragHead');
+  const snapGhost = document.getElementById('dockSnapGhost');
+  let toolsDockMode = 'left'; // 'left' | 'right' | 'top' | 'bottom' | 'float'
 
-    const btnCount = grid.children.length;
-    const btnSize = 40;
-    const gap = 5;
-    const pad = 12;
-    const availH = Math.max(160, window.innerHeight - 190);
-    grid.style.maxHeight = availH + 'px';
-
-    const rowsPerCol = Math.max(1, Math.floor((availH - pad + gap) / (btnSize + gap)));
-    const cols = Math.max(1, Math.ceil(btnCount / rowsPerCol));
-    const exactW = cols * btnSize + (cols - 1) * gap + pad + 2;
-
-    grid.style.width = exactW + 'px';
-    island.style.width = exactW + 'px';
-
-    // Automatically shift Layers Island right next to the Tools toolbar if not manually dragged
-    if (layersIsl && !layersIsl.dataset.userMoved) {
-      const leftPos = parseFloat(island.style.left || '10') + exactW + 10;
-      layersIsl.style.left = leftPos + 'px';
+  function updateToolsGridRows() {
+    if (toolsIsland.classList.contains('orient-vertical')) {
+      const availH = window.innerHeight - 105;
+      const rows = Math.max(5, Math.floor(availH / 43));
+      toolsIsland.style.setProperty('--tool-rows', rows);
     }
   }
-  window.addEventListener('resize', layoutUnifiedToolsToolbar);
+
+  function setToolsDock(mode, floatX = 10, floatY = 48) {
+    toolsDockMode = mode;
+    toolsIsland.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom', 'orient-vertical', 'orient-horizontal');
+    document.querySelectorAll('.dock-mini').forEach(b => b.classList.toggle('active', b.getAttribute('data-dock') === mode));
+
+    if (mode === 'left') {
+      toolsIsland.classList.add('orient-vertical', 'dock-left');
+      document.documentElement.style.setProperty('--top-offset', '38px');
+    } else if (mode === 'right') {
+      toolsIsland.classList.add('orient-vertical', 'dock-right');
+      document.documentElement.style.setProperty('--top-offset', '38px');
+    } else if (mode === 'top') {
+      toolsIsland.classList.add('orient-horizontal', 'dock-top');
+      requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--top-offset', (38 + toolsIsland.offsetHeight) + 'px');
+      });
+    } else if (mode === 'bottom') {
+      toolsIsland.classList.add('orient-horizontal', 'dock-bottom');
+      document.documentElement.style.setProperty('--top-offset', '38px');
+    } else {
+      toolsIsland.classList.add('orient-vertical');
+      toolsIsland.style.left = floatX + 'px';
+      toolsIsland.style.top = floatY + 'px';
+      toolsIsland.style.right = 'auto';
+      toolsIsland.style.bottom = 'auto';
+      document.documentElement.style.setProperty('--top-offset', '38px');
+    }
+    updateToolsGridRows();
+  }
+
+  document.querySelectorAll('.dock-mini').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setToolsDock(btn.getAttribute('data-dock'));
+    });
+  });
+
+  // Drag Tools Toolbar Header to Float Anywhere or Snap to Any Screen Edge
+  (() => {
+    let dragging = false, ox = 0, oy = 0, pendingSnap = null;
+    toolsDragHead.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      toolsDragHead.setPointerCapture(e.pointerId);
+      const r = toolsIsland.getBoundingClientRect();
+      ox = Math.min(r.width - 20, Math.max(10, e.clientX - r.left));
+      oy = e.clientY - r.top;
+      if (toolsDockMode !== 'float') {
+        setToolsDock('float', Math.max(4, e.clientX - ox), Math.max(40, e.clientY - oy));
+      }
+    });
+
+    toolsDragHead.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const nx = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox));
+      const ny = Math.max(38, Math.min(window.innerHeight - 50, e.clientY - oy));
+      toolsIsland.style.left = nx + 'px';
+      toolsIsland.style.top = ny + 'px';
+
+      const edge = 36;
+      pendingSnap = null;
+      snapGhost.style.display = 'none';
+      if (e.clientX < edge) {
+        pendingSnap = 'left';
+        Object.assign(snapGhost.style, { display: 'block', left: '0px', top: '38px', width: '54px', height: (window.innerHeight - 38) + 'px', right: 'auto', bottom: 'auto' });
+      } else if (e.clientX > window.innerWidth - edge) {
+        pendingSnap = 'right';
+        Object.assign(snapGhost.style, { display: 'block', right: '0px', top: '38px', width: '54px', height: (window.innerHeight - 38) + 'px', left: 'auto', bottom: 'auto' });
+      } else if (e.clientY < 38 + edge) {
+        pendingSnap = 'top';
+        Object.assign(snapGhost.style, { display: 'block', left: '0px', top: '38px', width: '100%', height: '54px', right: 'auto', bottom: 'auto' });
+      } else if (e.clientY > window.innerHeight - edge) {
+        pendingSnap = 'bottom';
+        Object.assign(snapGhost.style, { display: 'block', left: '0px', bottom: '0px', width: '100%', height: '54px', top: 'auto', right: 'auto' });
+      }
+    });
+
+    toolsDragHead.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      snapGhost.style.display = 'none';
+      if (pendingSnap) setToolsDock(pendingSnap);
+    });
+  })();
+
+  window.addEventListener('resize', updateToolsGridRows);
+
+  document.getElementById('actTogglePuck').addEventListener('click', () => {
+    const p = document.getElementById('brushPuck');
+    p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+    closeMenus();
+  });
 
   // 14 Distinct Drawing & Painting Tools
   const makeToolCfg = (label, presetLabel, state, presets) => ({
@@ -1195,6 +1505,28 @@
   const warpOverlay = document.getElementById('warpOverlay');
   const wCtx = warpOverlay.getContext('2d');
 
+  // Light Table Mode Toggle (Active Layer = 100% Opacity, All Other Layers = 50% Opacity)
+  function applyLayerOpacities() {
+    layers.forEach((L, idx) => {
+      if (!L.visible) {
+        L.canvas.style.opacity = 0;
+        return;
+      }
+      if (lightTableMode) {
+        L.canvas.style.opacity = (idx === activeLayerIdx) ? 1.0 : 0.5;
+      } else {
+        L.canvas.style.opacity = L.opacity;
+      }
+    });
+  }
+
+  document.getElementById('btnLightTable').addEventListener('click', (e) => {
+    lightTableMode = !lightTableMode;
+    e.currentTarget.classList.toggle('light-active', lightTableMode);
+    applyLayerOpacities();
+    renderLayerList();
+  });
+
   // Color Helpers
   function hexToRgb(hex) {
     const clean = hex.replace('#', '');
@@ -1309,7 +1641,7 @@
     }
   });
   document.getElementById('btnSwExport').addEventListener('click', () => {
-    const payload = { app: 'Sketchwerx Swatches', version: '1.7', swatches: swatches.map(s => ({ hex: s.hex, linked: s.linked })) };
+    const payload = { app: 'Sketchwerx Swatches', version: '1.9', swatches: swatches.map(s => ({ hex: s.hex, linked: s.linked })) };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.download = 'sketchwerx-swatches.json';
@@ -1455,8 +1787,10 @@
     activeSwatchId = 'SW_DEF_1';
     renderSwatches();
 
-    createLayer('Layer 1', false, 1.0, false);
+    const L1 = createLayer('Layer 1', false, 1.0, false);
     activeLayerIdx = 0;
+    selectedLayerIds = new Set([L1.id]);
+    lastClickedLayerIdx = 0;
     rebuildLayerDOM();
     fitStageToViewport();
     pushHistory();
@@ -1485,44 +1819,181 @@
     stage.querySelectorAll('canvas.art-layer').forEach(c => c.remove());
     layers.forEach((L, idx) => {
       L.canvas.style.zIndex = idx + 1;
-      L.canvas.style.opacity = L.visible ? L.opacity : 0;
       stage.insertBefore(L.canvas, selOverlay);
     });
+    applyLayerOpacities();
     renderLayerList();
   }
+
+  // Layers Panel with Shift+Click Multi-Select, Duplicate, Delete & Drag-and-Drop Reordering
+  let draggedLayerIndices = [];
 
   function renderLayerList() {
     const list = document.getElementById('layerList');
     list.innerHTML = '';
+
+    // Ensure at least active layer is in selectedLayerIds
+    if (layers[activeLayerIdx] && !selectedLayerIds.has(layers[activeLayerIdx].id)) {
+      selectedLayerIds.clear();
+      selectedLayerIds.add(layers[activeLayerIdx].id);
+    }
+    document.getElementById('layerSelCount').textContent = selectedLayerIds.size + ' selected';
+
     for (let i = layers.length - 1; i >= 0; i--) {
       const L = layers[i];
+      const isSelected = selectedLayerIds.has(L.id);
+      const isActive = i === activeLayerIdx;
       const row = document.createElement('div');
-      row.className = 'layer-row' + (i === activeLayerIdx ? ' active' : '');
+      row.className = 'layer-row' + (isSelected ? ' selected' : '') + (isActive ? ' active' : '');
+      row.draggable = true;
+      row.dataset.index = i;
+
       row.innerHTML = `
-        <button class="icon-tiny" data-act="vis">${L.visible ? '👁' : '◌'}</button>
+        <span class="layer-grip" title="Drag to reorder layer">⋮⋮</span>
+        <button class="icon-tiny" data-act="vis" title="Toggle Visibility">${L.visible ? '👁' : '◌'}</button>
         <span class="layer-name">${L.name}</span>
         ${L.isRef ? '<span class="ref-badge">REF</span>' : ''}
-        <button class="icon-tiny" data-act="lock">${L.locked ? '🔒' : '🔓'}</button>
-        <button class="icon-tiny" data-act="del">✕</button>
+        ${(lightTableMode && !isActive && L.visible) ? '<span class="lt-dim-badge" title="Light Table 50%">50%</span>' : ''}
+        <button class="icon-tiny" data-act="dupe" title="Duplicate Layer">⧉</button>
+        <button class="icon-tiny" data-act="lock" title="Lock/Unlock Layer">${L.locked ? '🔒' : '🔓'}</button>
+        <button class="icon-tiny" data-act="del" title="Delete Layer">✕</button>
       `;
+
       row.addEventListener('click', (e) => {
         const act = e.target.getAttribute('data-act');
         if (act === 'vis') { L.visible = !L.visible; rebuildLayerDOM(); return; }
         if (act === 'lock') { L.locked = !L.locked; renderLayerList(); return; }
-        if (act === 'del' && layers.length > 1) {
-          layers.splice(i, 1);
-          activeLayerIdx = Math.max(0, Math.min(activeLayerIdx, layers.length - 1));
-          rebuildLayerDOM();
-          return;
+        if (act === 'dupe') { duplicateLayers([i]); return; }
+        if (act === 'del') { deleteLayers([i]); return; }
+
+        if (e.shiftKey) {
+          const start = Math.min(lastClickedLayerIdx, i);
+          const end = Math.max(lastClickedLayerIdx, i);
+          selectedLayerIds.clear();
+          for (let k = start; k <= end; k++) selectedLayerIds.add(layers[k].id);
+          activeLayerIdx = i;
+        } else {
+          selectedLayerIds.clear();
+          selectedLayerIds.add(L.id);
+          activeLayerIdx = i;
+          lastClickedLayerIdx = i;
         }
-        activeLayerIdx = i;
+        applyLayerOpacities();
         syncOpacitySlider();
         renderLayerList();
       });
+
+      // Drag-and-Drop Reorder (Supports dragging single or multi-selected layers over another)
+      row.addEventListener('dragstart', (e) => {
+        if (!selectedLayerIds.has(L.id)) {
+          selectedLayerIds.clear();
+          selectedLayerIds.add(L.id);
+          activeLayerIdx = i;
+          lastClickedLayerIdx = i;
+        }
+        draggedLayerIndices = [];
+        layers.forEach((item, idx) => { if (selectedLayerIds.has(item.id)) draggedLayerIndices.push(idx); });
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(i));
+      });
+
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        const rect = row.getBoundingClientRect();
+        const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+        row.classList.toggle('drag-over-top', isTopHalf);
+        row.classList.toggle('drag-over-bottom', !isTopHalf);
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const isTopHalf = row.classList.contains('drag-over-top');
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+        if (!draggedLayerIndices.length) return;
+
+        const targetLayer = layers[i];
+        if (selectedLayerIds.has(targetLayer.id)) return;
+
+        const activeLayerId = layers[activeLayerIdx] ? layers[activeLayerIdx].id : null;
+        const moving = draggedLayerIndices.map(idx => layers[idx]);
+        const remaining = layers.filter((_, idx) => !draggedLayerIndices.includes(idx));
+        let insertIdx = remaining.findIndex(item => item.id === targetLayer.id);
+        if (insertIdx === -1) return;
+        // Because UI renders top-to-bottom in reverse array order, dropping on top half inserts AFTER target in array
+        if (isTopHalf) insertIdx += 1;
+
+        remaining.splice(insertIdx, 0, ...moving);
+        layers = remaining;
+        if (activeLayerId) {
+          activeLayerIdx = Math.max(0, layers.findIndex(item => item.id === activeLayerId));
+        }
+        draggedLayerIndices = [];
+        rebuildLayerDOM();
+        pushHistory();
+      });
+
       list.appendChild(row);
     }
     syncOpacitySlider();
   }
+
+  function getSelectedIndices() {
+    const idxs = [];
+    layers.forEach((L, idx) => { if (selectedLayerIds.has(L.id)) idxs.push(idx); });
+    return idxs.length ? idxs : [activeLayerIdx];
+  }
+
+  function duplicateLayers(indices) {
+    const sorted = [...indices].sort((a, b) => a - b);
+    const newIds = [];
+    let offset = 0;
+    sorted.forEach(origIdx => {
+      const idx = origIdx + offset;
+      const src = layers[idx];
+      if (!src) return;
+      const c = document.createElement('canvas');
+      c.width = docW; c.height = docH; c.className = 'art-layer';
+      const ctx = c.getContext('2d');
+      ctx.drawImage(src.canvas, 0, 0);
+      const copy = {
+        id: 'L_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: src.name + ' Copy',
+        canvas: c, ctx,
+        visible: src.visible, locked: false, isRef: src.isRef, opacity: src.opacity
+      };
+      layers.splice(idx + 1, 0, copy);
+      newIds.push(copy.id);
+      activeLayerIdx = idx + 1;
+      offset++;
+    });
+    if (newIds.length) {
+      selectedLayerIds = new Set(newIds);
+      rebuildLayerDOM();
+      pushHistory();
+    }
+  }
+
+  function deleteLayers(indices) {
+    if (layers.length <= 1) return;
+    const toRemove = new Set(indices);
+    if (toRemove.size >= layers.length) {
+      // Always preserve at least one layer
+      const keep = indices[0];
+      toRemove.delete(keep);
+    }
+    layers = layers.filter((_, idx) => !toRemove.has(idx));
+    activeLayerIdx = Math.max(0, Math.min(activeLayerIdx, layers.length - 1));
+    selectedLayerIds = new Set([layers[activeLayerIdx].id]);
+    rebuildLayerDOM();
+    pushHistory();
+  }
+
+  document.getElementById('btnDupeLayer').addEventListener('click', () => duplicateLayers(getSelectedIndices()));
+  document.getElementById('btnDelLayer').addEventListener('click', () => deleteLayers(getSelectedIndices()));
 
   function syncOpacitySlider() {
     const L = layers[activeLayerIdx];
@@ -1536,12 +2007,13 @@
     const L = layers[activeLayerIdx];
     if (!L) return;
     L.opacity = Number(e.target.value) / 100;
-    L.canvas.style.opacity = L.visible ? L.opacity : 0;
+    applyLayerOpacities();
     document.getElementById('layerOpacityVal').textContent = e.target.value + '%';
   });
 
   document.getElementById('btnAddLayer').addEventListener('click', () => {
-    createLayer('Layer ' + (layers.length + 1), false, 1.0, false);
+    const L = createLayer('Layer ' + (layers.length + 1), false, 1.0, false);
+    selectedLayerIds = new Set([L.id]);
     rebuildLayerDOM();
     pushHistory();
   });
@@ -1557,6 +2029,7 @@
     bot.ctx.restore();
     layers.splice(activeLayerIdx, 1);
     activeLayerIdx--;
+    selectedLayerIds = new Set([layers[activeLayerIdx].id]);
     rebuildLayerDOM();
     pushHistory();
   });
@@ -1581,7 +2054,6 @@
   }
 
   document.getElementById('btnImportRefTop').addEventListener('click', () => document.getElementById('fileInputRef').click());
-  document.getElementById('btnImportRefLayer').addEventListener('click', () => document.getElementById('fileInputRef').click());
   document.getElementById('fileInputRef').addEventListener('change', (e) => { importReferenceImage(e.target.files[0]); e.target.value = ''; });
   viewport.addEventListener('dragover', (e) => e.preventDefault());
   viewport.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files && e.dataTransfer.files[0]) importReferenceImage(e.dataTransfer.files[0]); });
@@ -1589,7 +2061,7 @@
   // History Undo / Redo
   function pushHistory() {
     const snap = layers.map(L => ({
-      name: L.name, isRef: L.isRef, locked: L.locked, visible: L.visible, opacity: L.opacity,
+      id: L.id, name: L.name, isRef: L.isRef, locked: L.locked, visible: L.visible, opacity: L.opacity,
       data: L.ctx.getImageData(0, 0, docW, docH)
     }));
     history.push({ activeLayerIdx, snap });
@@ -1604,9 +2076,10 @@
       c.width = docW; c.height = docH; c.className = 'art-layer';
       const ctx = c.getContext('2d');
       ctx.putImageData(s.data, 0, 0);
-      return { id: 'L_' + Math.random().toString(36).slice(2, 7), name: s.name, canvas: c, ctx, visible: s.visible, locked: s.locked, isRef: s.isRef, opacity: s.opacity };
+      return { id: s.id || ('L_' + Math.random().toString(36).slice(2, 7)), name: s.name, canvas: c, ctx, visible: s.visible, locked: s.locked, isRef: s.isRef, opacity: s.opacity };
     });
     activeLayerIdx = Math.min(entry.activeLayerIdx, layers.length - 1);
+    selectedLayerIds = new Set([layers[activeLayerIdx].id]);
     rebuildLayerDOM();
   }
 
@@ -1625,7 +2098,7 @@
   }
   function fitStageToViewport() {
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
-    zoom = Math.min((vw - 200) / docW, (vh - 80) / docH, 1.0);
+    zoom = Math.min((vw - 240) / docW, (vh - 60) / docH, 1.0);
     panX = (vw - docW * zoom) / 2;
     panY = (vh - docH * zoom) / 2;
     applyStageTransform();
@@ -1834,7 +2307,7 @@
     pushHistory();
   }
 
-  // Distinct Stroke Engine supporting Circle, Diamond, Square tips, Spacing, Count, Roundness, Angle, Core, Halo & Spatter
+  // Distinct Stroke Engine
   function stampDab(ctx, x, y, size, pressure, isEraser) {
     const b = getBrush();
     const minRatio = b.minSize || 0.18;
@@ -2149,12 +2622,23 @@
     }
   }
 
+  function updatePuckVisual(size) {
+    const lbl = document.getElementById('puckSizeLabel');
+    const dot = document.getElementById('puckNibDot');
+    if (lbl) lbl.textContent = size;
+    if (dot) {
+      const px = Math.max(3, Math.min(54, size * 0.75));
+      dot.style.width = px + 'px';
+      dot.style.height = px + 'px';
+    }
+  }
+
   function renderBrushPreviews() {
     const b = getBrush();
     document.getElementById('sbpBrushName').textContent = b.name;
     document.getElementById('brushSizeSlider').value = Math.min(350, b.size);
     document.getElementById('brushSizeInput').value = b.size;
-    document.getElementById('brushPuck').textContent = Math.round(b.size);
+    updatePuckVisual(b.size);
 
     const dabC = document.getElementById('dabPreview');
     const dCtx = dabC.getContext('2d');
@@ -2242,9 +2726,8 @@
   document.getElementById('dabBoxTrigger').addEventListener('click', openBrushEditorWindow);
   document.getElementById('strokeBoxTrigger').addEventListener('click', openBrushEditorWindow);
 
-  // Double-click (or fast double-tap on iPad) on any drawing tool opens the Brush Properties window
   let lastToolTapTime = 0, lastToolTapKey = '';
-  document.querySelectorAll('.tool-btn').forEach(btn => {
+  document.querySelectorAll('#toolsGrid .tool-btn').forEach(btn => {
     const tKey = btn.getAttribute('data-tool');
     btn.addEventListener('dblclick', () => {
       if (toolConfigs[tKey]) { selectTool(tKey); openBrushEditorWindow(); }
@@ -2260,7 +2743,6 @@
     });
   });
 
-  // Make Brush Properties Modal Draggable
   (() => {
     const bar = document.getElementById('bemTitleBar');
     let d = false, ox = 0, oy = 0;
@@ -2278,7 +2760,6 @@
     bar.addEventListener('pointerup', () => d = false);
   })();
 
-  // Brush Editor Tabs
   document.querySelectorAll('.bem-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.bem-tab').forEach(t => t.classList.remove('active'));
@@ -2446,7 +2927,7 @@
     const L = layers[activeLayerIdx];
     if (!L || L.locked) return;
     currentTool = 'warp';
-    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === 'warp'));
+    document.querySelectorAll('#toolsGrid .tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === 'warp'));
     syncToolPropertiesPanel();
 
     warpState.active = true;
@@ -2598,7 +3079,7 @@
     { label: 'Redo', act: () => redo() },
     { label: 'Eraser', act: () => selectTool('eraser') },
     { label: 'Pencil', act: () => selectTool('pencil') },
-    { label: 'Fit 100%', act: () => fitStageToViewport() },
+    { label: 'Light Table', act: () => document.getElementById('btnLightTable').click() },
     { label: 'Undo', act: () => undo() }
   ];
   radialItems.forEach((it, idx) => {
@@ -2618,7 +3099,7 @@
     if (t === 'warp') { enterWarpTool(); return; }
     currentTool = t;
     if (t === 'wand' || t === 'selectColor') colorSel.mode = t;
-    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === t));
+    document.querySelectorAll('#toolsGrid .tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === t));
     syncToolPropertiesPanel();
   }
   document.getElementById('lagWand').addEventListener('click', () => selectTool('wand'));
@@ -2647,7 +3128,7 @@
   document.querySelectorAll('[data-toggle-island]').forEach(btn => {
     btn.addEventListener('click', () => {
       const el = document.getElementById(btn.getAttribute('data-toggle-island'));
-      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
       closeMenus();
     });
   });
@@ -2707,7 +3188,7 @@
   document.getElementById('actSaveJson').addEventListener('click', () => {
     closeMenus();
     const payload = {
-      app: 'Sketchwerx', version: '1.7', width: docW, height: docH,
+      app: 'Sketchwerx', version: '1.9', width: docW, height: docH,
       layers: layers.map(L => ({ name: L.name, isRef: L.isRef, locked: L.locked, visible: L.visible, opacity: L.opacity, dataUrl: L.canvas.toDataURL('image/png') }))
     };
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -2732,7 +3213,6 @@
     });
     head.addEventListener('pointermove', (e) => {
       if (!drag) return;
-      isl.dataset.userMoved = '1';
       isl.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
       isl.style.top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px';
       isl.style.right = 'auto';
@@ -2748,23 +3228,50 @@
     });
   });
 
-  // Brush Puck Drag
+  // 1-Inch Floating Teardrop Brush Puck
   const puck = document.getElementById('brushPuck');
-  let puckDrag = false, puckStart = null;
+  const puckMoveHandle = document.getElementById('puckMoveHandle');
+  let puckMode = null;
+  let puckStart = null;
+
+  puckMoveHandle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    puckMode = 'move';
+    puckMoveHandle.setPointerCapture(e.pointerId);
+    const r = puck.getBoundingClientRect();
+    puckStart = { ox: e.clientX - r.left, oy: e.clientY - r.top };
+  });
+  puckMoveHandle.addEventListener('pointermove', (e) => {
+    if (puckMode !== 'move' || !puckStart) return;
+    puck.style.left = Math.max(0, Math.min(window.innerWidth - 96, e.clientX - puckStart.ox)) + 'px';
+    puck.style.top = Math.max(40, Math.min(window.innerHeight - 96, e.clientY - puckStart.oy)) + 'px';
+    puck.style.bottom = 'auto';
+  });
+  puckMoveHandle.addEventListener('pointerup', () => { puckMode = null; puckStart = null; });
+
   puck.addEventListener('pointerdown', (e) => {
-    puckDrag = true; puck.setPointerCapture(e.pointerId);
+    if (e.target === puckMoveHandle) return;
+    puckMode = 'size';
+    puck.classList.add('scrubbing');
+    puck.setPointerCapture(e.pointerId);
     const b = getBrush();
-    puckStart = { x: e.clientX, y: e.clientY, size: b.size, flow: b.flow };
+    puckStart = { x: e.clientX, size: b.size };
   });
   puck.addEventListener('pointermove', (e) => {
-    if (!puckDrag || !puckStart) return;
-    const dx = e.clientX - puckStart.x, dy = puckStart.y - e.clientY;
-    setBrushSize(puckStart.size + dx * 0.35);
-    const b = getBrush();
-    b.flow = Math.max(0.05, Math.min(1, puckStart.flow + dy * 0.005));
-    syncBrushEditorModal();
+    if (puckMode !== 'size' || !puckStart) return;
+    const dx = e.clientX - puckStart.x;
+    const stepScale = puckStart.size < 15 ? 0.15 : (puckStart.size < 60 ? 0.4 : 0.9);
+    setBrushSize(puckStart.size + dx * stepScale);
   });
-  puck.addEventListener('pointerup', () => puckDrag = false);
+  function endPuckScrub() {
+    if (puckMode === 'size') {
+      puck.classList.remove('scrubbing');
+      puckMode = null;
+      puckStart = null;
+    }
+  }
+  puck.addEventListener('pointerup', endPuckScrub);
+  puck.addEventListener('pointercancel', endPuckScrub);
 
   // Rollover Tooltips
   const tooltip = document.getElementById('tooltip');
@@ -2787,6 +3294,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 't') { e.preventDefault(); enterWarpTool(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); duplicateLayers(getSelectedIndices()); }
     if (e.key === '[') setBrushSize(getBrush().size - (getBrush().size <= 10 ? 0.5 : 4));
     if (e.key === ']') setBrushSize(getBrush().size + (getBrush().size < 10 ? 0.5 : 4));
     if (e.key === '1') { zoom = Math.max(0.15, zoom * 0.85); applyStageTransform(); }
@@ -2798,6 +3306,7 @@
     if (e.key.toLowerCase() === 'g') selectTool('fill');
     if (e.key.toLowerCase() === 'w') selectTool(e.shiftKey ? 'selectColor' : 'wand');
     if (e.key.toLowerCase() === 'i') selectTool('eyedropper');
+    if (e.key.toLowerCase() === 'l') document.getElementById('btnLightTable').click();
     if (e.key.toLowerCase() === 'm') cycleSymmetry();
     if (e.key === 'Enter' && warpState.active) exitWarp(true);
     if (e.key === 'Escape') {
@@ -2809,7 +3318,7 @@
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') { spaceDown = false; viewport.style.cursor = 'crosshair'; } });
 
   // Boot
-  layoutUnifiedToolsToolbar();
+  setToolsDock('left');
   initDocument(1600, 1100);
   drawColorWheel();
   syncToolPropertiesPanel();

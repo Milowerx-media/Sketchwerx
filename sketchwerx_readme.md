@@ -1,14 +1,17 @@
-# Sketchwerx Studio v1.7
+# Sketchwerx Studio v1.9
 
-Sketchwerx is a browser-based digital illustration and storyboarding application built for iPad and desktop workflows. It combines Storyboard Pro and Sketchbook Pro ergonomics with a unified responsive **Tools** toolbar, a double-click **Brush Properties** dialog, flicker-free color selection, line-expand flood fills, stage-linked swatches, and a 16-point bicubic warp lattice.
+Sketchwerx is a browser-based digital illustration and storyboarding application built for iPad and desktop workflows. It combines Storyboard Pro and Sketchbook Pro ergonomics with a dockable full-color **Tools** bar, **Light Table** tracing mode, multi-select drag-and-drop **Layers**, a 1-inch movable **Brush Puck**, a double-click **Brush Properties** dialog, flicker-free color selection, line-expand flood fills, stage-linked swatches, and a 16-point bicubic warp lattice.
 
-## What's New in v1.7
+## What's New in v1.9
 
-* **Unified Responsive Tools Toolbar**: Combined all 14 drawing/eraser tools and all 5 utility tools (Paint Bucket Fill, Magic Wand, Select by Color, 16-Point Warp, and Eyedropper) into a single **Tools** toolbar. Whenever the screen height isn't tall enough to fit every tool vertically, the toolbar dynamically expands into a second (or multi-column) row and shifts the Layers island cleanly beside it.
-* **Double-Click Brush Properties Modal Window**: Double-clicking any drawing tool icon in the toolbar (or double-tapping on iPad) opens the full **Brush Properties** window with **Tip** (Circle, Diamond, Square shapes, Maximum/Minimum Size, live Roundness & Angle preview, Hardness, Spacing, and Stamp Count), **Smoothing**, **Transparency**, and **Spatter & Halo** tabs.
-* **Flicker-Free Magic Wand & Select by Color**: Rebuilds the selection overlay smoothly in-place and locks the selection seed so tapping or dragging Tolerance never flickers.
-* **Swatch Import, Save, Delete & Export + Live Stage Link**: Save custom swatches, export or import `.json` palettes, and tweak Hue, Saturation, or Lightness/Darkness in real time across the stage.
-* **Paint Bucket Line Edge Expand**: Grows fill color underneath soft anti-aliased line edges so there is no white feathered gap where fill meets line art.
+* **Optional Light Table Mode (`L`)**: Toggle the **Light Table** button in the top bar (or radial marking menu) to view your currently active drawing layer at **100% opacity** while automatically dimming all other visible layers to **50% opacity** until turned off.
+* **Multi-Select, Duplicate, Delete & Drag-and-Drop Layers**:
+  * **Duplicate (`Dupe` / `Ctrl+J`) & Delete (`Delete`)**: Duplicate or delete individual layers or multi-selected groups from the Layers panel header or per-layer icons.
+  * **Shift+Click Multi-Select**: Hold `Shift` and click across layers to select a contiguous range for batch duplication, deletion, or reordering.
+  * **Drag-and-Drop Layer Reordering**: Drag any single layer or multi-selected layer group above or below another layer in the stack.
+* **Dockable & Full-Color Tools Toolbar**: Restored to the **left side** by default with vibrant, color-graded custom SVG icons across all 19 tools. Drag the **Tools** header to float it anywhere on screen or snap-dock it to the **Left (`L`)**, **Right (`R`)**, **Top (`T`)**, or **Bottom (`B`)** edge.
+* **1-Inch Movable Teardrop Brush Puck (`96×96 px`)**: Swipe left or right across the recessed center disc with your stylus/brush to decrease or increase the active brush size smoothly, or drag the top-right grip dot to reposition the puck anywhere.
+* **Double-Click Brush Properties Window**: Double-click any drawing tool icon (or double-tap on iPad) to configure **Tip Shape** (*Circle*, *Diamond*, *Square*), **Max/Min Size**, **Roundness & Angle**, **Hardness**, **Spacing**, **Count**, **Smoothing**, **Transparency**, and **Spatter & Halo**.
 
 ## GitHub Pages Deployment
 
@@ -18,10 +21,12 @@ Sketchwerx is a browser-based digital illustration and storyboarding application
 
 ## Keyboard Shortcuts
 
+* **`L`**: Toggle **Light Table** mode (active layer 100%, all other layers 50%)
 * **`P` / `B` / `A` / `E`**: Switch to Graphite Pencil, Graphite-Airbrush, Soft Airbrush, or Soft Kneaded Eraser
 * **Double-Click Any Drawing Tool**: Open the full **Brush Properties** window
 * **`G` / `W` / `Shift+W` / `I`**: Switch to Paint Bucket Fill, Magic Wand, Select by Color, or Eyedropper
-* **`[` / `]`**: Decrease or increase active tool size
+* **`[` / `]`** (or swipe left/right on the **1" Brush Puck**): Decrease or increase active tool size
+* **`Ctrl/Cmd + J`**: Duplicate selected layer(s)
 * **`Shift` (while drawing)**: Snap stroke to a straight line
 * **`M`**: Cycle mirror symmetry (*Off*, *Vertical*, *Horizontal*, *Quad*)
 * **`Ctrl/Cmd + T`**: Enter 16-Point Warp (`Enter` to apply, `Esc` to cancel)
