@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sketchwerx Studio</title>
+<title>Sketchwerx Studio v1.7</title>
 <style>
   :root {
     --bg-app: #191c21;
@@ -39,6 +39,10 @@
     border: 1px solid #454d5c; margin-right: 4px; display: flex; align-items: center; gap: 6px;
   }
   .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+  .brand-ver {
+    font-size: 10px; font-weight: 700; color: #38bdf8;
+    background: #0f172a; padding: 1px 5px; border-radius: 4px; border: 1px solid #334155;
+  }
   .menu-wrap { position: relative; }
   .menu-btn, .top-btn {
     background: transparent; color: var(--text); border: 1px solid transparent;
@@ -109,24 +113,44 @@
   .island.collapsed .island-body { display: none; }
   .island.collapsed { width: auto !important; }
 
-  /* Left Tool Dock */
-  #toolsIsland { top: 50px; left: 10px; width: 54px; }
-  .tool-col { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; gap: 5px; max-height: calc(100vh - 185px); overflow-y: auto; }
-  .tool-btn {
-    width: 42px; height: 42px; flex-shrink: 0; border-radius: 8px;
-    background: #2b303a; border: 1px solid #3f4654;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; position: relative; transition: transform 0.08s, border-color 0.12s;
+  /* Unified Dynamic Multi-Column Tools Toolbar (Combines all Drawing Nibs & Utility Tools) */
+  #toolsIsland { top: 48px; left: 10px; width: auto; }
+  .unified-tools-wrap {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 5px;
+    padding: 6px;
+    max-height: calc(100vh - 185px);
+    background: #23272f;
+    border-radius: 0 0 8px 8px;
   }
-  .tool-btn:hover { border-color: #7dd3fc; background: #343b48; }
+  .tool-btn {
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 7px;
+    background: #d8dce3; border: 2px solid #4a5262;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: transform 0.06s, border-color 0.1s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+  }
+  .tool-btn.util-tool {
+    background: #2b303a; border-color: #3f4654;
+    box-shadow: none;
+  }
+  .tool-btn:hover { border-color: #38bdf8; background: #e8ecf2; }
+  .tool-btn.util-tool:hover { background: #343b48; border-color: #7dd3fc; }
   .tool-btn.active {
+    background: #ffffff; border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px #38bdf8, inset 0 1px 0 #fff;
+  }
+  .tool-btn.util-tool.active {
     background: #1e3a5f; border-color: #38bdf8;
     box-shadow: inset 0 0 0 1px #38bdf8, 0 2px 8px rgba(56,189,248,0.28);
   }
-  .tool-btn svg { width: 26px; height: 26px; pointer-events: none; }
+  .tool-btn svg { width: 27px; height: 27px; pointer-events: none; }
 
   /* Layers Island */
-  #layersIsland { top: 50px; left: 74px; width: 215px; }
+  #layersIsland { top: 48px; left: 118px; width: 210px; }
   .layers-actions {
     display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--border);
   }
@@ -140,7 +164,7 @@
     border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
   }
   .layer-op-row input[type=range] { flex: 1; accent-color: #38bdf8; }
-  #layerList { max-height: 220px; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
+  #layerList { max-height: 210px; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
   .layer-row {
     display: flex; align-items: center; gap: 6px; padding: 6px 7px;
     background: #2b303a; border: 1px solid #3d4452; border-radius: 6px; cursor: pointer;
@@ -157,22 +181,22 @@
   }
   .icon-tiny:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
-  /* Storyboard Pro Style Brush Island */
-  #brushIsland { top: 50px; right: 10px; width: 315px; }
+  /* Dynamic Tool Properties & Presets Island */
+  #propsIsland { top: 48px; right: 10px; width: 320px; }
   .sbp-panel { padding: 8px; background: #363636; border-radius: 0 0 8px 8px; color: #dcdcdc; }
-  .sbp-title { font-size: 12px; color: #e2e2e2; margin: 0 0 5px 56px; font-weight: 500; }
+  .sbp-title { font-size: 12px; color: #e2e2e2; margin: 0 0 5px 56px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
   .sbp-preview-row { display: flex; gap: 6px; align-items: stretch; height: 46px; margin-bottom: 7px; }
   .sbp-dab-box {
     width: 46px; background: #efefef; border: 1px solid #1f1f1f;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .sbp-stroke-box {
     flex: 1; background: #efefef; border: 1px solid #1f1f1f;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
   }
   .sbp-drawer-btn {
-    width: 22px; background: #2d2d2d; border: 1px solid #191919; color: #a3a3a3;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    width: 24px; background: #2d2d2d; border: 1px solid #191919; color: #38bdf8;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px;
   }
   .sbp-drawer-btn:hover { background: #3f3f3f; color: #fff; }
   .sbp-slider-label { font-size: 11px; color: #cccccc; margin-bottom: 3px; }
@@ -209,7 +233,7 @@
   .sbp-preset-btns button:hover { background: #3c3c3c; }
 
   .sbp-grid-well {
-    background: #141414; border: 1px solid #262626; height: 150px;
+    background: #141414; border: 1px solid #262626; height: 120px;
     overflow-y: auto; padding: 2px;
   }
   .sbp-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
@@ -225,15 +249,6 @@
     max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   }
 
-  #dynamicsDrawer {
-    display: none; background: #2b2b2b; border: 1px solid #484848;
-    border-radius: 4px; padding: 7px; margin-bottom: 7px;
-  }
-  #dynamicsDrawer.open { display: block; }
-  .dyn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 11px; }
-  .dyn-row:last-child { margin-bottom: 0; }
-  .dyn-row input { width: 130px; accent-color: #38bdf8; }
-
   .sbp-footer-bar {
     display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 5px;
     border-top: 1px solid #262626;
@@ -245,32 +260,43 @@
   }
   .sbp-flag.active { background: #1e3a5f; border-color: #38bdf8; color: #38bdf8; }
 
-  /* Color Editor + Live Stage-Linked Swatch Submenu Island */
-  #colorIsland { top: 390px; right: 10px; width: 315px; }
+  /* Non-Brush Tool Property Views inside #propsIsland */
+  .tool-prop-box { padding: 10px; background: #2a2f37; border-radius: 0 0 8px 8px; display: flex; flex-direction: column; gap: 9px; }
+  .tp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #e2e8f0; }
+  .tp-row input[type=range] { flex: 1; accent-color: #38bdf8; }
+  .tp-val { width: 38px; text-align: right; color: #7dd3fc; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tp-note { font-size: 11px; color: #9aa3b2; line-height: 1.35; background: #1e2228; padding: 7px; border-radius: 6px; border: 1px solid #38404e; }
+
+  /* Color Editor Island */
+  #colorIsland { top: 365px; right: 10px; width: 320px; max-height: calc(100vh - 375px); overflow-y: auto; }
   .color-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
   .wheel-top-row { display: flex; gap: 10px; align-items: center; width: 100%; }
   #colorWheel { cursor: crosshair; border-radius: 50%; flex-shrink: 0; }
   .color-readout-col { flex: 1; display: flex; flex-direction: column; gap: 5px; }
   #activeSwatch {
-    width: 100%; height: 28px; border-radius: 5px;
+    width: 100%; height: 26px; border-radius: 5px;
     border: 1px solid #fff; background: #14171c;
     display: flex; align-items: center; justify-content: center;
     font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000; color: #fff;
   }
-  .quick-swatches { display: flex; gap: 4px; flex-wrap: wrap; }
-  .q-swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid #4b5563; cursor: pointer; }
 
-  /* Stage-Linked Swatch Submenu (Auto-captures used colors & updates stage live when tweaked) */
-  .linked-sub {
+  .ce-section {
     background: #1b1f26; border: 1px solid #3c4454; border-radius: 7px; padding: 6px;
   }
-  .linked-head {
+  .ce-sec-head {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 700; color: #7dd3fc; margin-bottom: 5px; cursor: pointer;
+    font-size: 11px; font-weight: 700; color: #7dd3fc; margin-bottom: 5px;
   }
+  .swatch-toolbar { display: flex; gap: 3px; margin-bottom: 5px; }
+  .sw-act-btn {
+    flex: 1; background: #2a303b; border: 1px solid #465063; color: #e2e8f0;
+    border-radius: 4px; padding: 3px 4px; font-size: 10px; font-weight: 600; cursor: pointer;
+  }
+  .sw-act-btn:hover { background: #384152; border-color: #7dd3fc; }
+  .sw-act-btn.del:hover { background: #7f1d1d; border-color: #f87171; }
   .linked-grid {
-    display: flex; flex-wrap: wrap; gap: 5px; min-height: 26px; max-height: 64px; overflow-y: auto;
-    padding: 3px; background: #13161b; border-radius: 5px; border: 1px solid #2d3440;
+    display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; max-height: 68px; overflow-y: auto;
+    padding: 4px; background: #13161b; border-radius: 5px; border: 1px solid #2d3440;
   }
   .l-swatch {
     width: 22px; height: 22px; border-radius: 5px; border: 2px solid #475569;
@@ -279,37 +305,95 @@
   .l-swatch.active {
     border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.45); transform: scale(1.08);
   }
-  .l-swatch::after {
+  .l-swatch.linked::after {
     content: ""; position: absolute; right: 1px; bottom: 1px;
     width: 5px; height: 5px; border-radius: 50%; background: #38bdf8; border: 1px solid #000;
   }
-  .linked-tweak {
-    margin-top: 6px; padding-top: 6px; border-top: 1px solid #2e3542;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .lt-row { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #cbd5e1; }
-  .lt-row span:first-child { width: 52px; }
-  .lt-row input[type=range] { flex: 1; accent-color: #38bdf8; height: 5px; }
-  .lt-row span:last-child { width: 32px; text-align: right; font-variant-numeric: tabular-nums; color: #94a3b8; }
 
-  /* Magic Wand & Select-By-Color + Real-Time HSL HUD */
-  #colorSelectHud {
-    display: none; position: fixed; top: 46px; left: 50%; transform: translateX(-50%);
-    background: rgba(22, 26, 34, 0.97); border: 1px solid #38bdf8;
-    border-radius: 10px; padding: 8px 12px; z-index: 1650;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.75);
-    align-items: center; gap: 10px; flex-wrap: wrap; max-width: 92vw;
+  .cc-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .cc-tab {
+    flex: 1; background: #262b34; border: 1px solid #3f4857; color: #cbd5e1;
+    border-radius: 4px; padding: 3px 5px; font-size: 10px; font-weight: 600; cursor: pointer;
   }
-  #colorSelectHud.open { display: flex; }
-  .hud-group { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #e2e8f0; }
-  .hud-group input[type=range] { width: 78px; accent-color: #38bdf8; }
-  .hud-pill {
-    background: #2b313d; border: 1px solid #475569; color: #f1f5f9;
-    padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 11px;
+  .cc-tab.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  .lt-row { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #cbd5e1; margin-bottom: 4px; }
+  .lt-row span:first-child { width: 54px; }
+  .lt-row input[type=range] { flex: 1; accent-color: #38bdf8; height: 5px; }
+  .lt-row span:last-child { width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: #94a3b8; }
+
+  /* Brush Properties Pop-Up Window (Double-Click any Brush Tool) */
+  #brushEditorModal {
+    display: none; position: fixed; top: 68px; left: 345px; width: 410px;
+    background: #363636; border: 1px solid #595959; border-radius: 8px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.82); z-index: 3200; color: #e2e2e2;
   }
-  .hud-pill.active { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 600; }
-  .hud-commit { background: #16a34a; border: 1px solid #4ade80; color: #fff; padding: 4px 9px; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 11px; }
-  .hud-clear { background: #374151; border: 1px solid #6b7280; color: #fff; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 11px; }
+  #brushEditorModal.open { display: block; }
+  .bem-titlebar {
+    height: 28px; background: #262626; border-bottom: 1px solid #1a1a1a;
+    border-radius: 8px 8px 0 0; padding: 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: grab; font-size: 11.5px; font-weight: 600; color: #d4d4d4;
+  }
+  .bem-dots { display: flex; gap: 6px; align-items: center; }
+  .bem-close-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: #ef4444;
+    border: 1px solid #b91c1c; cursor: pointer;
+  }
+  .bem-header {
+    padding: 7px 10px 4px 10px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .bem-preview-box {
+    margin: 0 10px 8px 10px; height: 48px; background: #efefef; border: 1px solid #1c1c1c;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bem-tabs {
+    display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid #222;
+  }
+  .bem-tab {
+    background: #2b2b2b; border: 1px solid #1f1f1f; border-bottom: none;
+    color: #b5b5b5; padding: 5px 10px; border-radius: 5px 5px 0 0;
+    font-size: 11px; cursor: pointer;
+  }
+  .bem-tab.active { background: #424242; color: #fff; font-weight: 600; }
+  .bem-body { padding: 10px; background: #3b3b3b; border-radius: 0 0 8px 8px; }
+  .bem-pane { display: none; flex-direction: column; gap: 8px; }
+  .bem-pane.active { display: flex; }
+
+  .tip-shape-well {
+    background: #141414; border: 1px solid #242424; padding: 4px;
+    display: flex; gap: 4px; height: 74px;
+  }
+  .tip-shape-card {
+    width: 64px; background: #ececec; border: 2px solid transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 3px; cursor: pointer; color: #111; font-size: 9.5px; font-weight: 700;
+  }
+  .tip-shape-card.active { border-color: #1d4ed8; box-shadow: inset 0 0 0 1px #60a5fa; }
+  .bem-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .bem-row label { width: 128px; color: #d4d4d4; }
+  .bem-row input[type=range] {
+    flex: 1; -webkit-appearance: none; height: 6px; background: #141414;
+    border: 1px solid #525252; border-radius: 2px;
+  }
+  .bem-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 3px;
+    background: linear-gradient(180deg, #9ca3af, #6b7280); border: 1px solid #111; cursor: pointer;
+  }
+  .bem-val-box {
+    width: 58px; background: #1c1c1c; border: 1px solid #4a4a4a;
+    color: #fff; padding: 3px 6px; font-size: 11px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .bem-select {
+    flex: 1; background: #1e1e1e; border: 1px solid #4a4a4a; color: #fff;
+    padding: 4px 8px; border-radius: 3px; font-size: 11px;
+  }
+  .bem-round-visual {
+    display: flex; align-items: center; gap: 10px;
+    background: #303030; padding: 7px; border-radius: 5px; border: 1px solid #4a4a4a;
+  }
+  #tipShapePreviewCanvas { background: #efefef; border: 1px solid #1f1f1f; }
 
   /* Bottom-Left Quarter Lagoon */
   #lagoon {
@@ -406,14 +490,14 @@
 <body>
 
 <div id="topbar">
-  <div class="brand"><span class="brand-dot"></span>SKETCHWERX</div>
+  <div class="brand"><span class="brand-dot"></span>SKETCHWERX <span class="brand-ver">v1.7</span></div>
 
+  <!-- Clean File Menu (Document I/O Only — No Tools) -->
   <div class="menu-wrap">
     <button class="menu-btn" data-menu="fileMenu">File ▾</button>
     <div class="dropdown" id="fileMenu">
       <button class="drop-item" id="actNew">New Canvas… <span class="kbd">Ctrl+N</span></button>
       <button class="drop-item" id="actOpen">Open Image / Project… <span class="kbd">Ctrl+O</span></button>
-      <button class="drop-item" id="actImportRef">Import Reference Art… <span class="kbd">Ctrl+Shift+I</span></button>
       <div class="drop-sep"></div>
       <button class="drop-item" id="actSavePng">Save PNG <span class="kbd">Ctrl+S</span></button>
       <button class="drop-item" id="actSaveJson">Save Layered Project (.json)</button>
@@ -428,19 +512,17 @@
       <button class="drop-item" id="actUndoMenu">Undo <span class="kbd">Ctrl+Z</span></button>
       <button class="drop-item" id="actRedoMenu">Redo <span class="kbd">Ctrl+Y</span></button>
       <div class="drop-sep"></div>
-      <button class="drop-item" id="actSelectColorMenu">Select by Color / Magic Wand… <span class="kbd">W</span></button>
-      <button class="drop-item" id="actHueSatMenu">Hue / Saturation / Lightness… <span class="kbd">Ctrl+U</span></button>
-      <button class="drop-item" id="actWarpMenu">16-Point Warp / Perspective… <span class="kbd">Ctrl+T</span></button>
+      <button class="drop-item" id="actDeselectMenu">Deselect Color Mask <span class="kbd">Esc</span></button>
     </div>
   </div>
 
   <div class="menu-wrap">
     <button class="menu-btn" data-menu="windowMenu">Window ▾</button>
     <div class="dropdown" id="windowMenu">
-      <button class="drop-item" data-toggle-island="toolsIsland">Toggle Tool Dock</button>
+      <button class="drop-item" data-toggle-island="toolsIsland">Toggle Tools Toolbar</button>
       <button class="drop-item" data-toggle-island="layersIsland">Toggle Layers Island</button>
-      <button class="drop-item" data-toggle-island="brushIsland">Toggle Brush Properties</button>
-      <button class="drop-item" data-toggle-island="colorIsland">Toggle Color & Linked Swatches</button>
+      <button class="drop-item" data-toggle-island="propsIsland">Toggle Tool Properties</button>
+      <button class="drop-item" data-toggle-island="colorIsland">Toggle Color Editor</button>
     </div>
   </div>
 
@@ -460,16 +542,6 @@
     Import Ref
   </button>
 
-  <button class="top-btn" id="btnMagicTop" data-tip="Magic Wand & Select by Color" data-kbd="W" data-desc="Tap any color on the stage to select contiguous or global matching colors, then adjust Hue, Saturation, and Lightness in real time.">
-    <svg width="15" height="15" viewBox="0 0 24 24"><path d="M4 20 L16 8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/><path d="M16 8 L19 5" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/><path d="M19 2 v3 M22 5 h-3 M14 3 l1.5 1.5 M21 9 l-1.5 -1.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/></svg>
-    Select Color
-  </button>
-
-  <button class="top-btn" id="btnWarpTop" data-tip="16-Point Bicubic Warp" data-kbd="Ctrl+T" data-desc="Deform active layer with a 16-point lattice, Perspective, Skew, Flop, and a draggable Center Pivot.">
-    <svg width="15" height="15" viewBox="0 0 24 24"><path d="M3 5 Q12 2 21 5 Q19 12 21 19 Q12 22 3 19 Q5 12 3 5 Z" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="2.8" fill="#f59e0b"/></svg>
-    16-Pt Warp
-  </button>
-
   <button class="top-btn" id="btnSymmetry" data-tip="Mirror Symmetry" data-kbd="M" data-desc="Cycle Off, Vertical, Horizontal, and Quad live drawing symmetry.">Sym: Off</button>
 
   <div class="spacer"></div>
@@ -484,34 +556,88 @@
   </div>
 </div>
 
-<!-- Left Vertical Tool Dock -->
+<!-- Unified Tools Toolbar (Combines all Drawing Nibs & Utility Tools — Dynamically Wraps into Extra Columns when Screen Height Requires) -->
 <div class="island" id="toolsIsland">
   <div class="island-head"><span>Tools</span><button class="island-toggle" data-collapse="toolsIsland">▾</button></div>
-  <div class="island-body tool-col">
-    <button class="tool-btn active" data-tool="brush" data-tip="Graphite-Airbrush" data-kbd="B" data-desc="Soft graphite-airbrush hybrid with dense dark center core and outward micro-spatter (no paper grain).">
-      <svg viewBox="0 0 32 32"><path d="M21 4 L28 11 L15 24 L8 17 Z" fill="#ef4444"/><path d="M15 24 L8 17 L6 20 L12 26 Z" fill="#fbbf24"/><path d="M6 20 C3 23 3 28 3 29 C4 29 9 29 12 26 Z" fill="#38bdf8"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="pencil" data-tip="Velvet 2B Pencil" data-kbd="P" data-desc="Crisp tapered graphite line with subtle outward mist halo.">
-      <svg viewBox="0 0 32 32"><path d="M22 4 L28 10 L12 26 L6 20 Z" fill="#facc15"/><path d="M24 2 L30 8 L28 10 L22 4 Z" fill="#f472b6"/><path d="M6 20 L12 26 L4 28 Z" fill="#e2e8f0"/><path d="M4 28 L7 27 L5 25 Z" fill="#0f172a"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="airbrush" data-tip="Soft Airbrush" data-kbd="A" data-desc="Wide velvety radial spray with smooth zero-grain falloff.">
-      <svg viewBox="0 0 32 32"><rect x="12" y="8" width="15" height="6" rx="3" fill="#94a3b8"/><path d="M12 11 L4 7 L4 15 Z" fill="#38bdf8" opacity="0.7"/><rect x="17" y="14" width="5" height="11" rx="2" fill="#64748b"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="fill" data-tip="Paint Bucket Fill" data-kbd="G" data-desc="Flood-fill enclosed areas with the active or stage-linked swatch color.">
-      <svg viewBox="0 0 32 32"><path d="M14 6 L23 15 L14 24 L5 15 Z" fill="#94a3b8"/><path d="M23 15 C26 18 27 22 25 25 C23 27 21 24 23 15 Z" fill="#38bdf8"/><path d="M10 10 L14 4 L18 10" fill="none" stroke="#fbbf24" stroke-width="2"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="wand" data-tip="Magic Wand & Select by Color" data-kbd="W" data-desc="Tap on the stage to select contiguous regions or all matching colors with Tolerance and live Hue/Saturation/Lightness sliders.">
-      <svg viewBox="0 0 32 32"><line x1="6" y1="26" x2="21" y2="11" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><line x1="21" y1="11" x2="25" y2="7" stroke="#fef08a" stroke-width="3.6" stroke-linecap="round"/><path d="M25 3 v4 M29 7 h-4 M19 4 l2 2 M28 12 l-2 -2" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="eraser" data-tip="Kneaded Eraser" data-kbd="E" data-desc="Soft-edged eraser that lifts strokes cleanly without harsh edges.">
-      <svg viewBox="0 0 32 32"><path d="M7 18 L18 7 L26 15 L15 26 Z" fill="#f472b6"/><path d="M4 21 L7 18 L15 26 L12 29 L4 25 Z" fill="#38bdf8"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="warp" data-tip="16-Point Warp Lattice" data-kbd="Ctrl+T" data-desc="4x4 bicubic mesh warp with Perspective, Skew, Flop H/V, and draggable Center Pivot.">
-      <svg viewBox="0 0 32 32"><path d="M5 7 Q16 3 27 7 Q24 16 27 25 Q16 29 5 25 Q8 16 5 7 Z" fill="none" stroke="#38bdf8" stroke-width="2.2"/><line x1="16" y1="5" x2="16" y2="27" stroke="#64748b" stroke-width="1.4"/><line x1="6" y1="16" x2="26" y2="16" stroke="#64748b" stroke-width="1.4"/><circle cx="16" cy="16" r="3.5" fill="#f59e0b" stroke="#ef4444" stroke-width="1.5"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="eyedropper" data-tip="Color Eyedropper" data-kbd="I" data-desc="Sample any color directly from your drawing or reference art.">
-      <svg viewBox="0 0 32 32"><path d="M21 4 C24 4 28 8 28 11 L24 15 L17 8 Z" fill="#ef4444"/><path d="M17 8 L24 15 L11 28 L5 27 L4 21 Z" fill="#bae6fd"/></svg>
-    </button>
+  <div class="island-body">
+    <div class="unified-tools-wrap" id="unifiedToolsGrid">
+      <!-- 1. Sharp Graphite Pencil -->
+      <button class="tool-btn active" data-tool="pencil" data-tip="Graphite Pencil" data-kbd="P" data-desc="Crisp cedar-and-graphite pencil. Double-click to open Brush Properties window.">
+        <svg viewBox="0 0 32 32"><path d="M10 29 L10 15 L16 4 L22 15 L22 29 Z" fill="#1e293b"/><path d="M10 15 L16 4 L22 15 Q16 17 10 15 Z" fill="#e7cfa8"/><path d="M14 8 L16 4 L18 8 Z" fill="#0f172a"/><rect x="13" y="16" width="6" height="13" fill="#475569"/></svg>
+      </button>
+      <!-- 2. Graphite-Airbrush Hybrid -->
+      <button class="tool-btn" data-tool="brush" data-tip="Graphite-Airbrush" data-kbd="B" data-desc="Dense dark center core with smooth radial halo and outward micro-spatter (no paper grain). Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M5 11 Q12 6 17 11 T28 11 Q21 16 15 11 T5 11 Z" fill="#0f172a"/><rect x="6" y="21" width="20" height="3" rx="1.5" fill="#475569"/><rect x="18" y="18" width="4" height="9" rx="1" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/></svg>
+      </button>
+      <!-- 3. Chrome Airbrush -->
+      <button class="tool-btn" data-tool="airbrush" data-tip="Soft Airbrush" data-kbd="A" data-desc="Chrome airbrush with ultra-smooth radial mist spray. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M13 5 h6 l2 6 h-10 z" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/><rect x="9" y="11" width="14" height="5" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/><rect x="8" y="16" width="16" height="12" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/><circle cx="16" cy="22" r="3" fill="#38bdf8"/></svg>
+      </button>
+      <!-- 4. Chisel Felt Marker -->
+      <button class="tool-btn" data-tool="marker" data-tip="Chisel Marker" data-kbd="K" data-desc="Broad angled felt-tip marker with translucent layering. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M12 7 L20 4 L20 12 L12 12 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/><rect x="10" y="12" width="12" height="5" fill="#1e293b"/><rect x="8" y="17" width="16" height="12" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/></svg>
+      </button>
+      <!-- 5. Broad Chisel Pen -->
+      <button class="tool-btn" data-tool="chisel" data-tip="Chisel Calligrapher" data-kbd="C" data-desc="Sharp angled chisel nib for architectural lines and bold strokes. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M11 8 L21 4 L21 15 L11 15 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/><rect x="10" y="15" width="12" height="13" rx="1" fill="#1e293b"/></svg>
+      </button>
+      <!-- 6. Technical Rollerball Pen -->
+      <button class="tool-btn" data-tool="techpen" data-tip="Technical Ink Pen" data-kbd="T" data-desc="Consistent solid ink line for clean inking and borders. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M11 16 L16 5 L21 16 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/><circle cx="16" cy="5" r="1.5" fill="#0f172a"/><rect x="10" y="16" width="12" height="12" fill="#1e293b"/></svg>
+      </button>
+      <!-- 7. Round Watercolor / Sable Brush -->
+      <button class="tool-btn" data-tool="sable" data-tip="Sable Round Brush" data-kbd="R" data-desc="Tapered natural sable brush with rich pressure swell. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M16 3 C20 10 21 15 20 19 L12 19 C11 15 12 10 16 3 Z" fill="#a89882" stroke="#475569" stroke-width="1.1"/><rect x="12" y="19" width="8" height="10" fill="#94a3b8" stroke="#334155" stroke-width="1.1"/></svg>
+      </button>
+      <!-- 8. Sumi Ink Brush -->
+      <button class="tool-btn" data-tool="sumi" data-tip="Sumi Ink Brush" data-kbd="S" data-desc="High-contrast expressive ink brush with dry spatter edges. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M16 4 C19 10 20 15 19 18 L13 18 C12 15 13 10 16 4 Z" fill="#0f172a"/><rect x="12" y="18" width="8" height="11" fill="#1e293b"/></svg>
+      </button>
+      <!-- 9. Fountain Nib Inker -->
+      <button class="tool-btn" data-tool="fountain" data-tip="Fountain Nib Pen" data-kbd="F" data-desc="Flexible split-nib comic inker with dramatic thick-to-thin line weight. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M16 3 L22 15 L19 24 L13 24 L10 15 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/><line x1="16" y1="3" x2="16" y2="15" stroke="#0f172a" stroke-width="1.4"/><circle cx="16" cy="15" r="1.6" fill="#0f172a"/><rect x="11" y="24" width="10" height="4" rx="1.5" fill="#1e293b"/></svg>
+      </button>
+      <!-- 10. Soft Smudge / Blender -->
+      <button class="tool-btn" data-tool="smudge" data-tip="Soft Blender" data-kbd="U" data-desc="Feathered translucent wash blender for smooth tonal transitions. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M16 6 C21 6 25 22 25 26 L7 26 C7 22 11 6 16 6 Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.6"/></svg>
+      </button>
+      <!-- 11. Water Drop Wash -->
+      <button class="tool-btn" data-tool="watercolor" data-tip="Water Wash" data-kbd="Y" data-desc="Transparent wet-edge wash brush for soft shading. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M16 5 C22 13 24 18 24 22 A8 8 0 0 1 8 22 C8 18 10 13 16 5 Z" fill="#bae6fd" stroke="#1d4ed8" stroke-width="1.6"/></svg>
+      </button>
+      <!-- 12. Sharp Blending Stump -->
+      <button class="tool-btn" data-tool="stump" data-tip="Tortillon Blending Stump" data-kbd="N" data-desc="Pointed paper blending stump for tight graphite shading. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><polygon points="16,5 24,27 8,27" fill="#bae6fd" stroke="#1d4ed8" stroke-width="1.6"/><line x1="16" y1="5" x2="16" y2="27" stroke="#60a5fa" stroke-width="1"/></svg>
+      </button>
+      <!-- 13. Hard Block Eraser -->
+      <button class="tool-btn" data-tool="hardEraser" data-tip="Hard Block Eraser" data-kbd="Shift+E" data-desc="Crisp vinyl block eraser for clean sharp edges. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><rect x="8" y="6" width="16" height="8" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/><rect x="7" y="14" width="18" height="14" rx="1.5" fill="#1e293b"/></svg>
+      </button>
+      <!-- 14. Soft Kneaded Eraser -->
+      <button class="tool-btn" data-tool="eraser" data-tip="Soft Kneaded Eraser" data-kbd="E" data-desc="Rounded soft-edged eraser that lifts graphite gently. Double-click for Brush Properties.">
+        <svg viewBox="0 0 32 32"><path d="M8 14 Q8 8 16 8 Q24 8 24 14 Z" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/><rect x="7" y="14" width="18" height="14" rx="1.5" fill="#1e293b"/></svg>
+      </button>
+      <!-- 15. Paint Bucket Fill -->
+      <button class="tool-btn util-tool" data-tool="fill" data-tip="Paint Bucket Fill" data-kbd="G" data-desc="Flood-fill areas with Line Edge Expand control so color tucks cleanly under line art without a white halo.">
+        <svg viewBox="0 0 32 32"><path d="M14 6 L23 15 L14 24 L5 15 Z" fill="#94a3b8"/><path d="M23 15 C26 18 27 22 25 25 C23 27 21 24 23 15 Z" fill="#38bdf8"/><path d="M10 10 L14 4 L18 10" fill="none" stroke="#fbbf24" stroke-width="2"/></svg>
+      </button>
+      <!-- 16. Magic Wand (Contiguous) -->
+      <button class="tool-btn util-tool" data-tool="wand" data-tip="Magic Wand (Contiguous)" data-kbd="W" data-desc="Select connected pixels of matching color, then tweak Hue/Sat/Lightness in the Color Editor.">
+        <svg viewBox="0 0 32 32"><line x1="6" y1="26" x2="21" y2="11" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><line x1="21" y1="11" x2="25" y2="7" stroke="#fef08a" stroke-width="3.6" stroke-linecap="round"/><path d="M25 3 v4 M29 7 h-4 M19 4 l2 2 M28 12 l-2 -2" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <!-- 17. Select by Color (Global) -->
+      <button class="tool-btn util-tool" data-tool="selectColor" data-tip="Select by Color (Global)" data-kbd="Shift+W" data-desc="Select every matching pixel across the entire active layer at once.">
+        <svg viewBox="0 0 32 32"><circle cx="11" cy="11" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.3"/><circle cx="22" cy="13" r="4.5" fill="#ef4444" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/><circle cx="14" cy="22" r="5" fill="#ef4444" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="2 1.5"/></svg>
+      </button>
+      <!-- 18. 16-Point Warp Lattice -->
+      <button class="tool-btn util-tool" data-tool="warp" data-tip="16-Point Warp Lattice" data-kbd="Ctrl+T" data-desc="4x4 bicubic mesh warp with Perspective, Skew, Flop H/V, and draggable Center Pivot.">
+        <svg viewBox="0 0 32 32"><path d="M5 7 Q16 3 27 7 Q24 16 27 25 Q16 29 5 25 Q8 16 5 7 Z" fill="none" stroke="#38bdf8" stroke-width="2.2"/><line x1="16" y1="5" x2="16" y2="27" stroke="#64748b" stroke-width="1.4"/><line x1="6" y1="16" x2="26" y2="16" stroke="#64748b" stroke-width="1.4"/><circle cx="16" cy="16" r="3.5" fill="#f59e0b" stroke="#ef4444" stroke-width="1.5"/></svg>
+      </button>
+      <!-- 19. Color Eyedropper -->
+      <button class="tool-btn util-tool" data-tool="eyedropper" data-tip="Color Eyedropper" data-kbd="I" data-desc="Sample any color directly from your stage or reference art.">
+        <svg viewBox="0 0 32 32"><path d="M21 4 C24 4 28 8 28 11 L24 15 L17 8 Z" fill="#ef4444"/><path d="M17 8 L24 15 L11 28 L5 27 L4 21 Z" fill="#bae6fd"/></svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -533,143 +659,302 @@
   </div>
 </div>
 
-<!-- Storyboard Pro Brush Properties & Presets Island -->
-<div class="island" id="brushIsland">
-  <div class="island-head"><span>Brush Properties</span><button class="island-toggle" data-collapse="brushIsland">▾</button></div>
-  <div class="island-body sbp-panel">
-    <div class="sbp-title" id="sbpBrushName">Graphite-Air 12</div>
-    <div class="sbp-preview-row">
-      <div class="sbp-dab-box"><canvas id="dabPreview" width="44" height="44"></canvas></div>
-      <div class="sbp-stroke-box"><canvas id="strokePreview" width="214" height="44"></canvas></div>
-      <button class="sbp-drawer-btn" id="btnToggleDynamics" title="Toggle Graphite-Airbrush Dynamics">▸</button>
-    </div>
+<!-- Context-Sensitive Tool Properties & Presets Island -->
+<div class="island" id="propsIsland">
+  <div class="island-head"><span id="propsIslandTitle">Tool Properties — Graphite Pencil</span><button class="island-toggle" data-collapse="propsIsland">▾</button></div>
+  <div class="island-body">
+    <div id="strokePropsView" class="sbp-panel">
+      <div class="sbp-title">
+        <span id="sbpBrushName">2B Pencil 2.5</span>
+        <button class="mini-btn" id="btnOpenBrushEditor" style="flex:0; padding:1px 7px; font-size:10px; color:#38bdf8;" title="Open Full Brush Properties Window (or double-click any brush icon)">⚙ Edit</button>
+      </div>
+      <div class="sbp-preview-row">
+        <div class="sbp-dab-box" id="dabBoxTrigger" title="Click or double-click brush icon to open Brush Properties"><canvas id="dabPreview" width="44" height="44"></canvas></div>
+        <div class="sbp-stroke-box" id="strokeBoxTrigger" title="Click to open Brush Properties"><canvas id="strokePreview" width="214" height="44"></canvas></div>
+        <button class="sbp-drawer-btn" id="btnPopBrushWindow" title="Open Brush Properties Window">▸</button>
+      </div>
 
-    <div id="dynamicsDrawer">
-      <div class="dyn-row"><span>Core Darkness</span><input type="range" id="dynCore" min="20" max="100" value="88" /></div>
-      <div class="dyn-row"><span>Outward Spatter</span><input type="range" id="dynSpatter" min="0" max="100" value="55" /></div>
-      <div class="dyn-row"><span>Airbrush Halo</span><input type="range" id="dynHalo" min="0" max="100" value="65" /></div>
-      <div class="dyn-row"><span>Flow %</span><input type="range" id="dynFlow" min="5" max="100" value="85" /></div>
-      <div class="dyn-row"><span>Stabilizer</span><input type="range" id="dynSmooth" min="0" max="85" value="25" /></div>
-    </div>
-
-    <div class="sbp-slider-label">Maximum Size</div>
-    <div class="sbp-slider-row">
-      <input type="range" id="brushSizeSlider" min="0.5" max="350" step="0.5" value="12" />
-      <div class="sbp-num-wrap">
-        <input type="number" id="brushSizeInput" min="0.5" max="500" step="0.5" value="12" />
-        <div class="sbp-spinners">
-          <button id="sizeUp">▲</button>
-          <button id="sizeDown">▼</button>
+      <div class="sbp-slider-label">Maximum Size</div>
+      <div class="sbp-slider-row">
+        <input type="range" id="brushSizeSlider" min="0.5" max="350" step="0.5" value="2.5" />
+        <div class="sbp-num-wrap">
+          <input type="number" id="brushSizeInput" min="0.5" max="500" step="0.5" value="2.5" />
+          <div class="sbp-spinners">
+            <button id="sizeUp">▲</button>
+            <button id="sizeDown">▼</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="sbp-presets-bar">
-      <span>▾ Presets</span>
-      <div class="sbp-preset-btns">
-        <button id="btnSavePreset" title="Save Current Brush Preset">+✎</button>
-        <button id="btnDelPreset" title="Delete Selected Preset">-✎</button>
+      <div class="sbp-presets-bar">
+        <span id="presetsBarLabel">▾ Pencil Presets</span>
+        <div class="sbp-preset-btns">
+          <button id="btnSavePreset" title="Save Preset to Current Tool">+✎</button>
+          <button id="btnDelPreset" title="Delete Selected Preset">-✎</button>
+        </div>
+      </div>
+
+      <div class="sbp-grid-well">
+        <div class="sbp-grid" id="sbpPresetGrid"></div>
+      </div>
+
+      <div class="sbp-footer-bar">
+        <button class="sbp-flag active" id="flagPressure" title="Apple Pencil / Stylus Pressure">✎</button>
+        <button class="sbp-flag active" id="flagTaper" title="Velocity Taper">∿</button>
+        <button class="sbp-flag" id="flagLine" title="Straight Line Snap (Shift)">╱</button>
       </div>
     </div>
 
-    <div class="sbp-grid-well">
-      <div class="sbp-grid" id="sbpPresetGrid"></div>
+    <!-- Paint Bucket Properties View -->
+    <div id="fillPropsView" class="tool-prop-box" style="display:none;">
+      <div class="tp-row">
+        <span>Color Tolerance</span>
+        <input type="range" id="fillTolerance" min="1" max="150" value="42" />
+        <span class="tp-val" id="fillTolVal">42</span>
+      </div>
+      <div class="tp-row">
+        <span>Line Edge Expand</span>
+        <input type="range" id="fillExpand" min="0" max="6" step="1" value="2" />
+        <span class="tp-val" id="fillExpandVal">2 px</span>
+      </div>
+      <div class="tp-note">
+        <strong>Line Edge Expand</strong> grows the fill color underneath soft anti-aliased graphite/ink line edges so there is no white feathered gap where fill meets line art.
+      </div>
     </div>
 
-    <div class="sbp-footer-bar">
-      <button class="sbp-flag active" id="flagPressure" title="Apple Pencil / Stylus Pressure">✎</button>
-      <button class="sbp-flag active" id="flagTaper" title="Velocity Taper">∿</button>
-      <button class="sbp-flag" id="flagLine" title="Straight Line Snap (Shift)">╱</button>
+    <!-- Magic Wand & Select by Color Properties View -->
+    <div id="selectPropsView" class="tool-prop-box" style="display:none;">
+      <div class="tp-row">
+        <span>Selection Mode</span>
+        <span id="selModeReadout" style="color:#38bdf8; font-weight:700;">Magic Wand (Contiguous)</span>
+      </div>
+      <div class="tp-row">
+        <span>Color Tolerance</span>
+        <input type="range" id="wandTolerance" min="1" max="150" value="32" />
+        <span class="tp-val" id="wandTolVal">32</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-btn" id="btnSwitchWand">Magic Wand</button>
+        <button class="mini-btn" id="btnSwitchGlobal">Select All Color</button>
+        <button class="mini-btn" id="btnDeselectProp">Deselect</button>
+      </div>
+      <div class="tp-note">
+        Tap any color on the stage to select it cleanly without flickering, then adjust Hue, Saturation, or Lightness in the Color Editor below.
+      </div>
+    </div>
+
+    <!-- 16-Point Warp Properties View -->
+    <div id="warpPropsView" class="tool-prop-box" style="display:none;">
+      <div class="tp-note">
+        Drag any of the 16 lattice nodes to warp, or drag the red/gold <strong>Center Pivot</strong> to anchor one side of your drawing.
+      </div>
+    </div>
+
+    <!-- Eyedropper Properties View -->
+    <div id="pickerPropsView" class="tool-prop-box" style="display:none;">
+      <div class="tp-note">
+        Tap anywhere on the stage to sample a color into the Color Editor and automatically add it to your Swatches palette.
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Color Wheel + Stage-Linked Swatches Submenu Island -->
+<!-- Color Editor Island -->
 <div class="island" id="colorIsland">
-  <div class="island-head"><span>Color & Linked Swatches</span><button class="island-toggle" data-collapse="colorIsland">▾</button></div>
+  <div class="island-head"><span>Color Editor</span><button class="island-toggle" data-collapse="colorIsland">▾</button></div>
   <div class="island-body color-body">
     <div class="wheel-top-row">
-      <canvas id="colorWheel" width="136" height="136"></canvas>
+      <canvas id="colorWheel" width="132" height="132"></canvas>
       <div class="color-readout-col">
         <div id="activeSwatch">#14171C</div>
-        <div style="font-size:10px; color:#9aa3b2;">Quick Swatches</div>
-        <div class="quick-swatches" id="quickSwatches"></div>
+        <button class="mini-btn" id="btnAddCurrentSwatch" style="flex:0; padding:4px 6px;">+ Save Color to Swatches</button>
+        <div style="font-size:10px; color:#9aa3b2; line-height:1.25;">New colors drawn on the stage auto-link below.</div>
       </div>
     </div>
 
-    <!-- Stage-Linked Swatches Submenu -->
-    <div class="linked-sub">
-      <div class="linked-head" id="toggleLinkedSub">
-        <span>▾ Stage-Linked Swatches</span>
-        <span id="linkedCount" style="font-size:10px; color:#94a3b8;">0 colors</span>
+    <div class="ce-section">
+      <div class="ce-sec-head">
+        <span>▾ Swatches (Stage-Linked)</span>
+        <span id="linkedCount" style="font-size:10px; color:#94a3b8;">0</span>
       </div>
-      <div id="linkedBody">
-        <div class="linked-grid" id="linkedSwatchGrid" title="Every new color used on the stage appears here. Click a swatch and drag Hue, Sat, or Lightness below to update all matching paint on the stage in real time."></div>
-        <div class="linked-tweak">
-          <div style="font-size:10px; color:#9aa3b2; display:flex; justify-content:space-between;">
-            <span>Live Stage Swatch Tweak</span>
-            <button class="mini-btn" id="btnApplyLinked" style="flex:0; padding:1px 6px; font-size:10px;">Lock Edit</button>
-          </div>
-          <div class="lt-row">
-            <span>Hue</span>
-            <input type="range" id="lsHue" min="0" max="360" value="215" />
-            <span id="lsHueVal">215°</span>
-          </div>
-          <div class="lt-row">
-            <span>Sat</span>
-            <input type="range" id="lsSat" min="0" max="100" value="25" />
-            <span id="lsSatVal">25%</span>
-          </div>
-          <div class="lt-row">
-            <span>Light</span>
-            <input type="range" id="lsLight" min="0" max="100" value="10" />
-            <span id="lsLightVal">10%</span>
-          </div>
-        </div>
+      <div class="swatch-toolbar">
+        <button class="sw-act-btn" id="btnSwSave">Save</button>
+        <button class="sw-act-btn" id="btnSwImport">Import</button>
+        <button class="sw-act-btn" id="btnSwExport">Export</button>
+        <button class="sw-act-btn del" id="btnSwDelete">Delete</button>
+      </div>
+      <div class="linked-grid" id="linkedSwatchGrid"></div>
+    </div>
+
+    <div class="ce-section">
+      <div class="ce-sec-head">
+        <span>▾ Color Control (Real-Time)</span>
+        <button class="mini-btn" id="btnCommitColorCtrl" style="flex:0; padding:1px 7px; font-size:10px; background:#15803d; border-color:#4ade80;">Apply</button>
+      </div>
+      <div class="cc-tabs">
+        <button class="cc-tab active" id="ccTargetSwatch">Linked Swatch</button>
+        <button class="cc-tab" id="ccTargetSelection">Active Selection</button>
+      </div>
+      <div class="lt-row">
+        <span>Hue</span>
+        <input type="range" id="ccHue" min="-180" max="180" value="0" />
+        <span id="ccHueVal">0°</span>
+      </div>
+      <div class="lt-row">
+        <span>Sat</span>
+        <input type="range" id="ccSat" min="-100" max="100" value="0" />
+        <span id="ccSatVal">0%</span>
+      </div>
+      <div class="lt-row">
+        <span>Light/Dark</span>
+        <input type="range" id="ccLight" min="-100" max="100" value="0" />
+        <span id="ccLightVal">0%</span>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Magic Wand & Select-By-Color + Real-Time HSL Adjustment HUD -->
-<div id="colorSelectHud">
-  <div class="hud-group">
-    <button class="hud-pill active" id="modeWandContig" title="Select connected pixels of matching color">Magic Wand</button>
-    <button class="hud-pill" id="modeSelectAllColor" title="Select all pixels of matching color across the active layer">Select All Color</button>
+<!-- Floating Brush Properties Modal Window (Opens on Double-Click of any Brush Tool) -->
+<div id="brushEditorModal">
+  <div class="bem-titlebar" id="bemTitleBar">
+    <div class="bem-dots"><span class="bem-close-dot" id="btnCloseBem" title="Close Brush Properties"></span></div>
+    <span id="bemWinTitle">Brush Properties</span>
+    <span style="width:12px;"></span>
   </div>
-  <div class="hud-group">
-    <span>Tolerance</span>
-    <input type="range" id="wandTolerance" min="1" max="150" value="32" />
-    <span id="wandTolVal">32</span>
+  <div class="bem-header">
+    <span id="bemBrushTitle">2B Pencil 2.5</span>
+    <div class="sbp-preset-btns">
+      <button id="bemSavePreset" title="Save as New Preset">+✎</button>
+      <button id="bemResetBrush" title="Reset Tool Defaults">↺</button>
+    </div>
   </div>
-  <div class="hud-group">
-    <span>Hue</span>
-    <input type="range" id="selHue" min="-180" max="180" value="0" />
-    <span id="selHueVal">0°</span>
+  <div class="bem-preview-box">
+    <canvas id="bemStrokeCanvas" width="380" height="44"></canvas>
   </div>
-  <div class="hud-group">
-    <span>Sat</span>
-    <input type="range" id="selSat" min="-100" max="100" value="0" />
-    <span id="selSatVal">0%</span>
+  <div class="bem-tabs">
+    <button class="bem-tab active" data-bemtab="tip">Tip</button>
+    <button class="bem-tab" data-bemtab="smoothing">Smoothing</button>
+    <button class="bem-tab" data-bemtab="transparency">Transparency</button>
+    <button class="bem-tab" data-bemtab="spatter">Spatter & Halo</button>
   </div>
-  <div class="hud-group">
-    <span>Light</span>
-    <input type="range" id="selLight" min="-100" max="100" value="0" />
-    <span id="selLightVal">0%</span>
+  <div class="bem-body">
+    <!-- Tab 1: Tip -->
+    <div class="bem-pane active" id="bemPane-tip">
+      <div class="bem-row">
+        <label>Brush Tip Shape</label>
+        <select class="bem-select" id="bemTipSelect">
+          <option value="circle">Circle</option>
+          <option value="diamond">Diamond</option>
+          <option value="square">Square</option>
+        </select>
+      </div>
+      <div class="tip-shape-well">
+        <div class="tip-shape-card active" data-shape="circle"><span>Circle</span><canvas width="38" height="38" id="shapeThumbCircle"></canvas></div>
+        <div class="tip-shape-card" data-shape="diamond"><span>Diamond</span><canvas width="38" height="38" id="shapeThumbDiamond"></canvas></div>
+        <div class="tip-shape-card" data-shape="square"><span>Square</span><canvas width="38" height="38" id="shapeThumbSquare"></canvas></div>
+      </div>
+
+      <div class="bem-row">
+        <label>Maximum Size</label>
+        <input type="range" id="bemMaxSize" min="0.5" max="350" step="0.5" value="12" />
+        <div class="bem-val-box" id="bemMaxSizeVal">12</div>
+      </div>
+      <div class="bem-row">
+        <label>Minimum Size</label>
+        <input type="range" id="bemMinSize" min="0" max="100" step="1" value="18" />
+        <div class="bem-val-box" id="bemMinSizeVal">18 %</div>
+      </div>
+
+      <div class="bem-round-visual">
+        <canvas id="tipShapePreviewCanvas" width="52" height="52"></canvas>
+        <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:11px; color:#ccc; font-weight:600;">Roundness & Angle</div>
+          <div class="bem-row">
+            <label style="width:72px;">Roundness</label>
+            <input type="range" id="bemRoundness" min="10" max="100" value="100" />
+            <div class="bem-val-box" id="bemRoundnessVal">100 %</div>
+          </div>
+          <div class="bem-row">
+            <label style="width:72px;">Angle</label>
+            <input type="range" id="bemAngle" min="-180" max="180" value="0" />
+            <div class="bem-val-box" id="bemAngleVal">0 °</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bem-row">
+        <label>Hardness (Core)</label>
+        <input type="range" id="bemHardness" min="5" max="100" value="88" />
+        <div class="bem-val-box" id="bemHardnessVal">88</div>
+      </div>
+      <div class="bem-row">
+        <label>Spacing</label>
+        <input type="range" id="bemSpacing" min="2" max="150" value="13" />
+        <div class="bem-val-box" id="bemSpacingVal">13 %</div>
+      </div>
+      <div class="bem-row">
+        <label>Count (Stamp Density)</label>
+        <input type="range" id="bemCount" min="1" max="8" value="1" />
+        <div class="bem-val-box" id="bemCountVal">1</div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Smoothing -->
+    <div class="bem-pane" id="bemPane-smoothing">
+      <div class="bem-row">
+        <label>Stroke Stabilizer</label>
+        <input type="range" id="bemSmooth" min="0" max="90" value="25" />
+        <div class="bem-val-box" id="bemSmoothVal">25 %</div>
+      </div>
+      <div class="bem-row">
+        <label>Taper Ends</label>
+        <input type="checkbox" id="bemTaperChk" checked />
+      </div>
+      <div class="bem-row">
+        <label>Stylus Pressure Size</label>
+        <input type="checkbox" id="bemPressureChk" checked />
+      </div>
+    </div>
+
+    <!-- Tab 3: Transparency -->
+    <div class="bem-pane" id="bemPane-transparency">
+      <div class="bem-row">
+        <label>Flow / Opacity</label>
+        <input type="range" id="bemFlow" min="5" max="100" value="85" />
+        <div class="bem-val-box" id="bemFlowVal">85 %</div>
+      </div>
+      <div class="bem-row">
+        <label>Pressure Transparency</label>
+        <input type="range" id="bemPressAlpha" min="0" max="100" value="65" />
+        <div class="bem-val-box" id="bemPressAlphaVal">65 %</div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Spatter & Halo -->
+    <div class="bem-pane" id="bemPane-spatter">
+      <div class="bem-row">
+        <label>Outward Edge Spatter</label>
+        <input type="range" id="bemSpatter" min="0" max="100" value="55" />
+        <div class="bem-val-box" id="bemSpatterVal">55 %</div>
+      </div>
+      <div class="bem-row">
+        <label>Soft Airbrush Halo</label>
+        <input type="range" id="bemHalo" min="0" max="100" value="65" />
+        <div class="bem-val-box" id="bemHaloVal">65 %</div>
+      </div>
+    </div>
   </div>
-  <button class="hud-commit" id="btnSelApply">✓ Apply</button>
-  <button class="hud-clear" id="btnSelClear">Deselect</button>
 </div>
 
 <!-- Bottom-Left Quarter Lagoon -->
 <div id="lagoon">
   <button class="lagoon-btn" style="left:10px; bottom:52px;" id="lagUndo" title="Undo">↶</button>
-  <button class="lagoon-btn" style="left:42px; bottom:42px;" id="lagWand" title="Magic Wand / Select Color">✦</button>
+  <button class="lagoon-btn" style="left:42px; bottom:42px;" id="lagWand" title="Magic Wand">✦</button>
   <button class="lagoon-btn" style="left:54px; bottom:10px;" id="lagFit" title="Fit Stage">1:1</button>
 </div>
 
 <!-- Brush Puck (Drag X = Size, Drag Y = Flow) -->
-<div id="brushPuck" title="Drag left/right for Size, up/down for Flow">12</div>
+<div id="brushPuck" title="Drag left/right for Size, up/down for Flow">2.5</div>
 
 <!-- 16-Point Warp HUD -->
 <div id="warpHud">
@@ -721,6 +1006,7 @@
 
 <input type="file" id="fileInputOpen" accept="image/*,.json" style="display:none" />
 <input type="file" id="fileInputRef" accept="image/*" style="display:none" />
+<input type="file" id="fileInputSwatches" accept=".json" style="display:none" />
 
 <script>
 (() => {
@@ -731,54 +1017,176 @@
   let activeLayerIdx = 0;
   let history = [], redoStack = [];
 
-  // Tool & Brush State
-  let currentTool = 'brush';
+  // Active Tool & Symmetry
+  let currentTool = 'pencil';
   let symmetryMode = 0;
   let brushColor = '#14171c';
   let hue = 215, sat = 0.25, val = 0.11;
-  let brush = {
-    name: 'Graphite-Air 12',
-    size: 12,
-    core: 0.88,
-    spatter: 0.55,
-    halo: 0.65,
-    flow: 0.85,
-    smooth: 0.25,
-    angle: 0,
-    roundness: 1,
-    pressure: true,
-    taper: true,
-    lineSnap: false
+
+  // Dynamic Multi-Column Layout Engine for the Unified Tools Toolbar
+  function layoutUnifiedToolsToolbar() {
+    const island = document.getElementById('toolsIsland');
+    const grid = document.getElementById('unifiedToolsGrid');
+    const layersIsl = document.getElementById('layersIsland');
+    if (!island || !grid) return;
+
+    const btnCount = grid.children.length;
+    const btnSize = 40;
+    const gap = 5;
+    const pad = 12;
+    const availH = Math.max(160, window.innerHeight - 190);
+    grid.style.maxHeight = availH + 'px';
+
+    const rowsPerCol = Math.max(1, Math.floor((availH - pad + gap) / (btnSize + gap)));
+    const cols = Math.max(1, Math.ceil(btnCount / rowsPerCol));
+    const exactW = cols * btnSize + (cols - 1) * gap + pad + 2;
+
+    grid.style.width = exactW + 'px';
+    island.style.width = exactW + 'px';
+
+    // Automatically shift Layers Island right next to the Tools toolbar if not manually dragged
+    if (layersIsl && !layersIsl.dataset.userMoved) {
+      const leftPos = parseFloat(island.style.left || '10') + exactW + 10;
+      layersIsl.style.left = leftPos + 'px';
+    }
+  }
+  window.addEventListener('resize', layoutUnifiedToolsToolbar);
+
+  // 14 Distinct Drawing & Painting Tools
+  const makeToolCfg = (label, presetLabel, state, presets) => ({
+    label, presetLabel, state: { ...state }, activeIdx: 1, presets
+  });
+
+  const toolConfigs = {
+    pencil: makeToolCfg('Graphite Pencil', '▾ Pencil Presets',
+      { name: '2B Pencil 2.5', tipShape: 'circle', size: 2.5, minSize: 0.18, core: 0.98, spatter: 0.14, halo: 0.18, flow: 0.94, pressAlpha: 0.65, smooth: 0.15, spacing: 0.10, count: 1, angleDeg: -25, roundness: 0.72, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: '4H Needle 0.75', size: 0.75, core: 1.0, spatter: 0.04, halo: 0.08, flow: 0.78, spacing: 0.08 },
+        { name: '2B Pencil 2.5', size: 2.5, core: 0.98, spatter: 0.14, halo: 0.18, flow: 0.94, spacing: 0.10 },
+        { name: '4B Soft Lead 4.5', size: 4.5, core: 0.95, spatter: 0.22, halo: 0.25, flow: 0.95, spacing: 0.12 },
+        { name: '6B Dark Lead 7', size: 7, core: 0.94, spatter: 0.28, halo: 0.30, flow: 0.96, spacing: 0.12 },
+        { name: 'Side Shade 16', size: 16, core: 0.72, spatter: 0.34, halo: 0.42, flow: 0.65, roundness: 0.45, spacing: 0.15 }
+      ]
+    ),
+    brush: makeToolCfg('Graphite-Airbrush', '▾ Graphite-Air Presets',
+      { name: 'Graphite-Air 12', tipShape: 'circle', size: 12, minSize: 0.20, core: 0.88, spatter: 0.55, halo: 0.65, flow: 0.85, pressAlpha: 0.65, smooth: 0.25, spacing: 0.13, count: 1, angleDeg: 0, roundness: 1.0, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Fine Graphite-Air 3', size: 3, core: 0.90, spatter: 0.38, halo: 0.48, flow: 0.85 },
+        { name: 'Graphite-Air 12', size: 12, core: 0.88, spatter: 0.55, halo: 0.65, flow: 0.85 },
+        { name: 'Velvet Shader 24', size: 24, core: 0.82, spatter: 0.64, halo: 0.74, flow: 0.82 },
+        { name: 'Spatter Brush 42', size: 42, core: 0.78, spatter: 0.95, halo: 0.75, flow: 0.80 }
+      ]
+    ),
+    airbrush: makeToolCfg('Soft Airbrush', '▾ Airbrush Presets',
+      { name: 'Velvet Mist 45', tipShape: 'circle', size: 45, minSize: 0.25, core: 0.26, spatter: 0.18, halo: 1.0, flow: 0.40, pressAlpha: 0.75, smooth: 0.35, spacing: 0.14, count: 1, angleDeg: 0, roundness: 1.0, pressure: true, taper: false, lineSnap: false },
+      [
+        { name: 'Detail Spray 15', size: 15, core: 0.34, spatter: 0.12, halo: 0.95, flow: 0.46 },
+        { name: 'Velvet Mist 45', size: 45, core: 0.26, spatter: 0.18, halo: 1.0, flow: 0.40 },
+        { name: 'Atmosphere 95', size: 95, core: 0.20, spatter: 0.20, halo: 1.0, flow: 0.30 },
+        { name: 'Cloud Puff 160', size: 160, core: 0.16, spatter: 0.22, halo: 1.0, flow: 0.22 }
+      ]
+    ),
+    marker: makeToolCfg('Chisel Marker', '▾ Marker Presets',
+      { name: 'Chisel Marker 18', tipShape: 'square', size: 18, minSize: 0.60, core: 0.94, spatter: 0.04, halo: 0.12, flow: 0.52, pressAlpha: 0.35, smooth: 0.22, spacing: 0.08, count: 1, angleDeg: -32, roundness: 0.34, pressure: true, taper: false, lineSnap: false },
+      [
+        { name: 'Fine Marker 8', size: 8, flow: 0.55, roundness: 0.38 },
+        { name: 'Chisel Marker 18', size: 18, flow: 0.52, roundness: 0.34 },
+        { name: 'Broad Marker 34', size: 34, flow: 0.48, roundness: 0.30 }
+      ]
+    ),
+    chisel: makeToolCfg('Chisel Calligrapher', '▾ Chisel Presets',
+      { name: 'Chisel Nib 14', tipShape: 'square', size: 14, minSize: 0.45, core: 0.98, spatter: 0.05, halo: 0.10, flow: 0.95, pressAlpha: 0.30, smooth: 0.28, spacing: 0.07, count: 1, angleDeg: -40, roundness: 0.28, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Italic 6', size: 6, roundness: 0.30 },
+        { name: 'Chisel Nib 14', size: 14, roundness: 0.28 },
+        { name: 'Poster Chisel 28', size: 28, roundness: 0.25 }
+      ]
+    ),
+    techpen: makeToolCfg('Technical Ink Pen', '▾ Tech Pen Presets',
+      { name: 'Tech Pen 2', tipShape: 'circle', size: 2, minSize: 0.85, core: 1.0, spatter: 0, halo: 0.04, flow: 1.0, pressAlpha: 0.10, smooth: 0.35, spacing: 0.07, count: 1, angleDeg: 0, roundness: 1.0, pressure: false, taper: false, lineSnap: false },
+      [
+        { name: '0.5 Fineliner', size: 0.75 },
+        { name: 'Tech Pen 2', size: 2 },
+        { name: 'Panel Border 4', size: 4 },
+        { name: 'Bold Rule 7', size: 7 }
+      ]
+    ),
+    sable: makeToolCfg('Sable Round Brush', '▾ Sable Presets',
+      { name: 'Sable Round 14', tipShape: 'circle', size: 14, minSize: 0.08, core: 0.92, spatter: 0.16, halo: 0.35, flow: 0.92, pressAlpha: 0.55, smooth: 0.28, spacing: 0.09, count: 1, angleDeg: 0, roundness: 0.85, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Rigger Liner 4', size: 4, minSize: 0.05 },
+        { name: 'Sable Round 14', size: 14, minSize: 0.08 },
+        { name: 'Mop Wash 30', size: 30, minSize: 0.12 }
+      ]
+    ),
+    sumi: makeToolCfg('Sumi Ink Brush', '▾ Sumi Presets',
+      { name: 'Sumi Brush 16', tipShape: 'diamond', size: 16, minSize: 0.06, core: 1.0, spatter: 0.42, halo: 0.22, flow: 0.98, pressAlpha: 0.35, smooth: 0.20, spacing: 0.09, count: 1, angleDeg: -15, roundness: 0.78, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Dry Twig 6', size: 6, spatter: 0.50 },
+        { name: 'Sumi Brush 16', size: 16, spatter: 0.42 },
+        { name: 'Sumi Splash 32', size: 32, spatter: 0.65 }
+      ]
+    ),
+    fountain: makeToolCfg('Fountain Nib Pen', '▾ Nib Presets',
+      { name: 'G-Pen Nib 6', tipShape: 'diamond', size: 6, minSize: 0.05, core: 1.0, spatter: 0.05, halo: 0.08, flow: 1.0, pressAlpha: 0.20, smooth: 0.30, spacing: 0.06, count: 1, angleDeg: -30, roundness: 0.65, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Maru Crowquill 2.5', size: 2.5, minSize: 0.06 },
+        { name: 'G-Pen Nib 6', size: 6, minSize: 0.05 },
+        { name: 'Spoon Nib 10', size: 10, minSize: 0.08 }
+      ]
+    ),
+    smudge: makeToolCfg('Soft Blender', '▾ Blender Presets',
+      { name: 'Soft Blender 28', tipShape: 'circle', size: 28, minSize: 0.30, core: 0.35, spatter: 0.12, halo: 0.95, flow: 0.24, pressAlpha: 0.80, smooth: 0.30, spacing: 0.14, count: 1, angleDeg: 0, roundness: 1.0, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Tight Blend 12', size: 12, flow: 0.28 },
+        { name: 'Soft Blender 28', size: 28, flow: 0.24 },
+        { name: 'Broad Smooth 55', size: 55, flow: 0.18 }
+      ]
+    ),
+    watercolor: makeToolCfg('Water Wash', '▾ Water Wash Presets',
+      { name: 'Water Wash 36', tipShape: 'circle', size: 36, minSize: 0.35, core: 0.45, spatter: 0.22, halo: 0.85, flow: 0.32, pressAlpha: 0.70, smooth: 0.25, spacing: 0.15, count: 1, angleDeg: 0, roundness: 0.90, pressure: true, taper: false, lineSnap: false },
+      [
+        { name: 'Glaze 16', size: 16, flow: 0.35 },
+        { name: 'Water Wash 36', size: 36, flow: 0.32 },
+        { name: 'Wet Flood 72', size: 72, flow: 0.25 }
+      ]
+    ),
+    stump: makeToolCfg('Tortillon Blending Stump', '▾ Stump Presets',
+      { name: 'Pointed Stump 10', tipShape: 'diamond', size: 10, minSize: 0.15, core: 0.65, spatter: 0.26, halo: 0.55, flow: 0.42, pressAlpha: 0.75, smooth: 0.22, spacing: 0.12, count: 1, angleDeg: -20, roundness: 0.60, pressure: true, taper: true, lineSnap: false },
+      [
+        { name: 'Fine Tip 4', size: 4, flow: 0.45 },
+        { name: 'Pointed Stump 10', size: 10, flow: 0.42 },
+        { name: 'Broad Stump 22', size: 22, flow: 0.36 }
+      ]
+    ),
+    hardEraser: makeToolCfg('Hard Block Eraser', '▾ Hard Eraser Presets',
+      { name: 'Block Eraser 16', tipShape: 'square', size: 16, minSize: 0.60, core: 1.0, spatter: 0, halo: 0.05, flow: 1.0, pressAlpha: 0.15, smooth: 0.18, spacing: 0.08, count: 1, angleDeg: 0, roundness: 1.0, pressure: true, taper: false, lineSnap: false },
+      [
+        { name: 'Precision 4', size: 4 },
+        { name: 'Block Eraser 16', size: 16 },
+        { name: 'Slab Clear 48', size: 48 }
+      ]
+    ),
+    eraser: makeToolCfg('Soft Kneaded Eraser', '▾ Kneaded Eraser Presets',
+      { name: 'Soft Kneaded 20', tipShape: 'circle', size: 20, minSize: 0.25, core: 0.82, spatter: 0.08, halo: 0.65, flow: 0.88, pressAlpha: 0.65, smooth: 0.20, spacing: 0.12, count: 1, angleDeg: 0, roundness: 1.0, pressure: true, taper: false, lineSnap: false },
+      [
+        { name: 'Pinpoint 4', size: 4, halo: 0.30 },
+        { name: 'Soft Kneaded 20', size: 20, halo: 0.65 },
+        { name: 'Broad Lift 45', size: 45, halo: 0.75 }
+      ]
+    )
   };
 
-  // Storyboard Pro Presets
-  let presets = [
-    { name: 'Micro 0.5', size: 0.5, core: 0.95, spatter: 0.15, halo: 0.2, roundness: 1, angle: 0 },
-    { name: 'Fine 1', size: 1, core: 0.95, spatter: 0.2, halo: 0.25, roundness: 1, angle: 0 },
-    { name: 'Detail 2', size: 2, core: 0.92, spatter: 0.28, halo: 0.35, roundness: 1, angle: 0 },
-    { name: 'Sketch 3', size: 3, core: 0.9, spatter: 0.35, halo: 0.45, roundness: 1, angle: 0 },
-    { name: 'Rough 5', size: 5, core: 0.88, spatter: 0.45, halo: 0.55, roundness: 1, angle: 0 },
-    { name: 'Graphite 8', size: 8, core: 0.88, spatter: 0.5, halo: 0.6, roundness: 1, angle: 0 },
-    { name: 'Graphite-Air 12', size: 12, core: 0.88, spatter: 0.55, halo: 0.65, roundness: 1, angle: 0 },
-    { name: 'Velvet 16', size: 16, core: 0.86, spatter: 0.6, halo: 0.7, roundness: 1, angle: 0 },
-    { name: 'Bold 24', size: 24, core: 0.9, spatter: 0.5, halo: 0.6, roundness: 1, angle: 0 },
-    { name: 'Heavy 45', size: 45, core: 0.92, spatter: 0.4, halo: 0.55, roundness: 1, angle: 0 },
-    { name: 'Wash 76', size: 76, core: 0.75, spatter: 0.45, halo: 0.85, roundness: 1, angle: 0 },
-    { name: 'Cloud 120', size: 120, core: 0.6, spatter: 0.5, halo: 0.95, roundness: 1, angle: 0 },
-    { name: 'Soft Air 20', size: 20, core: 0.55, spatter: 0.35, halo: 0.92, roundness: 1, angle: 0 },
-    { name: 'Soft Air 35', size: 35, core: 0.5, spatter: 0.4, halo: 0.95, roundness: 1, angle: 0 },
-    { name: 'Soft Air 55', size: 55, core: 0.45, spatter: 0.45, halo: 0.98, roundness: 1, angle: 0 },
-    { name: 'Mist 175', size: 175, core: 0.38, spatter: 0.55, halo: 1.0, roundness: 1, angle: 0 },
-    { name: 'Chisel 30', size: 30, core: 0.92, spatter: 0.3, halo: 0.4, roundness: 0.38, angle: -0.6 },
-    { name: 'Chisel 40', size: 40, core: 0.92, spatter: 0.35, halo: 0.45, roundness: 0.35, angle: 0.6 },
-    { name: 'Spatter 35', size: 35, core: 0.82, spatter: 0.95, halo: 0.7, roundness: 1, angle: 0 },
-    { name: 'Spatter 60', size: 60, core: 0.78, spatter: 1.0, halo: 0.8, roundness: 1, angle: 0 }
-  ];
-  let activePresetIdx = 6;
+  let activeStrokeToolKey = 'pencil';
+  function getBrush() { return toolConfigs[activeStrokeToolKey].state; }
 
-  // Stage-Linked Swatches State
-  let linkedSwatches = []; // { id, hex, baseImageData }
-  let activeLinkedId = null;
+  // Paint Bucket Settings
+  let fillSettings = { tolerance: 42, expand: 2 };
+
+  // Swatches State
+  let swatches = [];
+  let activeSwatchId = null;
+  let colorControlTarget = 'swatch';
 
   const viewport = document.getElementById('viewport');
   const stage = document.getElementById('stage');
@@ -787,7 +1195,7 @@
   const warpOverlay = document.getElementById('warpOverlay');
   const wCtx = warpOverlay.getContext('2d');
 
-  // Color Helpers (RGB <-> HSL & Hex)
+  // Color Helpers
   function hexToRgb(hex) {
     const clean = hex.replace('#', '');
     const n = parseInt(clean, 16);
@@ -845,77 +1253,148 @@
     renderBrushPreviews();
   }
 
-  // Stage-Linked Swatch System
-  function registerUsedColorOnStage(hex) {
+  // Swatch Management
+  function addOrSelectSwatch(hex, linked = true) {
     const norm = hex.toLowerCase();
-    let existing = linkedSwatches.find(s => s.hex === norm);
+    let existing = swatches.find(s => s.hex === norm);
     if (!existing) {
-      existing = { id: 'SW_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), hex: norm, baseSnap: null };
-      linkedSwatches.push(existing);
+      existing = {
+        id: 'SW_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        hex: norm,
+        linked,
+        baseSnap: null,
+        origHex: norm
+      };
+      swatches.push(existing);
+    } else if (linked) {
+      existing.linked = true;
     }
-    activeLinkedId = existing.id;
-    syncLinkedSlidersFromHex(existing.hex);
-    renderLinkedSwatches();
+    activeSwatchId = existing.id;
+    resetColorControlSliders();
+    renderSwatches();
+    return existing;
   }
 
-  function syncLinkedSlidersFromHex(hex) {
-    const { r, g, b } = hexToRgb(hex);
-    const hsl = rgbToHsl(r, g, b);
-    document.getElementById('lsHue').value = Math.round(hsl.h);
-    document.getElementById('lsHueVal').textContent = Math.round(hsl.h) + '°';
-    document.getElementById('lsSat').value = Math.round(hsl.s);
-    document.getElementById('lsSatVal').textContent = Math.round(hsl.s) + '%';
-    document.getElementById('lsLight').value = Math.round(hsl.l);
-    document.getElementById('lsLightVal').textContent = Math.round(hsl.l) + '%';
-  }
-
-  function renderLinkedSwatches() {
+  function renderSwatches() {
     const grid = document.getElementById('linkedSwatchGrid');
     grid.innerHTML = '';
-    document.getElementById('linkedCount').textContent = linkedSwatches.length + (linkedSwatches.length === 1 ? ' color' : ' colors');
-    linkedSwatches.forEach(sw => {
+    document.getElementById('linkedCount').textContent = swatches.length;
+    swatches.forEach(sw => {
       const el = document.createElement('div');
-      el.className = 'l-swatch' + (sw.id === activeLinkedId ? ' active' : '');
+      el.className = 'l-swatch' + (sw.linked ? ' linked' : '') + (sw.id === activeSwatchId ? ' active' : '');
       el.style.background = sw.hex;
-      el.title = `Stage-Linked Swatch ${sw.hex.toUpperCase()} — Click to select, then adjust Hue/Sat/Lightness below to update all matching strokes on the stage`;
+      el.title = `Swatch ${sw.hex.toUpperCase()}${sw.linked ? ' (Linked to Stage)' : ''}`;
       el.addEventListener('click', () => {
-        activeLinkedId = sw.id;
+        activeSwatchId = sw.id;
         sw.baseSnap = null;
+        sw.origHex = sw.hex;
         setActiveBrushColor(sw.hex);
-        syncLinkedSlidersFromHex(sw.hex);
-        renderLinkedSwatches();
+        setColorControlTarget('swatch');
+        resetColorControlSliders();
+        renderSwatches();
       });
       grid.appendChild(el);
     });
   }
 
-  function liveUpdateStageLinkedSwatch() {
-    const sw = linkedSwatches.find(s => s.id === activeLinkedId);
-    if (!sw) return;
+  document.getElementById('btnAddCurrentSwatch').addEventListener('click', () => addOrSelectSwatch(brushColor, true));
+  document.getElementById('btnSwSave').addEventListener('click', () => addOrSelectSwatch(brushColor, true));
+  document.getElementById('btnSwDelete').addEventListener('click', () => {
+    if (!activeSwatchId) return;
+    const idx = swatches.findIndex(s => s.id === activeSwatchId);
+    if (idx !== -1) {
+      swatches.splice(idx, 1);
+      activeSwatchId = swatches.length ? swatches[Math.max(0, idx - 1)].id : null;
+      renderSwatches();
+    }
+  });
+  document.getElementById('btnSwExport').addEventListener('click', () => {
+    const payload = { app: 'Sketchwerx Swatches', version: '1.7', swatches: swatches.map(s => ({ hex: s.hex, linked: s.linked })) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.download = 'sketchwerx-swatches.json';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+  });
+  document.getElementById('btnSwImport').addEventListener('click', () => document.getElementById('fileInputSwatches').click());
+  document.getElementById('fileInputSwatches').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const list = Array.isArray(parsed) ? parsed : (parsed.swatches || []);
+        list.forEach(item => {
+          const hex = typeof item === 'string' ? item : item.hex;
+          if (hex && /^#[0-9a-fA-F]{6}$/.test(hex)) addOrSelectSwatch(hex, true);
+        });
+      } catch (err) { alert('Invalid swatch JSON file.'); }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  });
 
-    // Capture baseline pixel data of all unlocked non-ref layers once at start of tweak
+  // Color Control Section
+  function setColorControlTarget(t) {
+    colorControlTarget = t;
+    document.getElementById('ccTargetSwatch').classList.toggle('active', t === 'swatch');
+    document.getElementById('ccTargetSelection').classList.toggle('active', t === 'selection');
+    resetColorControlSliders();
+  }
+  document.getElementById('ccTargetSwatch').addEventListener('click', () => setColorControlTarget('swatch'));
+  document.getElementById('ccTargetSelection').addEventListener('click', () => setColorControlTarget('selection'));
+
+  function resetColorControlSliders() {
+    document.getElementById('ccHue').value = 0;
+    document.getElementById('ccHueVal').textContent = '0°';
+    document.getElementById('ccSat').value = 0;
+    document.getElementById('ccSatVal').textContent = '0%';
+    document.getElementById('ccLight').value = 0;
+    document.getElementById('ccLightVal').textContent = '0%';
+  }
+
+  function onColorControlInput() {
+    const dh = Number(document.getElementById('ccHue').value);
+    const ds = Number(document.getElementById('ccSat').value);
+    const dl = Number(document.getElementById('ccLight').value);
+    document.getElementById('ccHueVal').textContent = dh + '°';
+    document.getElementById('ccSatVal').textContent = ds + '%';
+    document.getElementById('ccLightVal').textContent = dl + '%';
+
+    if (colorControlTarget === 'selection' && colorSel.active && colorSel.mask && colorSel.baseData) {
+      const L = layers[activeLayerIdx];
+      if (!L) return;
+      const out = L.ctx.createImageData(docW, docH);
+      const src = colorSel.baseData.data, dst = out.data, m = colorSel.mask;
+      for (let i = 0; i < m.length; i++) {
+        const p = i * 4;
+        if (!m[i] || src[p + 3] === 0) {
+          dst[p] = src[p]; dst[p + 1] = src[p + 1]; dst[p + 2] = src[p + 2]; dst[p + 3] = src[p + 3];
+          continue;
+        }
+        const hsl = rgbToHsl(src[p], src[p + 1], src[p + 2]);
+        const rgb = hslToRgb(hsl.h + dh, Math.max(0, Math.min(100, hsl.s + ds)), Math.max(0, Math.min(100, hsl.l + dl)));
+        dst[p] = rgb.r; dst[p + 1] = rgb.g; dst[p + 2] = rgb.b; dst[p + 3] = src[p + 3];
+      }
+      L.ctx.putImageData(out, 0, 0);
+      return;
+    }
+
+    const sw = swatches.find(s => s.id === activeSwatchId);
+    if (!sw) return;
     if (!sw.baseSnap) {
       sw.origHex = sw.hex;
       sw.baseSnap = layers.map(L => (L.locked || L.isRef) ? null : L.ctx.getImageData(0, 0, docW, docH));
     }
 
-    const nh = Number(document.getElementById('lsHue').value);
-    const ns = Number(document.getElementById('lsSat').value);
-    const nl = Number(document.getElementById('lsLight').value);
-    document.getElementById('lsHueVal').textContent = nh + '°';
-    document.getElementById('lsSatVal').textContent = ns + '%';
-    document.getElementById('lsLightVal').textContent = nl + '%';
-
-    const newRgb = hslToRgb(nh, ns, nl);
-    const newHex = rgbToHex(newRgb.r, newRgb.g, newRgb.b);
     const oldRgb = hexToRgb(sw.origHex);
     const oldHsl = rgbToHsl(oldRgb.r, oldRgb.g, oldRgb.b);
+    const newRgb = hslToRgb(oldHsl.h + dh, Math.max(0, Math.min(100, oldHsl.s + ds)), Math.max(0, Math.min(100, oldHsl.l + dl)));
+    sw.hex = rgbToHex(newRgb.r, newRgb.g, newRgb.b);
+    setActiveBrushColor(sw.hex);
+    renderSwatches();
 
-    sw.hex = newHex;
-    setActiveBrushColor(newHex);
-    renderLinkedSwatches();
-
-    // Update all pixels on the stage matching sw.origHex while preserving soft anti-aliased shading
     const tol = 52;
     layers.forEach((L, lIdx) => {
       const base = sw.baseSnap[lIdx];
@@ -929,8 +1408,7 @@
         const dist = Math.hypot(r - oldRgb.r, g - oldRgb.g, b - oldRgb.b);
         if (dist <= tol) {
           const pxHsl = rgbToHsl(r, g, b);
-          const lDelta = pxHsl.l - oldHsl.l;
-          const mapped = hslToRgb(nh, ns, Math.max(0, Math.min(100, nl + lDelta)));
+          const mapped = hslToRgb(pxHsl.h + dh, Math.max(0, Math.min(100, pxHsl.s + ds)), Math.max(0, Math.min(100, pxHsl.l + dl)));
           const blend = 1 - (dist / tol) * 0.35;
           dst[i] = Math.round(r * (1 - blend) + mapped.r * blend);
           dst[i + 1] = Math.round(g * (1 - blend) + mapped.g * blend);
@@ -944,19 +1422,16 @@
     });
   }
 
-  ['lsHue', 'lsSat', 'lsLight'].forEach(id => {
-    document.getElementById(id).addEventListener('input', liveUpdateStageLinkedSwatch);
-  });
-  document.getElementById('btnApplyLinked').addEventListener('click', () => {
-    const sw = linkedSwatches.find(s => s.id === activeLinkedId);
-    if (sw && sw.baseSnap) {
-      sw.baseSnap = null;
+  ['ccHue', 'ccSat', 'ccLight'].forEach(id => document.getElementById(id).addEventListener('input', onColorControlInput));
+  document.getElementById('btnCommitColorCtrl').addEventListener('click', () => {
+    if (colorControlTarget === 'selection' && colorSel.active) {
       pushHistory();
+      clearColorSelection();
+    } else {
+      const sw = swatches.find(s => s.id === activeSwatchId);
+      if (sw && sw.baseSnap) { sw.baseSnap = null; sw.origHex = sw.hex; pushHistory(); }
     }
-  });
-  document.getElementById('toggleLinkedSub').addEventListener('click', () => {
-    const body = document.getElementById('linkedBody');
-    body.style.display = body.style.display === 'none' ? 'block' : 'none';
+    resetColorControlSliders();
   });
 
   // Initialize Document & Layers
@@ -970,8 +1445,15 @@
     stage.querySelectorAll('canvas.art-layer').forEach(c => c.remove());
     layers = [];
     history = []; redoStack = [];
-    linkedSwatches = []; activeLinkedId = null;
-    renderLinkedSwatches();
+    swatches = [
+      { id: 'SW_DEF_1', hex: '#14171c', linked: true, baseSnap: null, origHex: '#14171c' },
+      { id: 'SW_DEF_2', hex: '#ef4444', linked: false, baseSnap: null, origHex: '#ef4444' },
+      { id: 'SW_DEF_3', hex: '#f59e0b', linked: false, baseSnap: null, origHex: '#f59e0b' },
+      { id: 'SW_DEF_4', hex: '#10b981', linked: false, baseSnap: null, origHex: '#10b981' },
+      { id: 'SW_DEF_5', hex: '#38bdf8', linked: false, baseSnap: null, origHex: '#38bdf8' }
+    ];
+    activeSwatchId = 'SW_DEF_1';
+    renderSwatches();
 
     createLayer('Layer 1', false, 1.0, false);
     activeLayerIdx = 0;
@@ -1079,7 +1561,7 @@
     pushHistory();
   });
 
-  // Import Reference Art -> Always New Locked Layer at Bottom of Stack (65% Opacity)
+  // Import Reference Art -> New Locked Layer at Bottom of Stack (65% Opacity)
   function importReferenceImage(file) {
     if (!file) return;
     const reader = new FileReader();
@@ -1100,19 +1582,9 @@
 
   document.getElementById('btnImportRefTop').addEventListener('click', () => document.getElementById('fileInputRef').click());
   document.getElementById('btnImportRefLayer').addEventListener('click', () => document.getElementById('fileInputRef').click());
-  document.getElementById('actImportRef').addEventListener('click', () => { closeMenus(); document.getElementById('fileInputRef').click(); });
-  document.getElementById('fileInputRef').addEventListener('change', (e) => {
-    importReferenceImage(e.target.files[0]);
-    e.target.value = '';
-  });
-
+  document.getElementById('fileInputRef').addEventListener('change', (e) => { importReferenceImage(e.target.files[0]); e.target.value = ''; });
   viewport.addEventListener('dragover', (e) => e.preventDefault());
-  viewport.addEventListener('drop', (e) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      importReferenceImage(e.dataTransfer.files[0]);
-    }
-  });
+  viewport.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files && e.dataTransfer.files[0]) importReferenceImage(e.dataTransfer.files[0]); });
 
   // History Undo / Redo
   function pushHistory() {
@@ -1132,26 +1604,14 @@
       c.width = docW; c.height = docH; c.className = 'art-layer';
       const ctx = c.getContext('2d');
       ctx.putImageData(s.data, 0, 0);
-      return {
-        id: 'L_' + Math.random().toString(36).slice(2, 7),
-        name: s.name, canvas: c, ctx, visible: s.visible, locked: s.locked, isRef: s.isRef, opacity: s.opacity
-      };
+      return { id: 'L_' + Math.random().toString(36).slice(2, 7), name: s.name, canvas: c, ctx, visible: s.visible, locked: s.locked, isRef: s.isRef, opacity: s.opacity };
     });
     activeLayerIdx = Math.min(entry.activeLayerIdx, layers.length - 1);
     rebuildLayerDOM();
   }
 
-  function undo() {
-    if (history.length <= 1) return;
-    redoStack.push(history.pop());
-    restoreSnapshot(history[history.length - 1]);
-  }
-  function redo() {
-    if (!redoStack.length) return;
-    const next = redoStack.pop();
-    history.push(next);
-    restoreSnapshot(next);
-  }
+  function undo() { if (history.length <= 1) return; redoStack.push(history.pop()); restoreSnapshot(history[history.length - 1]); }
+  function redo() { if (!redoStack.length) return; const next = redoStack.pop(); history.push(next); restoreSnapshot(next); }
   document.getElementById('btnUndo').addEventListener('click', undo);
   document.getElementById('btnRedo').addEventListener('click', redo);
   document.getElementById('actUndoMenu').addEventListener('click', () => { closeMenus(); undo(); });
@@ -1165,7 +1625,7 @@
   }
   function fitStageToViewport() {
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
-    zoom = Math.min((vw - 160) / docW, (vh - 80) / docH, 1.0);
+    zoom = Math.min((vw - 200) / docW, (vh - 80) / docH, 1.0);
     panX = (vw - docW * zoom) / 2;
     panY = (vh - docH * zoom) / 2;
     applyStageTransform();
@@ -1175,40 +1635,38 @@
 
   function screenToDoc(clientX, clientY) {
     const r = viewport.getBoundingClientRect();
-    return {
-      x: (clientX - r.left - panX) / zoom,
-      y: (clientY - r.top - panY) / zoom
-    };
+    return { x: (clientX - r.left - panX) / zoom, y: (clientY - r.top - panY) / zoom };
   }
 
-  // Magic Wand & Select-By-Color + Real-Time Hue/Saturation/Lightness System
+  // Flicker-Free Magic Wand & Select-By-Color
   const colorSel = {
     active: false,
-    mode: 'wand', // 'wand' (contiguous flood) | 'all' (global color match)
+    mode: 'wand',
     tolerance: 32,
-    mask: null, // Uint8Array(docW * docH)
-    baseData: null, // ImageData of active layer before HSL adjustment
-    targetRgb: null
+    mask: null,
+    baseData: null,
+    lastSeed: null,
+    busy: false
   };
 
-  function openColorSelectHud(mode = 'wand') {
-    colorSel.mode = mode;
-    document.getElementById('modeWandContig').classList.toggle('active', mode === 'wand');
-    document.getElementById('modeSelectAllColor').classList.toggle('active', mode === 'all');
-    document.getElementById('colorSelectHud').classList.add('open');
-  }
-
   function performColorSelection(sx, sy) {
+    if (colorSel.busy) return;
     const L = layers[activeLayerIdx];
     if (!L || L.locked) return;
     const ix = Math.floor(sx), iy = Math.floor(sy);
     if (ix < 0 || iy < 0 || ix >= docW || iy >= docH) return;
 
+    if (colorSel.lastSeed && colorSel.lastSeed.x === ix && colorSel.lastSeed.y === iy && colorSel.lastSeed.mode === colorSel.mode && colorSel.lastSeed.tol === colorSel.tolerance) {
+      return;
+    }
+
+    colorSel.busy = true;
+    colorSel.lastSeed = { x: ix, y: iy, mode: colorSel.mode, tol: colorSel.tolerance };
+
     const img = L.ctx.getImageData(0, 0, docW, docH);
     const data = img.data;
     const p0 = (iy * docW + ix) * 4;
     const tr = data[p0], tg = data[p0 + 1], tb = data[p0 + 2], ta = data[p0 + 3];
-    colorSel.targetRgb = { r: tr, g: tg, b: tb, a: ta };
     colorSel.baseData = img;
 
     const mask = new Uint8Array(docW * docH);
@@ -1231,22 +1689,10 @@
       while (top > 0) {
         const cur = stack[--top];
         const cx = cur % docW, cy = (cur / docW) | 0;
-        if (cx > 0) {
-          const n = cur - 1;
-          if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; }
-        }
-        if (cx < docW - 1) {
-          const n = cur + 1;
-          if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; }
-        }
-        if (cy > 0) {
-          const n = cur - docW;
-          if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; }
-        }
-        if (cy < docH - 1) {
-          const n = cur + docW;
-          if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; }
-        }
+        if (cx > 0) { const n = cur - 1; if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; } }
+        if (cx < docW - 1) { const n = cur + 1; if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; } }
+        if (cy > 0) { const n = cur - docW; if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; } }
+        if (cy < docH - 1) { const n = cur + docW; if (!mask[n] && matches(n * 4)) { mask[n] = 1; stack[top++] = n; } }
       }
     } else {
       for (let i = 0; i < mask.length; i++) {
@@ -1256,17 +1702,9 @@
 
     colorSel.mask = mask;
     colorSel.active = true;
-    resetSelHslSliders();
+    setColorControlTarget('selection');
     renderSelectionOverlay();
-  }
-
-  function resetSelHslSliders() {
-    document.getElementById('selHue').value = 0;
-    document.getElementById('selHueVal').textContent = '0°';
-    document.getElementById('selSat').value = 0;
-    document.getElementById('selSatVal').textContent = '0%';
-    document.getElementById('selLight').value = 0;
-    document.getElementById('selLightVal').textContent = '0%';
+    colorSel.busy = false;
   }
 
   function renderSelectionOverlay() {
@@ -1274,14 +1712,12 @@
       selOverlay.style.display = 'none';
       return;
     }
-    selOverlay.style.display = 'block';
     const ov = sOverlayCtx.createImageData(docW, docH);
     const d = ov.data, m = colorSel.mask;
     for (let y = 1; y < docH - 1; y++) {
       for (let x = 1; x < docW - 1; x++) {
         const i = y * docW + x;
         if (!m[i]) continue;
-        // Edge detection for crisp selection outline + light cyan tint
         const isEdge = !m[i - 1] || !m[i + 1] || !m[i - docW] || !m[i + docW];
         const p = i * 4;
         if (isEdge) {
@@ -1289,83 +1725,52 @@
           d[p] = stripe ? 56 : 255;
           d[p + 1] = stripe ? 189 : 255;
           d[p + 2] = 248;
-          d[p + 3] = 230;
+          d[p + 3] = 235;
         } else {
-          d[p] = 56; d[p + 1] = 189; d[p + 2] = 248; d[p + 3] = 26;
+          d[p] = 56; d[p + 1] = 189; d[p + 2] = 248; d[p + 3] = 24;
         }
       }
     }
     sOverlayCtx.putImageData(ov, 0, 0);
+    selOverlay.style.display = 'block';
   }
-
-  function applyRealTimeSelectionHsl() {
-    if (!colorSel.active || !colorSel.mask || !colorSel.baseData) return;
-    const L = layers[activeLayerIdx];
-    if (!L) return;
-
-    const dh = Number(document.getElementById('selHue').value);
-    const ds = Number(document.getElementById('selSat').value);
-    const dl = Number(document.getElementById('selLight').value);
-    document.getElementById('selHueVal').textContent = dh + '°';
-    document.getElementById('selSatVal').textContent = ds + '%';
-    document.getElementById('selLightVal').textContent = dl + '%';
-
-    const out = L.ctx.createImageData(docW, docH);
-    const src = colorSel.baseData.data, dst = out.data, m = colorSel.mask;
-
-    for (let i = 0; i < m.length; i++) {
-      const p = i * 4;
-      if (!m[i] || src[p + 3] === 0) {
-        dst[p] = src[p]; dst[p + 1] = src[p + 1]; dst[p + 2] = src[p + 2]; dst[p + 3] = src[p + 3];
-        continue;
-      }
-      const hsl = rgbToHsl(src[p], src[p + 1], src[p + 2]);
-      const rgb = hslToRgb(
-        hsl.h + dh,
-        Math.max(0, Math.min(100, hsl.s + ds)),
-        Math.max(0, Math.min(100, hsl.l + dl))
-      );
-      dst[p] = rgb.r; dst[p + 1] = rgb.g; dst[p + 2] = rgb.b; dst[p + 3] = src[p + 3];
-    }
-    L.ctx.putImageData(out, 0, 0);
-  }
-
-  ['selHue', 'selSat', 'selLight'].forEach(id => {
-    document.getElementById(id).addEventListener('input', applyRealTimeSelectionHsl);
-  });
-
-  document.getElementById('wandTolerance').addEventListener('input', (e) => {
-    colorSel.tolerance = Number(e.target.value);
-    document.getElementById('wandTolVal').textContent = colorSel.tolerance;
-  });
-
-  document.getElementById('modeWandContig').addEventListener('click', () => openColorSelectHud('wand'));
-  document.getElementById('modeSelectAllColor').addEventListener('click', () => openColorSelectHud('all'));
-
-  document.getElementById('btnSelApply').addEventListener('click', () => {
-    if (colorSel.active) {
-      pushHistory();
-    }
-    clearColorSelection();
-  });
 
   function clearColorSelection() {
     colorSel.active = false;
     colorSel.mask = null;
     colorSel.baseData = null;
+    colorSel.lastSeed = null;
     selOverlay.style.display = 'none';
-    document.getElementById('colorSelectHud').classList.remove('open');
+    setColorControlTarget('swatch');
   }
-  document.getElementById('btnSelClear').addEventListener('click', clearColorSelection);
 
-  // Paint Bucket Fill Tool (Respects Selection Mask & Registers Stage-Linked Swatch)
+  document.getElementById('wandTolerance').addEventListener('input', (e) => {
+    colorSel.tolerance = Number(e.target.value);
+    colorSel.lastSeed = null;
+    document.getElementById('wandTolVal').textContent = colorSel.tolerance;
+  });
+  document.getElementById('btnSwitchWand').addEventListener('click', () => selectTool('wand'));
+  document.getElementById('btnSwitchGlobal').addEventListener('click', () => selectTool('selectColor'));
+  document.getElementById('btnDeselectProp').addEventListener('click', clearColorSelection);
+  document.getElementById('actDeselectMenu').addEventListener('click', () => { closeMenus(); clearColorSelection(); });
+
+  // Paint Bucket Fill Tool with Line Edge Expand
+  document.getElementById('fillTolerance').addEventListener('input', (e) => {
+    fillSettings.tolerance = Number(e.target.value);
+    document.getElementById('fillTolVal').textContent = fillSettings.tolerance;
+  });
+  document.getElementById('fillExpand').addEventListener('input', (e) => {
+    fillSettings.expand = Number(e.target.value);
+    document.getElementById('fillExpandVal').textContent = fillSettings.expand + ' px';
+  });
+
   function floodFillAt(sx, sy) {
     const L = layers[activeLayerIdx];
     if (!L || L.locked || !L.visible) return;
     const ix = Math.floor(sx), iy = Math.floor(sy);
     if (ix < 0 || iy < 0 || ix >= docW || iy >= docH) return;
 
-    registerUsedColorOnStage(brushColor);
+    addOrSelectSwatch(brushColor, true);
     const fillRgb = hexToRgb(brushColor);
     const img = L.ctx.getImageData(0, 0, docW, docH);
     const data = img.data;
@@ -1373,81 +1778,128 @@
     const tr = data[p0], tg = data[p0 + 1], tb = data[p0 + 2], ta = data[p0 + 3];
     if (Math.abs(tr - fillRgb.r) < 3 && Math.abs(tg - fillRgb.g) < 3 && Math.abs(tb - fillRgb.b) < 3 && ta > 250) return;
 
-    const visited = new Uint8Array(docW * docH);
+    const filledMask = new Uint8Array(docW * docH);
     const stack = new Int32Array(docW * docH);
     let top = 0;
     const start = iy * docW + ix;
     stack[top++] = start;
-    visited[start] = 1;
+    filledMask[start] = 1;
 
+    const tolDist = fillSettings.tolerance * 1.75;
     const canFill = (idx) => {
       if (colorSel.active && colorSel.mask && !colorSel.mask[idx]) return false;
       const p = idx * 4;
-      if (ta < 20) return data[p + 3] < 40;
-      return Math.hypot(data[p] - tr, data[p + 1] - tg, data[p + 2] - tb) <= 45 && data[p + 3] > 20;
+      if (ta < 25) return data[p + 3] < Math.max(45, fillSettings.tolerance * 1.5);
+      return Math.hypot(data[p] - tr, data[p + 1] - tg, data[p + 2] - tb) <= tolDist && data[p + 3] > 20;
     };
 
     while (top > 0) {
       const cur = stack[--top];
-      const p = cur * 4;
-      data[p] = fillRgb.r; data[p + 1] = fillRgb.g; data[p + 2] = fillRgb.b; data[p + 3] = 255;
       const cx = cur % docW, cy = (cur / docW) | 0;
-      if (cx > 0 && !visited[cur - 1] && canFill(cur - 1)) { visited[cur - 1] = 1; stack[top++] = cur - 1; }
-      if (cx < docW - 1 && !visited[cur + 1] && canFill(cur + 1)) { visited[cur + 1] = 1; stack[top++] = cur + 1; }
-      if (cy > 0 && !visited[cur - docW] && canFill(cur - docW)) { visited[cur - docW] = 1; stack[top++] = cur - docW; }
-      if (cy < docH - 1 && !visited[cur + docW] && canFill(cur + docW)) { visited[cur + docW] = 1; stack[top++] = cur + docW; }
+      if (cx > 0 && !filledMask[cur - 1] && canFill(cur - 1)) { filledMask[cur - 1] = 1; stack[top++] = cur - 1; }
+      if (cx < docW - 1 && !filledMask[cur + 1] && canFill(cur + 1)) { filledMask[cur + 1] = 1; stack[top++] = cur + 1; }
+      if (cy > 0 && !filledMask[cur - docW] && canFill(cur - docW)) { filledMask[cur - docW] = 1; stack[top++] = cur - docW; }
+      if (cy < docH - 1 && !filledMask[cur + docW] && canFill(cur + docW)) { filledMask[cur + docW] = 1; stack[top++] = cur + docW; }
     }
+
+    let workMask = filledMask;
+    for (let step = 0; step < fillSettings.expand; step++) {
+      const nextMask = new Uint8Array(workMask);
+      for (let y = 1; y < docH - 1; y++) {
+        for (let x = 1; x < docW - 1; x++) {
+          const idx = y * docW + x;
+          if (workMask[idx]) continue;
+          if (colorSel.active && colorSel.mask && !colorSel.mask[idx]) continue;
+          if (workMask[idx - 1] || workMask[idx + 1] || workMask[idx - docW] || workMask[idx + docW]) nextMask[idx] = 1;
+        }
+      }
+      workMask = nextMask;
+    }
+
+    for (let i = 0; i < workMask.length; i++) {
+      if (!workMask[i]) continue;
+      const p = i * 4;
+      const existA = data[p + 3] / 255;
+      if (existA <= 0.02) {
+        data[p] = fillRgb.r; data[p + 1] = fillRgb.g; data[p + 2] = fillRgb.b; data[p + 3] = 255;
+      } else if (existA < 0.98) {
+        data[p] = Math.round(data[p] * existA + fillRgb.r * (1 - existA));
+        data[p + 1] = Math.round(data[p + 1] * existA + fillRgb.g * (1 - existA));
+        data[p + 2] = Math.round(data[p + 2] * existA + fillRgb.b * (1 - existA));
+        data[p + 3] = 255;
+      }
+    }
+
     L.ctx.putImageData(img, 0, 0);
     pushHistory();
   }
 
-  // Soft Graphite-Airbrush Hybrid Engine (Dense Core + Radial Halo + Outward Spatter, No Grain)
+  // Distinct Stroke Engine supporting Circle, Diamond, Square tips, Spacing, Count, Roundness, Angle, Core, Halo & Spatter
   function stampDab(ctx, x, y, size, pressure, isEraser) {
-    const effSize = Math.max(0.5, size * (brush.pressure ? (0.2 + 0.85 * pressure) : 1));
+    const b = getBrush();
+    const minRatio = b.minSize || 0.18;
+    const effSize = Math.max(0.5, size * (b.pressure ? (minRatio + (1 - minRatio) * pressure) : 1));
     const rad = effSize * 0.5;
-    const alpha = brush.flow * (brush.pressure ? (0.35 + 0.65 * pressure) : 1);
+    const pAlpha = b.pressAlpha !== undefined ? b.pressAlpha : 0.65;
+    const alpha = b.flow * (b.pressure ? ((1 - pAlpha) + pAlpha * pressure) : 1);
+    const stamps = Math.max(1, b.count || 1);
 
-    ctx.save();
-    if (isEraser) {
-      ctx.globalCompositeOperation = 'destination-out';
-    }
-    ctx.translate(x, y);
-    if (brush.angle) ctx.rotate(brush.angle);
-    ctx.scale(1, brush.roundness);
+    for (let cIdx = 0; cIdx < stamps; cIdx++) {
+      const jx = stamps > 1 ? (Math.random() - 0.5) * rad * 0.9 : 0;
+      const jy = stamps > 1 ? (Math.random() - 0.5) * rad * 0.9 : 0;
 
-    const { r, g, b } = isEraser ? { r: 0, g: 0, b: 0 } : hexToRgb(brushColor);
-    const outerR = rad * (1 + brush.halo * 0.75);
-    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(0.6, outerR));
-    const coreStop = Math.min(0.65, 0.15 + brush.core * 0.45);
-    grad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(1, alpha * (0.65 + brush.core * 0.35))})`);
-    grad.addColorStop(coreStop, `rgba(${r},${g},${b},${alpha * 0.55})`);
-    grad.addColorStop(0.82, `rgba(${r},${g},${b},${alpha * 0.14 * brush.halo})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.save();
+      if (isEraser) ctx.globalCompositeOperation = 'destination-out';
+      ctx.translate(x + jx, y + jy);
+      if (b.angleDeg) ctx.rotate((b.angleDeg * Math.PI) / 180);
+      ctx.scale(1, b.roundness);
 
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-    ctx.fill();
+      const { r, g, b: bl } = isEraser ? { r: 0, g: 0, b: 0 } : hexToRgb(brushColor);
+      const outerR = rad * (1 + b.halo * 0.78);
 
-    // Stochastic Outward Micro-Spatter
-    if (brush.spatter > 0.05 && effSize >= 2) {
-      const count = Math.floor(2 + brush.spatter * Math.min(14, effSize * 0.45));
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = rad * (0.55 + Math.pow(Math.random(), 0.7) * (0.6 + brush.spatter * 0.85));
-        const sx = Math.cos(ang) * dist;
-        const sy = Math.sin(ang) * dist;
-        const sr = Math.max(0.35, Math.min(1.6, effSize * 0.045) * (0.4 + Math.random() * 0.8));
-        const sa = alpha * (0.15 + Math.random() * 0.45) * (1 - dist / (outerR * 1.4));
-        if (sa > 0.01) {
-          ctx.fillStyle = `rgba(${r},${g},${b},${sa})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
+      if (b.tipShape === 'square' || b.tipShape === 'diamond') {
+        if (b.tipShape === 'diamond') ctx.rotate(Math.PI / 4);
+        const s = rad * 1.75;
+        ctx.fillStyle = `rgba(${r},${g},${bl},${Math.min(1, alpha * (0.45 + b.core * 0.55))})`;
+        ctx.fillRect(-s / 2, -s / 2, s, s);
+        if (b.halo > 0.15) {
+          ctx.fillStyle = `rgba(${r},${g},${bl},${alpha * 0.16 * b.halo})`;
+          const hs = s * (1 + b.halo * 0.35);
+          ctx.fillRect(-hs / 2, -hs / 2, hs, hs);
+        }
+      } else {
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(0.6, outerR));
+        const coreStop = Math.min(0.78, 0.12 + b.core * 0.55);
+        grad.addColorStop(0, `rgba(${r},${g},${bl},${Math.min(1, alpha * (0.55 + b.core * 0.45))})`);
+        grad.addColorStop(coreStop, `rgba(${r},${g},${bl},${alpha * (0.35 + b.core * 0.35)})`);
+        grad.addColorStop(0.84, `rgba(${r},${g},${bl},${alpha * 0.15 * b.halo})`);
+        grad.addColorStop(1, `rgba(${r},${g},${bl},0)`);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (b.spatter > 0.04 && effSize >= 1.5) {
+        const count = Math.floor(1 + b.spatter * Math.min(14, effSize * 0.45));
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = rad * (0.52 + Math.pow(Math.random(), 0.7) * (0.55 + b.spatter * 0.85));
+          const sx = Math.cos(ang) * dist;
+          const sy = Math.sin(ang) * dist;
+          const sr = Math.max(0.35, Math.min(1.5, effSize * 0.045) * (0.4 + Math.random() * 0.8));
+          const sa = alpha * (0.14 + Math.random() * 0.42) * (1 - dist / (outerR * 1.4));
+          if (sa > 0.01) {
+            ctx.fillStyle = `rgba(${r},${g},${bl},${sa})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   function stampSymmetry(ctx, x, y, size, pressure, isEraser) {
@@ -1457,7 +1909,7 @@
     if (symmetryMode === 3) stampDab(ctx, docW - x, docH - y, size, pressure, isEraser);
   }
 
-  // Drawing Pointer Logic + Multi-Touch Pinch/Pan
+  // Drawing Pointer Logic + Spacebar Pan + Multi-Touch Pinch/Pan
   let isDrawing = false, isPanning = false, spaceDown = false;
   let lastPt = null, startPt = null, panStart = null;
   const activePointers = new Map();
@@ -1494,7 +1946,7 @@
       sampleColorAt(pt.x, pt.y);
       return;
     }
-    if (currentTool === 'wand') {
+    if (currentTool === 'wand' || currentTool === 'selectColor') {
       performColorSelection(pt.x, pt.y);
       return;
     }
@@ -1506,23 +1958,21 @@
     const L = layers[activeLayerIdx];
     if (!L || L.locked || !L.visible) return;
 
-    // Auto-record any new color used on the stage into the Stage-Linked Swatches submenu
-    if (currentTool !== 'eraser') {
-      registerUsedColorOnStage(brushColor);
-    }
+    const isEr = currentTool === 'eraser' || currentTool === 'hardEraser';
+    if (!isEr) addOrSelectSwatch(brushColor, true);
 
+    const b = getBrush();
     viewport.setPointerCapture(e.pointerId);
     isDrawing = true;
     const p = e.pressure && e.pressure > 0 ? e.pressure : 0.65;
     lastPt = { x: pt.x, y: pt.y, p };
     startPt = { x: pt.x, y: pt.y, p };
-    stampSymmetry(L.ctx, pt.x, pt.y, brush.size, p, currentTool === 'eraser');
+    stampSymmetry(L.ctx, pt.x, pt.y, b.size, p, isEr);
   });
 
   viewport.addEventListener('pointermove', (e) => {
-    if (activePointers.has(e.pointerId)) {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    }
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
     if (activePointers.size === 2 && pinchStartCenter) {
       const pts = Array.from(activePointers.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -1550,13 +2000,15 @@
     const L = layers[activeLayerIdx];
     if (!L) return;
 
+    const b = getBrush();
+    const isEr = currentTool === 'eraser' || currentTool === 'hardEraser';
     const raw = screenToDoc(e.clientX, e.clientY);
-    const sm = brush.smooth * 0.72;
+    const sm = b.smooth * 0.72;
     const tx = lastPt.x * sm + raw.x * (1 - sm);
     const ty = lastPt.y * sm + raw.y * (1 - sm);
     const p = e.pressure && e.pressure > 0 ? e.pressure : 0.65;
 
-    if (e.shiftKey || brush.lineSnap) {
+    if (e.shiftKey || b.lineSnap) {
       wCtx.clearRect(0, 0, docW, docH);
       warpOverlay.style.display = 'block';
       wCtx.strokeStyle = '#38bdf8';
@@ -1572,14 +2024,14 @@
     }
 
     const dist = Math.hypot(tx - lastPt.x, ty - lastPt.y);
-    const step = Math.max(0.5, brush.size * 0.14);
+    const step = Math.max(0.45, b.size * (b.spacing || 0.13));
     const steps = Math.max(1, Math.ceil(dist / step));
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const ix = lastPt.x + (tx - lastPt.x) * t;
       const iy = lastPt.y + (ty - lastPt.y) * t;
       const ip = lastPt.p + (p - lastPt.p) * t;
-      stampSymmetry(L.ctx, ix, iy, brush.size, ip, currentTool === 'eraser');
+      stampSymmetry(L.ctx, ix, iy, b.size, ip, isEr);
     }
     lastPt = { x: tx, y: ty, p };
   });
@@ -1589,16 +2041,18 @@
     if (isPanning) { isPanning = false; panStart = null; viewport.style.cursor = spaceDown ? 'grab' : 'crosshair'; }
     if (!isDrawing) return;
 
-    if ((e.shiftKey || brush.lineSnap) && startPt && lastPt) {
+    const b = getBrush();
+    const isEr = currentTool === 'eraser' || currentTool === 'hardEraser';
+    if ((e.shiftKey || b.lineSnap) && startPt && lastPt) {
       wCtx.clearRect(0, 0, docW, docH);
       if (!warpState.active) warpOverlay.style.display = 'none';
       const L = layers[activeLayerIdx];
       const dist = Math.hypot(lastPt.x - startPt.x, lastPt.y - startPt.y);
-      const step = Math.max(0.5, brush.size * 0.14);
+      const step = Math.max(0.45, b.size * (b.spacing || 0.13));
       const steps = Math.max(1, Math.ceil(dist / step));
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
-        stampSymmetry(L.ctx, startPt.x + (lastPt.x - startPt.x) * t, startPt.y + (lastPt.y - startPt.y) * t, brush.size, lastPt.p, currentTool === 'eraser');
+        stampSymmetry(L.ctx, startPt.x + (lastPt.x - startPt.x) * t, startPt.y + (lastPt.y - startPt.y) * t, b.size, lastPt.p, isEr);
       }
     }
 
@@ -1630,53 +2084,107 @@
       if (d[3] > 20) {
         const hex = rgbToHex(d[0], d[1], d[2]);
         setActiveBrushColor(hex);
-        registerUsedColorOnStage(hex);
+        addOrSelectSwatch(hex, true);
         return;
       }
     }
   }
 
-  // Storyboard Pro Brush Panel Previews & Preset Grid
+  // Context-Sensitive Tool Properties & Per-Tool Preset Grid
+  function syncToolPropertiesPanel() {
+    const strokeView = document.getElementById('strokePropsView');
+    const fillView = document.getElementById('fillPropsView');
+    const selView = document.getElementById('selectPropsView');
+    const warpView = document.getElementById('warpPropsView');
+    const pickView = document.getElementById('pickerPropsView');
+
+    strokeView.style.display = 'none';
+    fillView.style.display = 'none';
+    selView.style.display = 'none';
+    warpView.style.display = 'none';
+    pickView.style.display = 'none';
+
+    const titleEl = document.getElementById('propsIslandTitle');
+
+    if (toolConfigs[currentTool]) {
+      activeStrokeToolKey = currentTool;
+      const cfg = toolConfigs[currentTool];
+      const b = cfg.state;
+      titleEl.textContent = 'Tool Properties — ' + cfg.label;
+      document.getElementById('presetsBarLabel').textContent = cfg.presetLabel;
+      document.getElementById('flagPressure').classList.toggle('active', b.pressure);
+      document.getElementById('flagTaper').classList.toggle('active', b.taper);
+      document.getElementById('flagLine').classList.toggle('active', b.lineSnap);
+      strokeView.style.display = 'block';
+      renderPresetGrid();
+      renderBrushPreviews();
+      syncBrushEditorModal();
+    } else if (currentTool === 'fill') {
+      titleEl.textContent = 'Tool Properties — Paint Bucket Fill';
+      fillView.style.display = 'flex';
+    } else if (currentTool === 'wand' || currentTool === 'selectColor') {
+      titleEl.textContent = currentTool === 'wand' ? 'Tool Properties — Magic Wand' : 'Tool Properties — Select by Color';
+      document.getElementById('selModeReadout').textContent = currentTool === 'wand' ? 'Magic Wand (Contiguous)' : 'Select All Color (Global)';
+      selView.style.display = 'flex';
+    } else if (currentTool === 'warp') {
+      titleEl.textContent = 'Tool Properties — 16-Point Warp';
+      warpView.style.display = 'flex';
+    } else if (currentTool === 'eyedropper') {
+      titleEl.textContent = 'Tool Properties — Eyedropper';
+      pickView.style.display = 'flex';
+    }
+  }
+
+  function renderStrokeCurveOnCanvas(canvasEl, w, h) {
+    const b = getBrush();
+    const ctx = canvasEl.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    const steps = 75;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = 18 + t * (w - 36);
+      const y = h / 2 - Math.sin(t * Math.PI * 2) * (h * 0.21);
+      const p = b.taper ? Math.sin(t * Math.PI) : 0.85;
+      stampDab(ctx, x, y, Math.min(22, Math.max(1.2, b.size * 0.45)), 0.22 + 0.78 * p, false);
+    }
+  }
+
   function renderBrushPreviews() {
-    document.getElementById('sbpBrushName').textContent = brush.name;
-    document.getElementById('brushSizeSlider').value = Math.min(350, brush.size);
-    document.getElementById('brushSizeInput').value = brush.size;
-    document.getElementById('brushPuck').textContent = Math.round(brush.size);
+    const b = getBrush();
+    document.getElementById('sbpBrushName').textContent = b.name;
+    document.getElementById('brushSizeSlider').value = Math.min(350, b.size);
+    document.getElementById('brushSizeInput').value = b.size;
+    document.getElementById('brushPuck').textContent = Math.round(b.size);
 
     const dabC = document.getElementById('dabPreview');
     const dCtx = dabC.getContext('2d');
     dCtx.clearRect(0, 0, 44, 44);
-    stampDab(dCtx, 22, 22, Math.min(28, Math.max(2, brush.size * 0.65)), 0.85, false);
+    stampDab(dCtx, 22, 22, Math.min(28, Math.max(2, b.size * 0.65)), 0.85, false);
 
-    const strC = document.getElementById('strokePreview');
-    const sCtx = strC.getContext('2d');
-    sCtx.clearRect(0, 0, 214, 44);
-    const steps = 65;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const x = 16 + t * 182;
-      const y = 22 - Math.sin(t * Math.PI * 2) * 9;
-      const p = Math.sin(t * Math.PI);
-      stampDab(sCtx, x, y, Math.min(18, Math.max(1.2, brush.size * 0.45)), 0.25 + 0.75 * p, false);
+    renderStrokeCurveOnCanvas(document.getElementById('strokePreview'), 214, 44);
+    if (document.getElementById('brushEditorModal').classList.contains('open')) {
+      renderStrokeCurveOnCanvas(document.getElementById('bemStrokeCanvas'), 380, 44);
+      drawTipShapePreview();
     }
   }
 
   function renderPresetGrid() {
+    const cfg = toolConfigs[activeStrokeToolKey];
     const grid = document.getElementById('sbpPresetGrid');
     grid.innerHTML = '';
-    presets.forEach((pr, idx) => {
+    cfg.presets.forEach((pr, idx) => {
       const tile = document.createElement('div');
-      tile.className = 'sbp-tile' + (idx === activePresetIdx ? ' active' : '');
+      tile.className = 'sbp-tile' + (idx === cfg.activeIdx ? ' active' : '');
       tile.title = `${pr.name} (${pr.size}px)`;
       const c = document.createElement('canvas');
       c.width = 24; c.height = 22;
       const cx = c.getContext('2d');
-      const prevCol = brushColor, prevBrush = { ...brush };
+      const prevCol = brushColor, prevState = { ...cfg.state };
       brushColor = '#111111';
-      Object.assign(brush, pr);
+      Object.assign(cfg.state, pr);
       stampDab(cx, 12, 11, Math.min(14, Math.max(1.2, pr.size * 0.42)), 0.9, false);
       brushColor = prevCol;
-      Object.assign(brush, prevBrush);
+      Object.assign(cfg.state, prevState);
 
       const lbl = document.createElement('span');
       lbl.textContent = pr.size;
@@ -1684,55 +2192,201 @@
       tile.appendChild(lbl);
 
       tile.addEventListener('click', () => {
-        activePresetIdx = idx;
-        Object.assign(brush, pr);
-        document.getElementById('dynCore').value = Math.round(brush.core * 100);
-        document.getElementById('dynSpatter').value = Math.round(brush.spatter * 100);
-        document.getElementById('dynHalo').value = Math.round(brush.halo * 100);
-        renderPresetGrid();
-        renderBrushPreviews();
+        cfg.activeIdx = idx;
+        Object.assign(cfg.state, pr);
+        syncToolPropertiesPanel();
       });
       grid.appendChild(tile);
     });
   }
 
   function setBrushSize(val) {
-    brush.size = Math.max(0.5, Math.min(500, Math.round(val * 10) / 10));
+    const b = getBrush();
+    b.size = Math.max(0.5, Math.min(500, Math.round(val * 10) / 10));
     renderBrushPreviews();
+    syncBrushEditorModal();
   }
   document.getElementById('brushSizeSlider').addEventListener('input', (e) => setBrushSize(Number(e.target.value)));
   document.getElementById('brushSizeInput').addEventListener('change', (e) => setBrushSize(Number(e.target.value)));
-  document.getElementById('sizeUp').addEventListener('click', () => setBrushSize(brush.size + (brush.size < 10 ? 0.5 : 2)));
-  document.getElementById('sizeDown').addEventListener('click', () => setBrushSize(brush.size - (brush.size <= 10 ? 0.5 : 2)));
-
-  document.getElementById('btnToggleDynamics').addEventListener('click', (e) => {
-    const dr = document.getElementById('dynamicsDrawer');
-    dr.classList.toggle('open');
-    e.target.textContent = dr.classList.contains('open') ? '▾' : '▸';
-  });
-  document.getElementById('dynCore').addEventListener('input', (e) => { brush.core = e.target.value / 100; renderBrushPreviews(); });
-  document.getElementById('dynSpatter').addEventListener('input', (e) => { brush.spatter = e.target.value / 100; renderBrushPreviews(); });
-  document.getElementById('dynHalo').addEventListener('input', (e) => { brush.halo = e.target.value / 100; renderBrushPreviews(); });
-  document.getElementById('dynFlow').addEventListener('input', (e) => { brush.flow = e.target.value / 100; renderBrushPreviews(); });
-  document.getElementById('dynSmooth').addEventListener('input', (e) => { brush.smooth = e.target.value / 100; });
+  document.getElementById('sizeUp').addEventListener('click', () => setBrushSize(getBrush().size + (getBrush().size < 10 ? 0.5 : 2)));
+  document.getElementById('sizeDown').addEventListener('click', () => setBrushSize(getBrush().size - (getBrush().size <= 10 ? 0.5 : 2)));
 
   document.getElementById('btnSavePreset').addEventListener('click', () => {
-    presets.push({ ...brush, name: `Custom ${brush.size}` });
-    activePresetIdx = presets.length - 1;
+    const cfg = toolConfigs[activeStrokeToolKey];
+    cfg.presets.push({ ...cfg.state, name: `Custom ${cfg.state.size}` });
+    cfg.activeIdx = cfg.presets.length - 1;
     renderPresetGrid();
   });
   document.getElementById('btnDelPreset').addEventListener('click', () => {
-    if (presets.length <= 1) return;
-    presets.splice(activePresetIdx, 1);
-    activePresetIdx = Math.max(0, activePresetIdx - 1);
+    const cfg = toolConfigs[activeStrokeToolKey];
+    if (cfg.presets.length <= 1) return;
+    cfg.presets.splice(cfg.activeIdx, 1);
+    cfg.activeIdx = Math.max(0, cfg.activeIdx - 1);
     renderPresetGrid();
   });
 
-  document.getElementById('flagPressure').addEventListener('click', (e) => { brush.pressure = !brush.pressure; e.target.classList.toggle('active', brush.pressure); });
-  document.getElementById('flagTaper').addEventListener('click', (e) => { brush.taper = !brush.taper; e.target.classList.toggle('active', brush.taper); });
-  document.getElementById('flagLine').addEventListener('click', (e) => { brush.lineSnap = !brush.lineSnap; e.target.classList.toggle('active', brush.lineSnap); });
+  document.getElementById('flagPressure').addEventListener('click', (e) => { const b = getBrush(); b.pressure = !b.pressure; e.target.classList.toggle('active', b.pressure); syncBrushEditorModal(); });
+  document.getElementById('flagTaper').addEventListener('click', (e) => { const b = getBrush(); b.taper = !b.taper; e.target.classList.toggle('active', b.taper); renderBrushPreviews(); syncBrushEditorModal(); });
+  document.getElementById('flagLine').addEventListener('click', (e) => { const b = getBrush(); b.lineSnap = !b.lineSnap; e.target.classList.toggle('active', b.lineSnap); });
 
-  // Color Wheel (Hue Ring + SV Square)
+  // Brush Properties Pop-Up Window
+  const bemModal = document.getElementById('brushEditorModal');
+  function openBrushEditorWindow() {
+    if (!toolConfigs[currentTool]) return;
+    bemModal.classList.add('open');
+    syncBrushEditorModal();
+  }
+  document.getElementById('btnCloseBem').addEventListener('click', () => bemModal.classList.remove('open'));
+  document.getElementById('btnOpenBrushEditor').addEventListener('click', openBrushEditorWindow);
+  document.getElementById('btnPopBrushWindow').addEventListener('click', openBrushEditorWindow);
+  document.getElementById('dabBoxTrigger').addEventListener('click', openBrushEditorWindow);
+  document.getElementById('strokeBoxTrigger').addEventListener('click', openBrushEditorWindow);
+
+  // Double-click (or fast double-tap on iPad) on any drawing tool opens the Brush Properties window
+  let lastToolTapTime = 0, lastToolTapKey = '';
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    const tKey = btn.getAttribute('data-tool');
+    btn.addEventListener('dblclick', () => {
+      if (toolConfigs[tKey]) { selectTool(tKey); openBrushEditorWindow(); }
+    });
+    btn.addEventListener('click', () => {
+      const now = Date.now();
+      if (toolConfigs[tKey] && lastToolTapKey === tKey && (now - lastToolTapTime) < 360) {
+        openBrushEditorWindow();
+      }
+      lastToolTapTime = now;
+      lastToolTapKey = tKey;
+      selectTool(tKey);
+    });
+  });
+
+  // Make Brush Properties Modal Draggable
+  (() => {
+    const bar = document.getElementById('bemTitleBar');
+    let d = false, ox = 0, oy = 0;
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'btnCloseBem') return;
+      d = true; bar.setPointerCapture(e.pointerId);
+      const r = bemModal.getBoundingClientRect();
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!d) return;
+      bemModal.style.left = Math.max(0, Math.min(window.innerWidth - 100, e.clientX - ox)) + 'px';
+      bemModal.style.top = Math.max(40, Math.min(window.innerHeight - 60, e.clientY - oy)) + 'px';
+    });
+    bar.addEventListener('pointerup', () => d = false);
+  })();
+
+  // Brush Editor Tabs
+  document.querySelectorAll('.bem-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.bem-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.bem-pane').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('bemPane-' + tab.getAttribute('data-bemtab')).classList.add('active');
+    });
+  });
+
+  function drawStaticTipThumb(canvasId, shape) {
+    const c = document.getElementById(canvasId);
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 38, 38);
+    ctx.fillStyle = '#111';
+    ctx.save();
+    ctx.translate(19, 19);
+    if (shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); }
+    else if (shape === 'square') { ctx.fillRect(-12, -12, 24, 24); }
+    else if (shape === 'diamond') { ctx.rotate(Math.PI / 4); ctx.fillRect(-10, -10, 20, 20); }
+    ctx.restore();
+  }
+  drawStaticTipThumb('shapeThumbCircle', 'circle');
+  drawStaticTipThumb('shapeThumbDiamond', 'diamond');
+  drawStaticTipThumb('shapeThumbSquare', 'square');
+
+  function drawTipShapePreview() {
+    const b = getBrush();
+    const c = document.getElementById('tipShapePreviewCanvas');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 52, 52);
+    ctx.save();
+    ctx.translate(26, 26);
+    if (b.angleDeg) ctx.rotate((b.angleDeg * Math.PI) / 180);
+    ctx.scale(1, b.roundness);
+    ctx.fillStyle = '#111';
+    if (b.tipShape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); }
+    else if (b.tipShape === 'square') { ctx.fillRect(-14, -14, 28, 28); }
+    else if (b.tipShape === 'diamond') { ctx.rotate(Math.PI / 4); ctx.fillRect(-12, -12, 24, 24); }
+    ctx.restore();
+  }
+
+  function syncBrushEditorModal() {
+    const cfg = toolConfigs[activeStrokeToolKey];
+    const b = cfg.state;
+    document.getElementById('bemWinTitle').textContent = cfg.label + ' Properties';
+    document.getElementById('bemBrushTitle').textContent = b.name;
+    document.getElementById('bemTipSelect').value = b.tipShape || 'circle';
+    document.querySelectorAll('.tip-shape-card').forEach(card => card.classList.toggle('active', card.getAttribute('data-shape') === (b.tipShape || 'circle')));
+
+    document.getElementById('bemMaxSize').value = Math.min(350, b.size);
+    document.getElementById('bemMaxSizeVal').textContent = b.size;
+    document.getElementById('bemMinSize').value = Math.round((b.minSize || 0.18) * 100);
+    document.getElementById('bemMinSizeVal').textContent = Math.round((b.minSize || 0.18) * 100) + ' %';
+    document.getElementById('bemRoundness').value = Math.round(b.roundness * 100);
+    document.getElementById('bemRoundnessVal').textContent = Math.round(b.roundness * 100) + ' %';
+    document.getElementById('bemAngle').value = b.angleDeg || 0;
+    document.getElementById('bemAngleVal').textContent = (b.angleDeg || 0) + ' °';
+    document.getElementById('bemHardness').value = Math.round(b.core * 100);
+    document.getElementById('bemHardnessVal').textContent = Math.round(b.core * 100);
+    document.getElementById('bemSpacing').value = Math.round((b.spacing || 0.13) * 100);
+    document.getElementById('bemSpacingVal').textContent = Math.round((b.spacing || 0.13) * 100) + ' %';
+    document.getElementById('bemCount').value = b.count || 1;
+    document.getElementById('bemCountVal').textContent = b.count || 1;
+
+    document.getElementById('bemSmooth').value = Math.round(b.smooth * 100);
+    document.getElementById('bemSmoothVal').textContent = Math.round(b.smooth * 100) + ' %';
+    document.getElementById('bemTaperChk').checked = b.taper;
+    document.getElementById('bemPressureChk').checked = b.pressure;
+
+    document.getElementById('bemFlow').value = Math.round(b.flow * 100);
+    document.getElementById('bemFlowVal').textContent = Math.round(b.flow * 100) + ' %';
+    document.getElementById('bemPressAlpha').value = Math.round((b.pressAlpha !== undefined ? b.pressAlpha : 0.65) * 100);
+    document.getElementById('bemPressAlphaVal').textContent = Math.round((b.pressAlpha !== undefined ? b.pressAlpha : 0.65) * 100) + ' %';
+
+    document.getElementById('bemSpatter').value = Math.round(b.spatter * 100);
+    document.getElementById('bemSpatterVal').textContent = Math.round(b.spatter * 100) + ' %';
+    document.getElementById('bemHalo').value = Math.round(b.halo * 100);
+    document.getElementById('bemHaloVal').textContent = Math.round(b.halo * 100) + ' %';
+
+    renderStrokeCurveOnCanvas(document.getElementById('bemStrokeCanvas'), 380, 44);
+    drawTipShapePreview();
+  }
+
+  function setTipShape(shape) {
+    getBrush().tipShape = shape;
+    syncBrushEditorModal();
+    renderBrushPreviews();
+  }
+  document.getElementById('bemTipSelect').addEventListener('change', (e) => setTipShape(e.target.value));
+  document.querySelectorAll('.tip-shape-card').forEach(card => card.addEventListener('click', () => setTipShape(card.getAttribute('data-shape'))));
+
+  document.getElementById('bemMaxSize').addEventListener('input', (e) => setBrushSize(Number(e.target.value)));
+  document.getElementById('bemMinSize').addEventListener('input', (e) => { getBrush().minSize = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemRoundness').addEventListener('input', (e) => { getBrush().roundness = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemAngle').addEventListener('input', (e) => { getBrush().angleDeg = Number(e.target.value); syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemHardness').addEventListener('input', (e) => { getBrush().core = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemSpacing').addEventListener('input', (e) => { getBrush().spacing = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemCount').addEventListener('input', (e) => { getBrush().count = Number(e.target.value); syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemSmooth').addEventListener('input', (e) => { getBrush().smooth = Number(e.target.value) / 100; syncBrushEditorModal(); });
+  document.getElementById('bemTaperChk').addEventListener('change', (e) => { getBrush().taper = e.target.checked; document.getElementById('flagTaper').classList.toggle('active', e.target.checked); renderBrushPreviews(); });
+  document.getElementById('bemPressureChk').addEventListener('change', (e) => { getBrush().pressure = e.target.checked; document.getElementById('flagPressure').classList.toggle('active', e.target.checked); renderBrushPreviews(); });
+  document.getElementById('bemFlow').addEventListener('input', (e) => { getBrush().flow = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemPressAlpha').addEventListener('input', (e) => { getBrush().pressAlpha = Number(e.target.value) / 100; syncBrushEditorModal(); });
+  document.getElementById('bemSpatter').addEventListener('input', (e) => { getBrush().spatter = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemHalo').addEventListener('input', (e) => { getBrush().halo = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
+  document.getElementById('bemSavePreset').addEventListener('click', () => document.getElementById('btnSavePreset').click());
+
+  // Color Wheel
   const wheel = document.getElementById('colorWheel');
   const wheelCtx = wheel.getContext('2d');
   function hsvToHex(h, s, v) {
@@ -1740,8 +2394,8 @@
     return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
   }
   function drawColorWheel() {
-    const cx = 68, cy = 68, outerR = 65, innerR = 50;
-    wheelCtx.clearRect(0, 0, 136, 136);
+    const cx = 66, cy = 66, outerR = 63, innerR = 48;
+    wheelCtx.clearRect(0, 0, 132, 132);
     for (let a = 0; a < 360; a++) {
       wheelCtx.beginPath();
       wheelCtx.arc(cx, cy, (outerR + innerR) / 2, (a - 1) * Math.PI / 180, (a + 1) * Math.PI / 180);
@@ -1749,7 +2403,7 @@
       wheelCtx.lineWidth = outerR - innerR;
       wheelCtx.stroke();
     }
-    const sq = 62, sx = cx - sq / 2, sy = cy - sq / 2;
+    const sq = 60, sx = cx - sq / 2, sy = cy - sq / 2;
     wheelCtx.fillStyle = `hsl(${hue}, 100%, 50%)`;
     wheelCtx.fillRect(sx, sy, sq, sq);
     const gW = wheelCtx.createLinearGradient(sx, sy, sx + sq, sy);
@@ -1761,7 +2415,7 @@
 
     const ha = hue * Math.PI / 180;
     wheelCtx.beginPath();
-    wheelCtx.arc(cx + Math.cos(ha) * 57.5, cy + Math.sin(ha) * 57.5, 4.5, 0, Math.PI * 2);
+    wheelCtx.arc(cx + Math.cos(ha) * 55.5, cy + Math.sin(ha) * 55.5, 4.5, 0, Math.PI * 2);
     wheelCtx.strokeStyle = '#fff'; wheelCtx.lineWidth = 2; wheelCtx.stroke();
 
     wheelCtx.beginPath();
@@ -1770,13 +2424,12 @@
   }
   function handleWheelPick(e) {
     const r = wheel.getBoundingClientRect();
-    const x = e.clientX - r.left - 68, y = e.clientY - r.top - 68;
+    const x = e.clientX - r.left - 66, y = e.clientY - r.top - 66;
     const dist = Math.hypot(x, y);
-    if (dist >= 48 && dist <= 68) {
-      hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    } else if (Math.abs(x) <= 34 && Math.abs(y) <= 34) {
-      sat = Math.max(0, Math.min(1, (x + 31) / 62));
-      val = Math.max(0, Math.min(1, 1 - (y + 31) / 62));
+    if (dist >= 46 && dist <= 66) hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    else if (Math.abs(x) <= 33 && Math.abs(y) <= 33) {
+      sat = Math.max(0, Math.min(1, (x + 30) / 60));
+      val = Math.max(0, Math.min(1, 1 - (y + 30) / 60));
     }
     setActiveBrushColor(hsvToHex(hue, sat, val));
     drawColorWheel();
@@ -1786,30 +2439,16 @@
   wheel.addEventListener('pointermove', (e) => { if (pickingColor) handleWheelPick(e); });
   wheel.addEventListener('pointerup', () => pickingColor = false);
 
-  ['#14171c', '#ef4444', '#f59e0b', '#10b981', '#38bdf8', '#8b5cf6', '#ec4899', '#ffffff'].forEach(col => {
-    const s = document.createElement('div');
-    s.className = 'q-swatch'; s.style.background = col;
-    s.addEventListener('click', () => setActiveBrushColor(col));
-    document.getElementById('quickSwatches').appendChild(s);
-  });
-
-  // 16-Point Bicubic Warp Lattice with Perspective, Skew, Flop & Center Pivot Bias
-  const warpState = {
-    active: false,
-    mode: 'warp',
-    pts: [],
-    origPts: [],
-    pivot: { x: 0, y: 0 },
-    bias: 0.5,
-    srcCanvas: null,
-    bounds: null,
-    dragIdx: -1,
-    draggingPivot: false
-  };
+  // 16-Point Bicubic Warp Lattice
+  const warpState = { active: false, mode: 'warp', pts: [], origPts: [], pivot: { x: 0, y: 0 }, bias: 0.5, srcCanvas: null, bounds: null, dragIdx: -1, draggingPivot: false };
 
   function enterWarpTool() {
     const L = layers[activeLayerIdx];
     if (!L || L.locked) return;
+    currentTool = 'warp';
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === 'warp'));
+    syncToolPropertiesPanel();
+
     warpState.active = true;
     warpState.mode = 'warp';
     const copy = document.createElement('canvas');
@@ -1822,9 +2461,7 @@
     warpState.bounds = { x0, y0, w, h };
     warpState.pts = [];
     for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        warpState.pts.push({ x: x0 + (w * c) / 3, y: y0 + (h * r) / 3 });
-      }
+      for (let c = 0; c < 4; c++) warpState.pts.push({ x: x0 + (w * c) / 3, y: y0 + (h * r) / 3 });
     }
     warpState.origPts = warpState.pts.map(p => ({ ...p }));
     warpState.pivot = { x: x0 + w / 2, y: y0 + h / 2 };
@@ -1833,45 +2470,24 @@
     renderWarpMesh();
   }
 
-  function bernstein(t) {
-    const mt = 1 - t;
-    return [mt * mt * mt, 3 * mt * mt * t, 3 * mt * t * t, t * t * t];
-  }
-
+  function bernstein(t) { const mt = 1 - t; return [mt * mt * mt, 3 * mt * mt * t, 3 * mt * t * t, t * t * t]; }
   function evalBicubic(u, v) {
     const bu = bernstein(u), bv = bernstein(v);
     let x = 0, y = 0;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        const w = bu[c] * bv[r];
-        const p = warpState.pts[r * 4 + c];
-        x += p.x * w; y += p.y * w;
-      }
-    }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const w = bu[c] * bv[r]; const p = warpState.pts[r * 4 + c]; x += p.x * w; y += p.y * w; }
     return { x, y };
   }
-
   function drawTexturedTri(ctx, img, s0, s1, s2, d0, d1, d2) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(d0.x, d0.y); ctx.lineTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y);
-    ctx.closePath();
-    ctx.clip();
-
+    ctx.save(); ctx.beginPath(); ctx.moveTo(d0.x, d0.y); ctx.lineTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y); ctx.closePath(); ctx.clip();
     const denom = (s0.x - s2.x) * (s1.y - s2.y) - (s1.x - s2.x) * (s0.y - s2.y);
     if (Math.abs(denom) < 1e-5) { ctx.restore(); return; }
     const m11 = ((d0.x - d2.x) * (s1.y - s2.y) - (d1.x - d2.x) * (s0.y - s2.y)) / denom;
     const m12 = ((d1.x - d2.x) * (s0.x - s2.x) - (d0.x - d2.x) * (s1.x - s2.x)) / denom;
     const m21 = ((d0.y - d2.y) * (s1.y - s2.y) - (d1.y - d2.y) * (s0.y - s2.y)) / denom;
     const m22 = ((d1.y - d2.y) * (s0.x - s2.x) - (d0.y - d2.y) * (s1.x - s2.x)) / denom;
-    const dx = d2.x - m11 * s2.x - m12 * s2.y;
-    const dy = d2.y - m21 * s2.x - m22 * s2.y;
-
-    ctx.transform(m11, m21, m12, m22, dx, dy);
-    ctx.drawImage(img, 0, 0);
-    ctx.restore();
+    ctx.transform(m11, m21, m12, m22, d2.x - m11 * s2.x - m12 * s2.y, d2.y - m21 * s2.x - m22 * s2.y);
+    ctx.drawImage(img, 0, 0); ctx.restore();
   }
-
   function renderWarpMesh() {
     const L = layers[activeLayerIdx];
     if (!L || !warpState.active) return;
@@ -1882,85 +2498,43 @@
       const v0 = iy / subdiv, v1 = (iy + 1) / subdiv;
       for (let ix = 0; ix < subdiv; ix++) {
         const u0 = ix / subdiv, u1 = (ix + 1) / subdiv;
-        const s00 = { x: x0 + u0 * w, y: y0 + v0 * h };
-        const s10 = { x: x0 + u1 * w, y: y0 + v0 * h };
-        const s01 = { x: x0 + u0 * w, y: y0 + v1 * h };
-        const s11 = { x: x0 + u1 * w, y: y0 + v1 * h };
-        const d00 = evalBicubic(u0, v0), d10 = evalBicubic(u1, v0);
-        const d01 = evalBicubic(u0, v1), d11 = evalBicubic(u1, v1);
+        const s00 = { x: x0 + u0 * w, y: y0 + v0 * h }, s10 = { x: x0 + u1 * w, y: y0 + v0 * h };
+        const s01 = { x: x0 + u0 * w, y: y0 + v1 * h }, s11 = { x: x0 + u1 * w, y: y0 + v1 * h };
+        const d00 = evalBicubic(u0, v0), d10 = evalBicubic(u1, v0), d01 = evalBicubic(u0, v1), d11 = evalBicubic(u1, v1);
         drawTexturedTri(L.ctx, warpState.srcCanvas, s00, s10, s11, d00, d10, d11);
         drawTexturedTri(L.ctx, warpState.srcCanvas, s00, s11, s01, d00, d11, d01);
       }
     }
-
     wCtx.clearRect(0, 0, docW, docH);
-    wCtx.strokeStyle = '#38bdf8';
-    wCtx.lineWidth = 1.5 / zoom;
-    for (let r = 0; r < 4; r++) {
-      wCtx.beginPath();
-      for (let c = 0; c < 4; c++) {
-        const p = warpState.pts[r * 4 + c];
-        if (c === 0) wCtx.moveTo(p.x, p.y); else wCtx.lineTo(p.x, p.y);
-      }
-      wCtx.stroke();
-    }
-    for (let c = 0; c < 4; c++) {
-      wCtx.beginPath();
-      for (let r = 0; r < 4; r++) {
-        const p = warpState.pts[r * 4 + c];
-        if (r === 0) wCtx.moveTo(p.x, p.y); else wCtx.lineTo(p.x, p.y);
-      }
-      wCtx.stroke();
-    }
-
+    wCtx.strokeStyle = '#38bdf8'; wCtx.lineWidth = 1.5 / zoom;
+    for (let r = 0; r < 4; r++) { wCtx.beginPath(); for (let c = 0; c < 4; c++) { const p = warpState.pts[r * 4 + c]; if (c === 0) wCtx.moveTo(p.x, p.y); else wCtx.lineTo(p.x, p.y); } wCtx.stroke(); }
+    for (let c = 0; c < 4; c++) { wCtx.beginPath(); for (let r = 0; r < 4; r++) { const p = warpState.pts[r * 4 + c]; if (r === 0) wCtx.moveTo(p.x, p.y); else wCtx.lineTo(p.x, p.y); } wCtx.stroke(); }
     const rad = 6 / zoom;
     warpState.pts.forEach((p, idx) => {
       const isCorner = idx === 0 || idx === 3 || idx === 12 || idx === 15;
       if (warpState.mode !== 'warp' && !isCorner) return;
-      wCtx.fillStyle = isCorner ? '#38bdf8' : '#f8fafc';
-      wCtx.strokeStyle = '#0f172a';
-      wCtx.lineWidth = 1.5 / zoom;
-      wCtx.beginPath();
-      wCtx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-      wCtx.fill(); wCtx.stroke();
+      wCtx.fillStyle = isCorner ? '#38bdf8' : '#f8fafc'; wCtx.strokeStyle = '#0f172a'; wCtx.lineWidth = 1.5 / zoom;
+      wCtx.beginPath(); wCtx.arc(p.x, p.y, rad, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
     });
-
     const pv = warpState.pivot;
-    wCtx.strokeStyle = '#ef4444';
-    wCtx.fillStyle = '#f59e0b';
-    wCtx.lineWidth = 2 / zoom;
-    wCtx.beginPath();
-    wCtx.arc(pv.x, pv.y, 9 / zoom, 0, Math.PI * 2);
-    wCtx.fill(); wCtx.stroke();
-    wCtx.beginPath();
-    wCtx.moveTo(pv.x - 14 / zoom, pv.y); wCtx.lineTo(pv.x + 14 / zoom, pv.y);
-    wCtx.moveTo(pv.x, pv.y - 14 / zoom); wCtx.lineTo(pv.x, pv.y + 14 / zoom);
-    wCtx.stroke();
+    wCtx.strokeStyle = '#ef4444'; wCtx.fillStyle = '#f59e0b'; wCtx.lineWidth = 2 / zoom;
+    wCtx.beginPath(); wCtx.arc(pv.x, pv.y, 9 / zoom, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
+    wCtx.beginPath(); wCtx.moveTo(pv.x - 14 / zoom, pv.y); wCtx.lineTo(pv.x + 14 / zoom, pv.y); wCtx.moveTo(pv.x, pv.y - 14 / zoom); wCtx.lineTo(pv.x, pv.y + 14 / zoom); wCtx.stroke();
   }
-
   function rebuildGridFromCorners() {
-    const c00 = warpState.pts[0], c10 = warpState.pts[3];
-    const c01 = warpState.pts[12], c11 = warpState.pts[15];
+    const c00 = warpState.pts[0], c10 = warpState.pts[3], c01 = warpState.pts[12], c11 = warpState.pts[15];
     for (let r = 0; r < 4; r++) {
       const v = r / 3;
       const lx = c00.x + (c01.x - c00.x) * v, ly = c00.y + (c01.y - c00.y) * v;
       const rx = c10.x + (c11.x - c10.x) * v, ry = c10.y + (c11.y - c10.y) * v;
-      for (let c = 0; c < 4; c++) {
-        const u = c / 3;
-        warpState.pts[r * 4 + c] = { x: lx + (rx - lx) * u, y: ly + (ry - ly) * u };
-      }
+      for (let c = 0; c < 4; c++) { const u = c / 3; warpState.pts[r * 4 + c] = { x: lx + (rx - lx) * u, y: ly + (ry - ly) * u }; }
     }
   }
-
   warpOverlay.addEventListener('pointerdown', (e) => {
     if (!warpState.active) return;
     const pt = screenToDoc(e.clientX, e.clientY);
     const hitR = 16 / zoom;
-    if (Math.hypot(pt.x - warpState.pivot.x, pt.y - warpState.pivot.y) < hitR) {
-      warpState.draggingPivot = true;
-      warpOverlay.setPointerCapture(e.pointerId);
-      return;
-    }
+    if (Math.hypot(pt.x - warpState.pivot.x, pt.y - warpState.pivot.y) < hitR) { warpState.draggingPivot = true; warpOverlay.setPointerCapture(e.pointerId); return; }
     let best = -1, bestD = hitR;
     warpState.pts.forEach((p, idx) => {
       const isCorner = idx === 0 || idx === 3 || idx === 12 || idx === 15;
@@ -1968,155 +2542,86 @@
       const d = Math.hypot(pt.x - p.x, pt.y - p.y);
       if (d < bestD) { bestD = d; best = idx; }
     });
-    if (best !== -1) {
-      warpState.dragIdx = best;
-      warpOverlay.setPointerCapture(e.pointerId);
-    }
+    if (best !== -1) { warpState.dragIdx = best; warpOverlay.setPointerCapture(e.pointerId); }
   });
-
   warpOverlay.addEventListener('pointermove', (e) => {
     if (!warpState.active) return;
     const pt = screenToDoc(e.clientX, e.clientY);
-    if (warpState.draggingPivot) {
-      warpState.pivot = { x: pt.x, y: pt.y };
-      renderWarpMesh();
-      return;
-    }
+    if (warpState.draggingPivot) { warpState.pivot = { x: pt.x, y: pt.y }; renderWarpMesh(); return; }
     const idx = warpState.dragIdx;
     if (idx === -1) return;
-
-    const dx = pt.x - warpState.pts[idx].x;
-    const dy = pt.y - warpState.pts[idx].y;
-    const pv = warpState.pivot;
-    const bias = warpState.bias;
-
+    const dx = pt.x - warpState.pts[idx].x, dy = pt.y - warpState.pts[idx].y;
+    const pv = warpState.pivot, bias = warpState.bias;
     if (warpState.mode === 'warp') {
       const dragDistToPivot = Math.max(1, Math.hypot(warpState.pts[idx].x - pv.x, warpState.pts[idx].y - pv.y));
       warpState.pts.forEach((p, i) => {
         if (i === idx) { p.x = pt.x; p.y = pt.y; return; }
         const dPiv = Math.hypot(p.x - pv.x, p.y - pv.y);
-        const sideFactor = Math.min(1, dPiv / dragDistToPivot);
-        const w = (1 - bias) * 0.35 * sideFactor;
-        p.x += dx * w;
-        p.y += dy * w;
+        const w = (1 - bias) * 0.35 * Math.min(1, dPiv / dragDistToPivot);
+        p.x += dx * w; p.y += dy * w;
       });
     } else if (warpState.mode === 'perspective') {
       warpState.pts[idx] = { x: pt.x, y: pt.y };
-      const oppMap = { 0: 15, 3: 12, 12: 3, 15: 0 };
-      const opp = oppMap[idx];
-      if (opp !== undefined) {
-        const k = (1 - bias) * 0.45;
-        warpState.pts[opp].x -= dx * k;
-        warpState.pts[opp].y -= dy * k;
-      }
+      const opp = { 0: 15, 3: 12, 12: 3, 15: 0 }[idx];
+      if (opp !== undefined) { const k = (1 - bias) * 0.45; warpState.pts[opp].x -= dx * k; warpState.pts[opp].y -= dy * k; }
       rebuildGridFromCorners();
     } else if (warpState.mode === 'skew') {
-      if (idx === 0 || idx === 3) {
-        warpState.pts[0].x += dx; warpState.pts[3].x += dx;
-        warpState.pts[12].x -= dx * (1 - bias); warpState.pts[15].x -= dx * (1 - bias);
-      } else {
-        warpState.pts[12].x += dx; warpState.pts[15].x += dx;
-        warpState.pts[0].x -= dx * (1 - bias); warpState.pts[3].x -= dx * (1 - bias);
-      }
+      if (idx === 0 || idx === 3) { warpState.pts[0].x += dx; warpState.pts[3].x += dx; warpState.pts[12].x -= dx * (1 - bias); warpState.pts[15].x -= dx * (1 - bias); }
+      else { warpState.pts[12].x += dx; warpState.pts[15].x += dx; warpState.pts[0].x -= dx * (1 - bias); warpState.pts[3].x -= dx * (1 - bias); }
       rebuildGridFromCorners();
     }
     renderWarpMesh();
   });
-
   warpOverlay.addEventListener('pointerup', () => { warpState.dragIdx = -1; warpState.draggingPivot = false; });
-
-  document.querySelectorAll('[data-wmode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-wmode]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      warpState.mode = btn.getAttribute('data-wmode');
-      renderWarpMesh();
-    });
-  });
-
-  document.getElementById('btnFlopH').addEventListener('click', () => {
-    const px = warpState.pivot.x;
-    warpState.pts.forEach(p => p.x = px - (p.x - px));
-    renderWarpMesh();
-  });
-  document.getElementById('btnFlopV').addEventListener('click', () => {
-    const py = warpState.pivot.y;
-    warpState.pts.forEach(p => p.y = py - (p.y - py));
-    renderWarpMesh();
-  });
-  document.getElementById('pivotBias').addEventListener('input', (e) => {
-    warpState.bias = Number(e.target.value) / 100;
-  });
-
+  document.querySelectorAll('[data-wmode]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-wmode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); warpState.mode = btn.getAttribute('data-wmode'); renderWarpMesh();
+  }));
+  document.getElementById('btnFlopH').addEventListener('click', () => { const px = warpState.pivot.x; warpState.pts.forEach(p => p.x = px - (p.x - px)); renderWarpMesh(); });
+  document.getElementById('btnFlopV').addEventListener('click', () => { const py = warpState.pivot.y; warpState.pts.forEach(p => p.y = py - (p.y - py)); renderWarpMesh(); });
+  document.getElementById('pivotBias').addEventListener('input', (e) => { warpState.bias = Number(e.target.value) / 100; });
   function exitWarp(commit) {
     if (!warpState.active) return;
-    if (!commit) {
-      const L = layers[activeLayerIdx];
-      if (L && warpState.srcCanvas) {
-        L.ctx.clearRect(0, 0, docW, docH);
-        L.ctx.drawImage(warpState.srcCanvas, 0, 0);
-      }
-    } else {
-      pushHistory();
-    }
-    warpState.active = false;
-    warpOverlay.style.display = 'none';
-    document.getElementById('warpHud').classList.remove('open');
+    if (!commit) { const L = layers[activeLayerIdx]; if (L && warpState.srcCanvas) { L.ctx.clearRect(0, 0, docW, docH); L.ctx.drawImage(warpState.srcCanvas, 0, 0); } }
+    else pushHistory();
+    warpState.active = false; warpOverlay.style.display = 'none'; document.getElementById('warpHud').classList.remove('open'); selectTool('pencil');
   }
   document.getElementById('btnWarpApply').addEventListener('click', () => exitWarp(true));
   document.getElementById('btnWarpCancel').addEventListener('click', () => exitWarp(false));
-  document.getElementById('btnWarpTop').addEventListener('click', enterWarpTool);
-  document.getElementById('actWarpMenu').addEventListener('click', () => { closeMenus(); enterWarpTool(); });
 
   // Maya-Style 8-Sector Elastic Radial Marking Menu
   const radialMenu = document.getElementById('radialMenu');
   const radialItems = [
     { label: 'Brush', act: () => selectTool('brush') },
     { label: '16-Pt Warp', act: () => enterWarpTool() },
-    { label: 'Select Color', act: () => selectTool('wand') },
+    { label: 'Select Color', act: () => selectTool('selectColor') },
     { label: 'Redo', act: () => redo() },
     { label: 'Eraser', act: () => selectTool('eraser') },
-    { label: 'Import Ref', act: () => document.getElementById('fileInputRef').click() },
+    { label: 'Pencil', act: () => selectTool('pencil') },
     { label: 'Fit 100%', act: () => fitStageToViewport() },
     { label: 'Undo', act: () => undo() }
   ];
   radialItems.forEach((it, idx) => {
     const ang = (idx * 45 - 90) * Math.PI / 180;
     const el = document.createElement('button');
-    el.className = 'rad-sector';
-    el.textContent = it.label;
-    el.style.left = (120 + Math.cos(ang) * 86) + 'px';
-    el.style.top = (120 + Math.sin(ang) * 86) + 'px';
+    el.className = 'rad-sector'; el.textContent = it.label;
+    el.style.left = (120 + Math.cos(ang) * 86) + 'px'; el.style.top = (120 + Math.sin(ang) * 86) + 'px';
     el.addEventListener('click', () => { radialMenu.classList.remove('open'); it.act(); });
     radialMenu.appendChild(el);
   });
-
-  function openRadialMenu(cx, cy) {
-    radialMenu.style.left = cx + 'px';
-    radialMenu.style.top = cy + 'px';
-    radialMenu.classList.add('open');
-  }
-  window.addEventListener('contextmenu', (e) => { e.preventDefault(); });
-  window.addEventListener('pointerdown', (e) => {
-    if (!radialMenu.contains(e.target) && e.button !== 2) radialMenu.classList.remove('open');
-  });
+  function openRadialMenu(cx, cy) { radialMenu.style.left = cx + 'px'; radialMenu.style.top = cy + 'px'; radialMenu.classList.add('open'); }
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('pointerdown', (e) => { if (!radialMenu.contains(e.target) && e.button !== 2) radialMenu.classList.remove('open'); });
 
   // Tool Switching & Symmetry
   function selectTool(t) {
     if (t === 'warp') { enterWarpTool(); return; }
     currentTool = t;
+    if (t === 'wand' || t === 'selectColor') colorSel.mode = t;
     document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === t));
-    if (t === 'wand') {
-      openColorSelectHud('wand');
-    }
+    syncToolPropertiesPanel();
   }
-  document.querySelectorAll('.tool-btn').forEach(btn => {
-    btn.addEventListener('click', () => selectTool(btn.getAttribute('data-tool')));
-  });
-  document.getElementById('btnMagicTop').addEventListener('click', () => selectTool('wand'));
   document.getElementById('lagWand').addEventListener('click', () => selectTool('wand'));
-  document.getElementById('actSelectColorMenu').addEventListener('click', () => { closeMenus(); selectTool('wand'); });
-  document.getElementById('actHueSatMenu').addEventListener('click', () => { closeMenus(); openColorSelectHud('all'); });
 
   function cycleSymmetry() {
     symmetryMode = (symmetryMode + 1) % 4;
@@ -2126,13 +2631,12 @@
   }
   document.getElementById('btnSymmetry').addEventListener('click', cycleSymmetry);
 
-  // Top Menus, File Operations & Modals
+  // Top Menus & Document File Operations
   function closeMenus() { document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open')); }
   document.querySelectorAll('.menu-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const id = btn.getAttribute('data-menu');
-      const target = document.getElementById(id);
+      const target = document.getElementById(btn.getAttribute('data-menu'));
       const wasOpen = target.classList.contains('open');
       closeMenus();
       if (!wasOpen) target.classList.add('open');
@@ -2152,8 +2656,7 @@
   document.getElementById('btnCancelNew').addEventListener('click', () => document.getElementById('newModal').classList.remove('open'));
   document.getElementById('newPreset').addEventListener('change', (e) => {
     const [w, h] = e.target.value.split('x').map(Number);
-    document.getElementById('newW').value = w;
-    document.getElementById('newH').value = h;
+    document.getElementById('newW').value = w; document.getElementById('newH').value = h;
   });
   document.getElementById('btnCreateNew').addEventListener('click', () => {
     const w = Math.max(200, Math.min(4096, Number(document.getElementById('newW').value) || 1600));
@@ -2178,19 +2681,12 @@
           const L = createLayer(ld.name, ld.isRef, ld.opacity, false);
           L.locked = ld.locked; L.visible = ld.visible;
           const im = new Image();
-          im.onload = () => {
-            L.ctx.drawImage(im, 0, 0);
-            if (++loaded === proj.layers.length) { rebuildLayerDOM(); pushHistory(); }
-          };
+          im.onload = () => { L.ctx.drawImage(im, 0, 0); if (++loaded === proj.layers.length) { rebuildLayerDOM(); pushHistory(); } };
           im.src = ld.dataUrl;
         });
       } else {
         const im = new Image();
-        im.onload = () => {
-          initDocument(im.width, im.height);
-          layers[0].ctx.drawImage(im, 0, 0);
-          pushHistory();
-        };
+        im.onload = () => { initDocument(im.width, im.height); layers[0].ctx.drawImage(im, 0, 0); pushHistory(); };
         im.src = ev.target.result;
       }
     };
@@ -2203,32 +2699,19 @@
     const out = document.createElement('canvas');
     out.width = docW; out.height = docH;
     const octx = out.getContext('2d');
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, docW, docH);
-    layers.forEach(L => {
-      if (!L.visible) return;
-      octx.save(); octx.globalAlpha = L.opacity; octx.drawImage(L.canvas, 0, 0); octx.restore();
-    });
-    const a = document.createElement('a');
-    a.download = 'sketchwerx-artwork.png';
-    a.href = out.toDataURL('image/png');
-    a.click();
+    octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, docW, docH);
+    layers.forEach(L => { if (!L.visible) return; octx.save(); octx.globalAlpha = L.opacity; octx.drawImage(L.canvas, 0, 0); octx.restore(); });
+    const a = document.createElement('a'); a.download = 'sketchwerx-artwork.png'; a.href = out.toDataURL('image/png'); a.click();
   });
 
   document.getElementById('actSaveJson').addEventListener('click', () => {
     closeMenus();
     const payload = {
-      app: 'Sketchwerx', width: docW, height: docH,
-      layers: layers.map(L => ({
-        name: L.name, isRef: L.isRef, locked: L.locked, visible: L.visible, opacity: L.opacity,
-        dataUrl: L.canvas.toDataURL('image/png')
-      }))
+      app: 'Sketchwerx', version: '1.7', width: docW, height: docH,
+      layers: layers.map(L => ({ name: L.name, isRef: L.isRef, locked: L.locked, visible: L.visible, opacity: L.opacity, dataUrl: L.canvas.toDataURL('image/png') }))
     };
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.download = 'sketchwerx-project.json';
-    a.href = URL.createObjectURL(blob);
-    a.click();
+    const a = document.createElement('a'); a.download = 'sketchwerx-project.json'; a.href = URL.createObjectURL(blob); a.click();
   });
 
   document.getElementById('actClearLayer').addEventListener('click', () => {
@@ -2249,6 +2732,7 @@
     });
     head.addEventListener('pointermove', (e) => {
       if (!drag) return;
+      isl.dataset.userMoved = '1';
       isl.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
       isl.style.top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px';
       isl.style.right = 'auto';
@@ -2264,20 +2748,21 @@
     });
   });
 
-  // Brush Puck Drag (X = Size, Y = Flow)
+  // Brush Puck Drag
   const puck = document.getElementById('brushPuck');
   let puckDrag = false, puckStart = null;
   puck.addEventListener('pointerdown', (e) => {
     puckDrag = true; puck.setPointerCapture(e.pointerId);
-    puckStart = { x: e.clientX, y: e.clientY, size: brush.size, flow: brush.flow };
+    const b = getBrush();
+    puckStart = { x: e.clientX, y: e.clientY, size: b.size, flow: b.flow };
   });
   puck.addEventListener('pointermove', (e) => {
     if (!puckDrag || !puckStart) return;
-    const dx = e.clientX - puckStart.x;
-    const dy = puckStart.y - e.clientY;
+    const dx = e.clientX - puckStart.x, dy = puckStart.y - e.clientY;
     setBrushSize(puckStart.size + dx * 0.35);
-    brush.flow = Math.max(0.05, Math.min(1, puckStart.flow + dy * 0.005));
-    document.getElementById('dynFlow').value = Math.round(brush.flow * 100);
+    const b = getBrush();
+    b.flow = Math.max(0.05, Math.min(1, puckStart.flow + dy * 0.005));
+    syncBrushEditorModal();
   });
   puck.addEventListener('pointerup', () => puckDrag = false);
 
@@ -2302,30 +2787,32 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 't') { e.preventDefault(); enterWarpTool(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); openColorSelectHud('all'); }
-    if (e.key === '[') setBrushSize(brush.size - (brush.size <= 10 ? 1 : 4));
-    if (e.key === ']') setBrushSize(brush.size + (brush.size < 10 ? 1 : 4));
+    if (e.key === '[') setBrushSize(getBrush().size - (getBrush().size <= 10 ? 0.5 : 4));
+    if (e.key === ']') setBrushSize(getBrush().size + (getBrush().size < 10 ? 0.5 : 4));
     if (e.key === '1') { zoom = Math.max(0.15, zoom * 0.85); applyStageTransform(); }
     if (e.key === '2') { zoom = Math.min(6, zoom * 1.18); applyStageTransform(); }
     if (e.key.toLowerCase() === 'b') selectTool('brush');
+    if (e.key.toLowerCase() === 'p') selectTool('pencil');
+    if (e.key.toLowerCase() === 'a') selectTool('airbrush');
     if (e.key.toLowerCase() === 'e') selectTool('eraser');
     if (e.key.toLowerCase() === 'g') selectTool('fill');
-    if (e.key.toLowerCase() === 'w') selectTool('wand');
+    if (e.key.toLowerCase() === 'w') selectTool(e.shiftKey ? 'selectColor' : 'wand');
     if (e.key.toLowerCase() === 'i') selectTool('eyedropper');
     if (e.key.toLowerCase() === 'm') cycleSymmetry();
     if (e.key === 'Enter' && warpState.active) exitWarp(true);
     if (e.key === 'Escape') {
       if (warpState.active) exitWarp(false);
       if (colorSel.active) clearColorSelection();
+      if (bemModal.classList.contains('open')) bemModal.classList.remove('open');
     }
   });
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') { spaceDown = false; viewport.style.cursor = 'crosshair'; } });
 
   // Boot
+  layoutUnifiedToolsToolbar();
   initDocument(1600, 1100);
   drawColorWheel();
-  renderPresetGrid();
-  renderBrushPreviews();
+  syncToolPropertiesPanel();
 })();
 </script>
 </body>
