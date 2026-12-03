@@ -104,6 +104,7 @@
     backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
+    width: fit-content;
   }
   #toolsRack.dock-left { left: 8px; top: 46px; }
   #toolsRack.dock-right { right: 8px; top: 46px; }
@@ -112,37 +113,33 @@
   #toolsRack.floating { transform: none; }
 
   .rack-head {
-    height: 24px; background: #1c2026; border-bottom: 1px solid var(--border);
+    height: 22px; background: #1c2026; border-bottom: 1px solid var(--border);
     border-radius: 8px 8px 0 0; padding: 0 6px;
-    display: flex; align-items: center; justify-content: space-between; gap: 4px;
-    cursor: grab; font-size: 10px; font-weight: 700; color: #9aa3b2; letter-spacing: 0.4px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    cursor: grab; font-size: 9.5px; font-weight: 700; color: #9aa3b2; letter-spacing: 0.5px;
+    white-space: nowrap;
   }
+  .rack-head:hover { background: #262c36; color: #e2e8f0; }
   .rack-head:active { cursor: grabbing; }
-  .dock-btns { display: flex; gap: 2px; }
-  .dock-mini {
-    background: #2b313c; border: 1px solid #444c5c; color: #cbd5e1;
-    border-radius: 3px; font-size: 9px; padding: 1px 4px; cursor: pointer; line-height: 1.1;
-  }
-  .dock-mini:hover, .dock-mini.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
 
   #toolsGrid {
     padding: 5px;
-    display: flex;
     gap: 4px;
   }
   #toolsRack.orient-v #toolsGrid {
-    flex-direction: column;
-    flex-wrap: wrap;
-    max-height: calc(100vh - 172px - var(--anim-bar-h));
-    align-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, 34px);
+    align-items: center;
+    justify-items: center;
   }
   #toolsRack.orient-h #toolsGrid {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     max-width: calc(100vw - 24px);
   }
   .tool-sep { background: #464e5d; flex-shrink: 0; }
-  #toolsRack.orient-v .tool-sep { width: 32px; height: 1px; margin: 2px auto; }
+  #toolsRack.orient-v .tool-sep { grid-column: 1 / -1; width: 100%; height: 1px; margin: 1px 0; }
   #toolsRack.orient-h .tool-sep { width: 1px; height: 32px; margin: auto 2px; }
 
   .tool-btn {
@@ -253,36 +250,44 @@
   .island.collapsed .island-body { display: none !important; }
   .island.collapsed { width: auto !important; }
 
-  /* Layers Island */
-  #layersIsland { top: 46px; left: 108px; width: 268px; }
+  /* Layers Island (Slim Right-Column Top) */
+  #layersIsland { top: 46px; right: 10px; width: 256px; }
   .layers-actions {
-    display: flex; gap: 3px; padding: 5px 6px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 3px; padding: 4px 6px; border-bottom: 1px solid var(--border);
   }
   .mini-btn {
     flex: 1; background: #2f3540; border: 1px solid #454d5c; color: var(--text);
-    border-radius: 5px; padding: 4px 5px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    border-radius: 5px; padding: 3px 5px; font-size: 10px; font-weight: 600; cursor: pointer;
   }
   .mini-btn:hover { background: #3b4250; border-color: #7dd3fc; }
   .mini-btn.vec-btn { background: #2e1065; border-color: #7e22ce; color: #e9d5ff; }
   .mini-btn.vec-btn:hover { background: #4c1d95; border-color: #c084fc; }
   .mini-btn.del-btn:hover { background: #7f1d1d; border-color: #f87171; }
+  .layer-menu-btn {
+    background: #272d38; border: 1px solid #454e5e; color: #cbd5e1;
+    border-radius: 4px; padding: 1px 5px; font-size: 10px; font-weight: 700;
+    cursor: pointer; line-height: 1.3; flex-shrink: 0;
+  }
+  .layer-menu-btn:hover, .layer-menu-btn.open { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  #layerActionMenu {
+    display: none; position: fixed; min-width: 170px;
+    background: #23272f; border: 1px solid #4b5362; border-radius: 7px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.72); padding: 4px; z-index: 3400;
+  }
+  #layerActionMenu.open { display: block; }
   .layer-op-row {
-    display: flex; align-items: center; gap: 5px; padding: 5px 8px;
-    border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+    border-bottom: 1px solid var(--border); font-size: 10.5px; color: var(--text-dim);
   }
   .layer-op-row input[type=range] { flex: 1; min-width: 0; accent-color: #38bdf8; }
   .layer-op-row select {
     background: #1a1e24; border: 1px solid #475569; color: #e2e8f0;
-    border-radius: 4px; padding: 2px 4px; font-size: 10px; flex-shrink: 0;
+    border-radius: 4px; padding: 2px 3px; font-size: 10px; flex-shrink: 0;
   }
-  .layer-hint {
-    font-size: 9.5px; color: #94a3b8; padding: 3px 8px; background: #1c2026;
-    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
-  }
-  #layerList { max-height: 215px; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
+  #layerList { max-height: 118px; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 3px; }
   .layer-row {
-    display: flex; align-items: center; gap: 4px; padding: 5px 6px;
-    background: #2b303a; border: 1.5px solid #3d4452; border-radius: 6px; cursor: pointer;
+    display: flex; align-items: center; gap: 3px; padding: 4px 5px;
+    background: #2b303a; border: 1.5px solid #3d4452; border-radius: 5px; cursor: pointer;
     position: relative; transition: background 0.08s, border-color 0.08s;
   }
   .layer-row.selected { background: #243b55; border-color: #60a5fa; }
@@ -296,126 +301,142 @@
   }
   .layer-row.drag-over-top { border-top: 2.5px solid #f59e0b; }
   .layer-row.drag-over-bot { border-bottom: 2.5px solid #f59e0b; }
-  .layer-row.clipped-row { margin-left: 14px; border-left: 2.5px solid #f59e0b; }
-  .clip-arrow { color: #f59e0b; font-size: 11px; font-weight: 800; line-height: 1; }
+  .layer-row.clipped-row { margin-left: 12px; border-left: 2.5px solid #f59e0b; }
+  .clip-arrow { color: #f59e0b; font-size: 10.5px; font-weight: 800; line-height: 1; }
   .alpha-pill {
-    font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px;
+    font-size: 8px; font-weight: 800; padding: 1px 3px; border-radius: 3px;
     background: #0f766e; color: #ccfbf1; border: 1px solid #2dd4bf;
   }
-  .layer-mask-row { display: flex; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  .layer-mask-row { display: flex; gap: 4px; padding: 3px 6px; border-bottom: 1px solid var(--border); }
   .mini-btn.mask-on { background: #0f766e; border-color: #2dd4bf; color: #ffffff; }
   .mini-btn.clip-on { background: #92400e; border-color: #fbbf24; color: #ffffff; }
-  .layer-grip { color: #64748b; cursor: grab; font-size: 11px; padding: 0 2px; }
-  .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+  .layers-footer {
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+    background: #1c2026; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px;
+  }
+  .layer-plus-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    height: 22px; padding: 0 6px; border-radius: 5px;
+    background: #28303d; border: 1px solid #455064; color: #e2e8f0;
+    font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+  .layer-plus-btn:hover { background: #334155; border-color: #38bdf8; color: #fff; }
+  .layer-plus-btn.vec-plus { background: #2e1065; border-color: #7e22ce; color: #f3e8ff; }
+  .layer-plus-btn.vec-plus:hover { background: #4c1d95; border-color: #c084fc; }
+  .layer-plus-btn.ref-plus { background: #451a03; border-color: #b45309; color: #fde68a; }
+  .layer-plus-btn.ref-plus:hover { background: #78350f; border-color: #f59e0b; }
+  .layer-sel-count { margin-left: auto; font-size: 9.5px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .layer-grip { color: #64748b; cursor: grab; font-size: 10.5px; padding: 0 1px; }
+  .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; }
   .type-badge {
-    font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; letter-spacing: 0.3px;
+    font-size: 8px; font-weight: 800; padding: 1px 3px; border-radius: 3px; letter-spacing: 0.2px;
   }
   .badge-vec { background: #581c87; color: #f3e8ff; border: 1px solid #c084fc; }
   .badge-bmp { background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6; }
   .badge-ref { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; }
   .icon-tiny {
     background: transparent; border: none; color: var(--text-dim); cursor: pointer;
-    padding: 2px 3px; font-size: 11px; border-radius: 4px;
+    padding: 1px 2px; font-size: 10.5px; border-radius: 4px;
   }
   .icon-tiny:hover { background: rgba(255,255,255,0.12); color: #fff; }
   .icon-tiny.on { color: #38bdf8; font-weight: 700; }
 
-  /* Context-Sensitive Tool Properties & Presets Island */
-  #propsIsland { top: 46px; right: 10px; width: 320px; }
-  .sbp-panel { padding: 8px; background: #363636; border-radius: 0 0 8px 8px; color: #dcdcdc; }
-  .sbp-title { font-size: 12px; color: #e2e2e2; margin: 0 0 5px 56px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
-  .sbp-preview-row { display: flex; gap: 6px; align-items: stretch; height: 46px; margin-bottom: 7px; }
+  /* Context-Sensitive Tool Properties & Presets Island (Aligned Under Layers) */
+  #propsIsland { top: 266px; right: 10px; width: 256px; }
+  .sbp-panel { padding: 6px; background: #363636; border-radius: 0 0 8px 8px; color: #dcdcdc; }
+  .sbp-title { font-size: 11px; color: #e2e2e2; margin: 0 0 4px 0; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .sbp-preview-row { display: flex; gap: 4px; align-items: stretch; height: 38px; margin-bottom: 5px; }
   .sbp-dab-box {
-    width: 46px; background: #efefef; border: 1px solid #1f1f1f;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    width: 38px; background: #efefef; border: 1px solid #1f1f1f;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
   }
   .sbp-stroke-box {
     flex: 1; background: #efefef; border: 1px solid #1f1f1f;
     display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
   }
   .sbp-drawer-btn {
-    width: 24px; background: #2d2d2d; border: 1px solid #191919; color: #38bdf8;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px;
+    width: 20px; background: #2d2d2d; border: 1px solid #191919; color: #38bdf8;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px;
   }
   .sbp-drawer-btn:hover { background: #3f3f3f; color: #fff; }
-  .sbp-slider-label { font-size: 11px; color: #cccccc; margin-bottom: 3px; display: flex; justify-content: space-between; }
-  .sbp-slider-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .sbp-slider-label { font-size: 10.5px; color: #cccccc; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .sbp-slider-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
   .sbp-slider-row input[type=range] {
-    flex: 1; -webkit-appearance: none; height: 6px; background: #141414;
+    flex: 1; min-width: 0; -webkit-appearance: none; height: 6px; background: #141414;
     border: 1px solid #484848; border-radius: 2px; outline: none;
   }
   .sbp-slider-row input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 15px; height: 15px; border-radius: 3px;
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 3px;
     background: linear-gradient(180deg, #9ca3af, #6b7280); border: 1px solid #111; cursor: pointer;
   }
-  .sbp-num-wrap { display: flex; align-items: center; background: #1c1c1c; border: 1px solid #4a4a4a; }
+  .sbp-num-wrap { display: flex; align-items: center; background: #1c1c1c; border: 1px solid #4a4a4a; flex-shrink: 0; }
   .sbp-num-wrap input {
-    width: 46px; background: transparent; border: none; color: #fff;
-    padding: 3px 5px; font-size: 11px; text-align: left; outline: none;
+    width: 40px; background: transparent; border: none; color: #fff;
+    padding: 2px 4px; font-size: 10.5px; text-align: left; outline: none;
   }
   .sbp-spinners { display: flex; flex-direction: column; border-left: 1px solid #383838; }
   .sbp-spinners button {
     background: #2b2b2b; border: none; color: #bbb; font-size: 8px;
-    line-height: 1; padding: 2px 4px; cursor: pointer;
+    line-height: 1; padding: 2px 3px; cursor: pointer;
   }
   .sbp-spinners button:hover { background: #444; color: #fff; }
 
   .sbp-presets-bar {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 4px; font-size: 11px; color: #d4d4d4;
+    margin-bottom: 3px; font-size: 10.5px; color: #d4d4d4;
   }
-  .sbp-preset-btns { display: flex; gap: 4px; }
+  .sbp-preset-btns { display: flex; gap: 3px; }
   .sbp-preset-btns button {
     background: #2a2a2a; border: 1px solid #4a4a4a; color: #f59e0b;
-    border-radius: 3px; padding: 2px 6px; font-size: 11px; cursor: pointer;
+    border-radius: 3px; padding: 1px 5px; font-size: 10.5px; cursor: pointer;
   }
   .sbp-preset-btns button:hover { background: #3c3c3c; }
 
   .sbp-grid-well {
-    background: #141414; border: 1px solid #262626; height: 102px;
+    background: #141414; border: 1px solid #262626; height: 58px;
     overflow-y: auto; padding: 2px;
   }
-  .sbp-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
+  .sbp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; }
   .sbp-tile {
-    background: #ececec; aspect-ratio: 1 / 1.08; position: relative;
+    background: #ececec; aspect-ratio: 1 / 1.05; position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     padding: 2px 1px; cursor: pointer; border: 2px solid transparent;
   }
   .sbp-tile.active { border-color: #1d4ed8; box-shadow: inset 0 0 0 1px #60a5fa; }
-  .sbp-tile canvas { width: 22px; height: 20px; }
+  .sbp-tile canvas { width: 20px; height: 18px; }
   .sbp-tile span {
-    font-size: 8.5px; color: #111; font-weight: 600; line-height: 1;
+    font-size: 8px; color: #111; font-weight: 600; line-height: 1;
     max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   }
 
   .sbp-footer-bar {
-    display: flex; align-items: center; gap: 5px; margin-top: 6px; padding-top: 5px;
+    display: flex; align-items: center; gap: 3px; margin-top: 5px; padding-top: 4px;
     border-top: 1px solid #262626; flex-wrap: wrap;
   }
   .sbp-flag {
-    padding: 0 6px; height: 23px; background: #2b2b2b; border: 1px solid #484848;
-    border-radius: 4px; color: #cbd5e1; cursor: pointer; font-size: 10px;
-    display: flex; align-items: center; justify-content: center; gap: 3px;
+    padding: 0 5px; height: 21px; background: #2b2b2b; border: 1px solid #484848;
+    border-radius: 4px; color: #cbd5e1; cursor: pointer; font-size: 9.5px;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
   }
   .sbp-flag.active { background: #1e3a5f; border-color: #38bdf8; color: #38bdf8; font-weight: 600; }
 
-  .tool-prop-box { padding: 10px; background: #2a2f37; border-radius: 0 0 8px 8px; display: flex; flex-direction: column; gap: 8px; }
-  .tp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #e2e8f0; }
-  .tp-row input[type=range] { flex: 1; accent-color: #38bdf8; }
-  .tp-val { width: 44px; text-align: right; color: #7dd3fc; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .tp-note { font-size: 11px; color: #9aa3b2; line-height: 1.35; background: #1e2228; padding: 7px; border-radius: 6px; border: 1px solid #38404e; }
+  .tool-prop-box { padding: 8px; background: #2a2f37; border-radius: 0 0 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .tp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: #e2e8f0; }
+  .tp-row input[type=range] { flex: 1; min-width: 0; accent-color: #38bdf8; }
+  .tp-val { width: 38px; text-align: right; color: #7dd3fc; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tp-note { font-size: 10px; color: #9aa3b2; line-height: 1.3; background: #1e2228; padding: 6px; border-radius: 5px; border: 1px solid #38404e; }
 
-  /* Color Editor Island */
-  #colorIsland { top: 412px; right: 10px; width: 320px; max-height: calc(100vh - 422px - var(--anim-bar-h)); overflow-y: auto; }
-  .color-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .wheel-top-row { display: flex; gap: 10px; align-items: center; width: 100%; }
+  /* Color Editor Island (Aligned Under Tool Properties) */
+  #colorIsland { top: 536px; right: 10px; width: 256px; max-height: calc(100vh - 546px - var(--anim-bar-h)); overflow-y: auto; }
+  .color-body { padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .wheel-top-row { display: flex; gap: 8px; align-items: center; width: 100%; }
   #colorWheel { cursor: crosshair; border-radius: 50%; flex-shrink: 0; }
-  .color-readout-col { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .color-readout-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   #activeSwatch {
-    width: 100%; height: 26px; border-radius: 5px;
+    width: 100%; height: 24px; border-radius: 5px;
     border: 1px solid #fff; background: #14171c;
     display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000; color: #fff;
+    font-size: 9.5px; font-weight: 700; text-shadow: 0 1px 2px #000; color: #fff;
   }
 
   .ce-section {
@@ -1024,14 +1045,8 @@
 
 <!-- Dockable & Movable Tools Rack -->
 <div id="toolsRack" class="dock-left orient-v">
-  <div class="rack-head" id="toolsRackHead">
-    <span>TOOLS</span>
-    <div class="dock-btns">
-      <button class="dock-mini active" data-dock="left" title="Dock Left">L</button>
-      <button class="dock-mini" data-dock="right" title="Dock Right">R</button>
-      <button class="dock-mini" data-dock="top" title="Dock Top">T</button>
-      <button class="dock-mini" data-dock="bottom" title="Dock Bottom">B</button>
-    </div>
+  <div class="rack-head" id="toolsRackHead" title="Drag to any screen edge (Left, Right, Top, or Bottom) to dock">
+    <span>⋮⋮ TOOLS</span>
   </div>
   <div id="toolsGrid">
     <!-- 1. Sharp Graphite Pencil -->
@@ -1160,22 +1175,18 @@
 
 <!-- Layers Island -->
 <div class="island" id="layersIsland">
-  <div class="island-head"><span>Layers</span><button class="island-toggle" data-collapse="layersIsland">▾</button></div>
+  <div class="island-head">
+    <span>Layers</span>
+    <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+      <button class="layer-menu-btn" id="btnLayerActionMenu" title="Layer Actions (Duplicate, Merge, Delete, Clear)">▾</button>
+      <button class="island-toggle" data-collapse="layersIsland">▾</button>
+    </div>
+  </div>
   <div class="island-body">
-    <div class="layers-actions">
-      <button class="mini-btn" id="btnAddBitmapLayer" data-tip="New Bitmap Layer" data-desc="Add a pixel layer for loose graphite roughs, shading, and color fills.">+ Bitmap</button>
-      <button class="mini-btn vec-btn" id="btnAddVectorLayer" data-tip="New Vector Ink Layer" data-desc="Add an editable vector ink layer where every stroke is a variable-width spine you can reshape, widen, pinch, or trim.">+ Vector</button>
-      <button class="mini-btn" id="btnImportRefLayer" data-tip="Import Reference" data-desc="Import reference image onto a new bottom layer at 65% opacity.">+ Ref</button>
-    </div>
-    <div class="layers-actions" style="padding-top:0;">
-      <button class="mini-btn" id="btnDupeLayer" data-tip="Duplicate Layer(s)" data-desc="Duplicate the active layer or all Shift-selected layers.">Dupe</button>
-      <button class="mini-btn" id="btnMergeDown" data-tip="Merge / Rasterize" data-desc="Merge active layer down (or rasterize Vector layer into Bitmap).">Merge</button>
-      <button class="mini-btn del-btn" id="btnDelLayer" data-tip="Delete Layer(s)" data-desc="Delete the active layer or all Shift-selected layers.">Del</button>
-    </div>
     <div class="layer-op-row">
-      <span>Opacity</span>
+      <span>Op</span>
       <input type="range" id="layerOpacity" min="0" max="100" value="100" />
-      <span id="layerOpacityVal">100%</span>
+      <span id="layerOpacityVal" style="width:28px; text-align:right; font-variant-numeric:tabular-nums;">100%</span>
       <select id="layerBlendMode" title="Layer Blend Mode">
         <option value="normal">Normal</option>
         <option value="multiply">Multiply</option>
@@ -1185,12 +1196,23 @@
       <button class="mini-btn" id="btnToggleAlphaLock" data-tip="Alpha Lock" data-desc="Lock transparent pixels on the active Bitmap layer so brushes, smudge, shapes, and fills only paint inside existing strokes.">α Alpha Lock</button>
       <button class="mini-btn" id="btnToggleClipMask" data-tip="Clip to Layer Below" data-desc="Non-destructively mask this layer to the silhouette of the base layer beneath it (great for shading & highlights).">↳ Clip Below</button>
     </div>
-    <div class="layer-hint">
-      <span>Shift+Click multi-select</span>
-      <span id="selLayersCount">1 selected</span>
-    </div>
     <div id="layerList"></div>
+    <div class="layers-footer">
+      <button class="layer-plus-btn" id="btnAddBitmapLayer" data-tip="New Bitmap Layer" data-desc="Add a pixel layer for roughs, shading, and color fills.">+ BMP</button>
+      <button class="layer-plus-btn vec-plus" id="btnAddVectorLayer" data-tip="New Vector Ink Layer" data-desc="Add an editable vector ink layer for variable-width strokes and curve bowing.">+ VEC</button>
+      <button class="layer-plus-btn ref-plus" id="btnImportRefLayer" data-tip="Import Reference Layer" data-desc="Import reference art onto a locked bottom layer at 65% opacity.">+ REF</button>
+      <span class="layer-sel-count" id="selLayersCount">1 sel</span>
+    </div>
   </div>
+</div>
+
+<!-- Layers Pull-Down Action Menu -->
+<div id="layerActionMenu">
+  <button class="drop-item" id="btnDupeLayer">Duplicate Layer(s) <span class="kbd">Ctrl+J</span></button>
+  <button class="drop-item" id="btnMergeDown">Merge Down / Rasterize</button>
+  <div class="drop-sep"></div>
+  <button class="drop-item" id="btnClearLayerMenu">Clear Active Layer <span class="kbd">Del</span></button>
+  <button class="drop-item" id="btnDelLayer" style="color:#fca5a5;">Delete Layer(s)</button>
 </div>
 
 <!-- Context-Sensitive Tool Properties & Presets Island -->
@@ -1203,8 +1225,8 @@
         <button class="mini-btn" id="btnOpenBrushEditor" style="flex:0; padding:1px 7px; font-size:10px; color:#38bdf8; white-space:nowrap;" title="Open Full Brush Properties Window (or double-click any brush icon)">⚙ Edit</button>
       </div>
       <div class="sbp-preview-row">
-        <div class="sbp-dab-box" id="dabBoxTrigger" title="Click or double-click brush icon to open Brush Properties"><canvas id="dabPreview" width="44" height="44"></canvas></div>
-        <div class="sbp-stroke-box" id="strokeBoxTrigger" title="Click to open Brush Properties"><canvas id="strokePreview" width="214" height="44"></canvas></div>
+        <div class="sbp-dab-box" id="dabBoxTrigger" title="Click or double-click brush icon to open Brush Properties"><canvas id="dabPreview" width="38" height="38"></canvas></div>
+        <div class="sbp-stroke-box" id="strokeBoxTrigger" title="Click to open Brush Properties"><canvas id="strokePreview" width="174" height="38"></canvas></div>
         <button class="sbp-drawer-btn" id="btnPopBrushWindow" title="Open Brush Properties Window">▸</button>
       </div>
 
@@ -1481,11 +1503,11 @@
   <div class="island-head"><span>Color Editor</span><button class="island-toggle" data-collapse="colorIsland">▾</button></div>
   <div class="island-body color-body">
     <div class="wheel-top-row">
-      <canvas id="colorWheel" width="132" height="132"></canvas>
+      <canvas id="colorWheel" width="108" height="108"></canvas>
       <div class="color-readout-col">
         <div id="activeSwatch">#14171C</div>
-        <button class="mini-btn" id="btnAddCurrentSwatch" style="flex:0; padding:4px 6px;">+ Save Color to Swatches</button>
-        <div style="font-size:10px; color:#9aa3b2; line-height:1.25;">New colors drawn on the stage auto-link below.</div>
+        <button class="mini-btn" id="btnAddCurrentSwatch" style="flex:0; padding:3px 5px;">+ Save Swatch</button>
+        <div style="font-size:9.5px; color:#9aa3b2; line-height:1.2;">Drawn colors auto-link below.</div>
       </div>
     </div>
 
@@ -2295,6 +2317,7 @@
     }
     renderTimelineStrip();
     renderOnionSkin();
+    if (typeof syncToolsRackLayout === 'function') syncToolsRackLayout();
     fitStageToViewport();
   }
 
@@ -3066,14 +3089,30 @@
     tlState.rafId = requestAnimationFrame(tick);
   });
 
-  // Dockable Tools Rack
+  // Dockable Tools Rack (Drag Header to Any Edge: Left / Right / Top / Bottom)
   const toolsRack = document.getElementById('toolsRack');
   const toolsRackHead = document.getElementById('toolsRackHead');
+  const toolsGrid = document.getElementById('toolsGrid');
   const dockPreview = document.getElementById('dockPreview');
+
+  function syncToolsRackLayout() {
+    if (!toolsRack || !toolsGrid) return;
+    if (toolsRack.classList.contains('orient-v')) {
+      const animH = animationWorkspaceEnabled ? 224 : 0;
+      const availH = Math.max(220, window.innerHeight - 172 - animH);
+      const toolCount = toolsGrid.querySelectorAll('.tool-btn').length;
+      const sepCount = toolsGrid.querySelectorAll('.tool-sep').length;
+      const rowsPerCol = Math.max(4, Math.floor((availH - 32 - sepCount * 7) / 38));
+      const cols = Math.max(1, Math.min(4, Math.ceil(toolCount / rowsPerCol)));
+      toolsGrid.style.gridTemplateColumns = `repeat(${cols}, 34px)`;
+    } else {
+      toolsGrid.style.gridTemplateColumns = '';
+    }
+    syncLayersIslandPosition();
+  }
 
   function setRackDock(side, customX, customY) {
     toolsRack.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom', 'floating', 'orient-v', 'orient-h');
-    document.querySelectorAll('.dock-mini').forEach(b => b.classList.toggle('active', b.getAttribute('data-dock') === side));
     toolsRack.style.left = ''; toolsRack.style.right = ''; toolsRack.style.top = ''; toolsRack.style.bottom = '';
     if (side === 'left') toolsRack.classList.add('dock-left', 'orient-v');
     else if (side === 'right') toolsRack.classList.add('dock-right', 'orient-v');
@@ -3083,57 +3122,63 @@
       toolsRack.classList.add('floating', 'orient-v');
       toolsRack.style.left = customX + 'px'; toolsRack.style.top = customY + 'px';
     }
-    syncLayersIslandPosition();
+    syncToolsRackLayout();
   }
 
   function syncLayersIslandPosition() {
-    const layersIsl = document.getElementById('layersIsland');
-    if (!layersIsl) return;
-    if (toolsRack.classList.contains('dock-left')) {
-      const r = toolsRack.getBoundingClientRect();
-      layersIsl.style.left = Math.max(60, Math.round(r.right + 10)) + 'px';
-      layersIsl.style.top = '46px';
-    } else if (toolsRack.classList.contains('dock-top')) {
-      const r = toolsRack.getBoundingClientRect();
-      layersIsl.style.left = '10px'; layersIsl.style.top = Math.round(r.bottom + 8) + 'px';
-    } else {
-      layersIsl.style.left = '10px'; layersIsl.style.top = '46px';
-    }
+    if (typeof syncRightPaletteStack === 'function') syncRightPaletteStack();
   }
-
-  document.querySelectorAll('.dock-mini').forEach(btn => {
-    btn.addEventListener('click', (e) => { e.stopPropagation(); setRackDock(btn.getAttribute('data-dock')); });
-  });
 
   (() => {
     let dragging = false, ox = 0, oy = 0, snapTarget = null;
     toolsRackHead.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
       dragging = true; toolsRackHead.setPointerCapture(e.pointerId);
-      const r = toolsRack.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top;
-      toolsRack.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom');
+      const r = toolsRack.getBoundingClientRect();
+      const wasHoriz = toolsRack.classList.contains('orient-h');
+      toolsRack.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom', 'orient-h');
       toolsRack.classList.add('floating', 'orient-v');
-      toolsRack.style.left = r.left + 'px'; toolsRack.style.top = r.top + 'px';
+      syncToolsRackLayout();
+      const newR = toolsRack.getBoundingClientRect();
+      ox = wasHoriz ? Math.min(newR.width / 2, Math.max(14, e.clientX - r.left)) : (e.clientX - r.left);
+      oy = Math.min(18, Math.max(4, e.clientY - r.top));
+      toolsRack.style.left = Math.max(0, e.clientX - ox) + 'px';
+      toolsRack.style.top = Math.max(38, e.clientY - oy) + 'px';
     });
     toolsRackHead.addEventListener('pointermove', (e) => {
       if (!dragging) return;
+      const animH = animationWorkspaceEnabled ? 224 : 0;
+      const effBottom = window.innerHeight - animH;
       toolsRack.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
-      toolsRack.style.top = Math.max(38, Math.min(window.innerHeight - 60, e.clientY - oy)) + 'px';
+      toolsRack.style.top = Math.max(38, Math.min(effBottom - 40, e.clientY - oy)) + 'px';
       snapTarget = null; dockPreview.style.display = 'none';
-      if (e.clientX < 46) { snapTarget = 'left'; Object.assign(dockPreview.style, { display: 'block', left: '8px', top: '46px', right: 'auto', bottom: 'auto', width: '54px', height: (window.innerHeight - 110) + 'px' }); }
-      else if (e.clientX > window.innerWidth - 46) { snapTarget = 'right'; Object.assign(dockPreview.style, { display: 'block', right: '8px', top: '46px', left: 'auto', bottom: 'auto', width: '54px', height: (window.innerHeight - 110) + 'px' }); }
-      else if (e.clientY < 72) { snapTarget = 'top'; Object.assign(dockPreview.style, { display: 'block', left: '120px', top: '44px', right: 'auto', bottom: 'auto', width: (window.innerWidth - 240) + 'px', height: '66px' }); }
-      else if (e.clientY > window.innerHeight - 46) { snapTarget = 'bottom'; Object.assign(dockPreview.style, { display: 'block', left: '120px', bottom: '10px', right: 'auto', top: 'auto', width: (window.innerWidth - 240) + 'px', height: '66px' }); }
+
+      const edgeX = 78, edgeTop = 86, edgeBot = 76;
+      if (e.clientX < edgeX) {
+        snapTarget = 'left';
+        Object.assign(dockPreview.style, { display: 'block', left: '8px', top: '46px', right: 'auto', bottom: 'auto', width: '84px', height: (effBottom - 160) + 'px' });
+      } else if (e.clientX > window.innerWidth - edgeX) {
+        snapTarget = 'right';
+        Object.assign(dockPreview.style, { display: 'block', right: '8px', top: '46px', left: 'auto', bottom: 'auto', width: '84px', height: (effBottom - 160) + 'px' });
+      } else if (e.clientY < edgeTop) {
+        snapTarget = 'top';
+        Object.assign(dockPreview.style, { display: 'block', left: '90px', top: '44px', right: 'auto', bottom: 'auto', width: (window.innerWidth - 180) + 'px', height: '64px' });
+      } else if (e.clientY > effBottom - edgeBot) {
+        snapTarget = 'bottom';
+        Object.assign(dockPreview.style, { display: 'block', left: '90px', bottom: (10 + animH) + 'px', right: 'auto', top: 'auto', width: (window.innerWidth - 180) + 'px', height: '64px' });
+      }
     });
-    toolsRackHead.addEventListener('pointerup', () => {
+    const endRackDrag = () => {
       if (!dragging) return;
       dragging = false; dockPreview.style.display = 'none';
       if (snapTarget) setRackDock(snapTarget);
-      else document.querySelectorAll('.dock-mini').forEach(b => b.classList.remove('active'));
-    });
+      snapTarget = null;
+    };
+    toolsRackHead.addEventListener('pointerup', endRackDrag);
+    toolsRackHead.addEventListener('pointercancel', endRackDrag);
   })();
 
-  window.addEventListener('resize', () => { syncLayersIslandPosition(); if (animationWorkspaceEnabled) renderTimelineStrip(); });
+  window.addEventListener('resize', () => { syncToolsRackLayout(); if (animationWorkspaceEnabled) renderTimelineStrip(); });
   document.getElementById('actToggleToolsBar').addEventListener('click', () => { toolsRack.style.display = toolsRack.style.display === 'none' ? 'flex' : 'none'; closeMenus(); });
   document.getElementById('actTogglePuck').addEventListener('click', () => { const p = document.getElementById('brushPuck'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; closeMenus(); });
 
@@ -4468,7 +4513,7 @@
     const list = document.getElementById('layerList'); list.innerHTML = '';
     const activeL = layers[activeLayerIdx];
     if (activeL && !selectedLayerIds.size) selectedLayerIds.add(activeL.id);
-    document.getElementById('selLayersCount').textContent = selectedLayerIds.size + ' selected';
+    document.getElementById('selLayersCount').textContent = selectedLayerIds.size + ' sel';
 
     for (let i = layers.length - 1; i >= 0; i--) {
       const L = layers[i];
@@ -4540,6 +4585,7 @@
       list.appendChild(row);
     }
     syncOpacitySlider();
+    if (typeof syncRightPaletteStack === 'function') syncRightPaletteStack();
   }
 
   function getSelectedLayerIndices() {
@@ -4687,8 +4733,13 @@
   }
   function fitStageToViewport() {
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
-    zoom = Math.min((vw - 260) / docW, (vh - 60) / docH, 1.0);
-    panX = (vw - docW * zoom) / 2; panY = (vh - docH * zoom) / 2;
+    const leftPad = (toolsRack && toolsRack.style.display !== 'none' && toolsRack.classList.contains('dock-left')) ? 98 : 24;
+    const rightPad = 276;
+    const availW = Math.max(240, vw - leftPad - rightPad);
+    const availH = Math.max(200, vh - 44);
+    zoom = Math.min(availW / docW, availH / docH, 1.0);
+    panX = leftPad + (availW - docW * zoom) / 2;
+    panY = (vh - docH * zoom) / 2;
     applyStageTransform();
   }
   document.getElementById('zoomReadout').addEventListener('click', fitStageToViewport); document.getElementById('lagFit').addEventListener('click', fitStageToViewport);
@@ -5461,6 +5512,7 @@
     else if (currentTool === 'transform') { titleEl.textContent = 'Tool Properties — Move / Free Transform'; document.getElementById('transformPropsView').style.display = 'flex'; }
     else if (currentTool === 'warp') { titleEl.textContent = 'Tool Properties — 16-Point Warp'; document.getElementById('warpPropsView').style.display = 'flex'; }
     else if (currentTool === 'eyedropper') { titleEl.textContent = 'Tool Properties — Eyedropper'; document.getElementById('pickerPropsView').style.display = 'flex'; }
+    if (typeof syncRightPaletteStack === 'function') syncRightPaletteStack();
   }
 
   function renderStrokeCurveOnCanvas(canvasEl, w, h) {
@@ -5481,9 +5533,10 @@
     const b = getBrush(); document.getElementById('sbpBrushName').textContent = b.name;
     document.getElementById('brushSizeSlider').value = Math.min(350, b.size); document.getElementById('brushSizeInput').value = b.size;
     updatePuckVisual(b.size);
-    const dabC = document.getElementById('dabPreview'); const dCtx = dabC.getContext('2d'); dCtx.clearRect(0, 0, 44, 44);
-    stampDab(dCtx, 22, 22, Math.min(28, Math.max(2, b.size * 0.65)), 0.85, false, true);
-    renderStrokeCurveOnCanvas(document.getElementById('strokePreview'), 214, 44);
+    const dabC = document.getElementById('dabPreview'); const dCtx = dabC.getContext('2d'); dCtx.clearRect(0, 0, dabC.width, dabC.height);
+    stampDab(dCtx, dabC.width / 2, dabC.height / 2, Math.min(24, Math.max(2, b.size * 0.6)), 0.85, false, true);
+    const stC = document.getElementById('strokePreview');
+    renderStrokeCurveOnCanvas(stC, stC.width, stC.height);
     if (document.getElementById('brushEditorModal').classList.contains('open')) { renderStrokeCurveOnCanvas(document.getElementById('bemStrokeCanvas'), 380, 44); drawTipShapePreview(); }
   }
 
@@ -5611,26 +5664,30 @@
   document.getElementById('bemHalo').addEventListener('input', (e) => { getBrush().halo = Number(e.target.value) / 100; syncBrushEditorModal(); renderBrushPreviews(); });
   document.getElementById('bemSavePreset').addEventListener('click', () => document.getElementById('btnSavePreset').click());
 
-  // Color Wheel
+  // Color Wheel (108x108 compact studio wheel)
   function hsvToHex(h, s, v) { const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0); return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
   function drawColorWheel() {
     const wheel = document.getElementById('colorWheel'); if (!wheel) return;
     const wheelCtx = wheel.getContext('2d');
-    const cx = 66, cy = 66, outerR = 63, innerR = 48; wheelCtx.clearRect(0, 0, 132, 132);
+    const size = wheel.width || 108, cx = size / 2, cy = size / 2;
+    const outerR = cx - 2, innerR = outerR - 12;
+    wheelCtx.clearRect(0, 0, size, size);
     for (let a = 0; a < 360; a++) { wheelCtx.beginPath(); wheelCtx.arc(cx, cy, (outerR + innerR) / 2, (a - 1) * Math.PI / 180, (a + 1) * Math.PI / 180); wheelCtx.strokeStyle = `hsl(${a}, 100%, 50%)`; wheelCtx.lineWidth = outerR - innerR; wheelCtx.stroke(); }
-    const sq = 60, sx = cx - sq / 2, sy = cy - sq / 2;
+    const sq = Math.round(innerR * 1.24), sx = cx - sq / 2, sy = cy - sq / 2;
     wheelCtx.fillStyle = `hsl(${hue}, 100%, 50%)`; wheelCtx.fillRect(sx, sy, sq, sq);
     const gW = wheelCtx.createLinearGradient(sx, sy, sx + sq, sy); gW.addColorStop(0, '#fff'); gW.addColorStop(1, 'rgba(255,255,255,0)'); wheelCtx.fillStyle = gW; wheelCtx.fillRect(sx, sy, sq, sq);
     const gB = wheelCtx.createLinearGradient(sx, sy, sx, sy + sq); gB.addColorStop(0, 'rgba(0,0,0,0)'); gB.addColorStop(1, '#000'); wheelCtx.fillStyle = gB; wheelCtx.fillRect(sx, sy, sq, sq);
     const ha = hue * Math.PI / 180;
-    wheelCtx.beginPath(); wheelCtx.arc(cx + Math.cos(ha) * 55.5, cy + Math.sin(ha) * 55.5, 4.5, 0, Math.PI * 2); wheelCtx.strokeStyle = '#fff'; wheelCtx.lineWidth = 2; wheelCtx.stroke();
-    wheelCtx.beginPath(); wheelCtx.arc(sx + sat * sq, sy + (1 - val) * sq, 4.5, 0, Math.PI * 2); wheelCtx.strokeStyle = '#fff'; wheelCtx.lineWidth = 2; wheelCtx.stroke();
+    wheelCtx.beginPath(); wheelCtx.arc(cx + Math.cos(ha) * ((outerR + innerR) / 2), cy + Math.sin(ha) * ((outerR + innerR) / 2), 4, 0, Math.PI * 2); wheelCtx.strokeStyle = '#fff'; wheelCtx.lineWidth = 2; wheelCtx.stroke();
+    wheelCtx.beginPath(); wheelCtx.arc(sx + sat * sq, sy + (1 - val) * sq, 4, 0, Math.PI * 2); wheelCtx.strokeStyle = '#fff'; wheelCtx.lineWidth = 2; wheelCtx.stroke();
   }
   const wheel = document.getElementById('colorWheel');
   function handleWheelPick(e) {
-    const r = wheel.getBoundingClientRect(); const x = e.clientX - r.left - 66, y = e.clientY - r.top - 66; const dist = Math.hypot(x, y);
-    if (dist >= 46 && dist <= 66) hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    else if (Math.abs(x) <= 33 && Math.abs(y) <= 33) { sat = Math.max(0, Math.min(1, (x + 30) / 60)); val = Math.max(0, Math.min(1, 1 - (y + 30) / 60)); }
+    const r = wheel.getBoundingClientRect();
+    const size = wheel.width || 108, cx = size / 2, outerR = cx - 2, innerR = outerR - 12, sq = Math.round(innerR * 1.24);
+    const x = e.clientX - r.left - cx, y = e.clientY - r.top - cx; const dist = Math.hypot(x, y);
+    if (dist >= innerR - 2 && dist <= outerR + 3) hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    else if (Math.abs(x) <= sq / 2 + 3 && Math.abs(y) <= sq / 2 + 3) { sat = Math.max(0, Math.min(1, (x + sq / 2) / sq)); val = Math.max(0, Math.min(1, 1 - (y + sq / 2) / sq)); }
     setActiveBrushColor(hsvToHex(hue, sat, val), true); drawColorWheel();
   }
   let pickingColor = false;
@@ -6333,17 +6390,63 @@
     closeMenus(); clearSelectionOrActiveLayer();
   });
 
+  // Layers Top-Right Pull-Down Action Menu
+  const layerActionMenu = document.getElementById('layerActionMenu');
+  const btnLayerActionMenu = document.getElementById('btnLayerActionMenu');
+  function closeLayerActionMenu() {
+    layerActionMenu.classList.remove('open');
+    btnLayerActionMenu.classList.remove('open');
+  }
+  btnLayerActionMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = layerActionMenu.classList.contains('open');
+    closeMenus();
+    closeLayerActionMenu();
+    if (!wasOpen) {
+      const r = btnLayerActionMenu.getBoundingClientRect();
+      layerActionMenu.style.top = (r.bottom + 4) + 'px';
+      layerActionMenu.style.left = Math.max(8, Math.min(window.innerWidth - 178, r.right - 170)) + 'px';
+      layerActionMenu.classList.add('open');
+      btnLayerActionMenu.classList.add('open');
+    }
+  });
+  ['btnDupeLayer', 'btnMergeDown', 'btnDelLayer'].forEach(id => {
+    document.getElementById(id).addEventListener('click', closeLayerActionMenu);
+  });
+  document.getElementById('btnClearLayerMenu').addEventListener('click', () => { closeLayerActionMenu(); clearSelectionOrActiveLayer(); });
+  window.addEventListener('click', closeLayerActionMenu);
+
   // ============================================================================
   // Dockable, Tabbed & Tear-Off Floating Palette Islands
   // ============================================================================
   const PALETTE_DEFS = {
-    layersIsland: { label: 'Layers', minW: 268 },
-    propsIsland:  { label: 'Properties', minW: 320 },
-    colorIsland:  { label: 'Color', minW: 320 }
+    layersIsland: { label: 'Layers', minW: 256 },
+    propsIsland:  { label: 'Properties', minW: 256 },
+    colorIsland:  { label: 'Color', minW: 256 }
   };
   const paletteBodies = {};
   const dockGroups = {}; // hostId -> { tabs: [paletteId, ...], activeTab: paletteId }
+  const manuallyPositionedIslands = new Set();
   let islandTopZ = 1210;
+
+  function syncRightPaletteStack() {
+    const order = ['layersIsland', 'propsIsland', 'colorIsland'];
+    const animH = animationWorkspaceEnabled ? 224 : 0;
+    let curTop = 46;
+    order.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.style.display === 'none' || manuallyPositionedIslands.has(id)) return;
+      el.style.right = '10px';
+      el.style.left = 'auto';
+      el.style.top = curTop + 'px';
+      const avail = Math.max(110, window.innerHeight - curTop - 10 - animH);
+      if (id === 'colorIsland') {
+        el.style.maxHeight = avail + 'px';
+      }
+      const h = el.getBoundingClientRect().height || el.offsetHeight || 160;
+      curTop += Math.round(h) + 8;
+    });
+  }
 
   function raiseIsland(el) {
     if (!el) return;
@@ -6403,6 +6506,15 @@
     const tabbar = head.querySelector('.island-tabbar');
     const isMulti = grp.tabs.length > 1;
     head.classList.toggle('has-tabs', isMulti);
+
+    // Keep the top-right Layer Actions arrow visible whenever Layers is the active tab
+    if (grp.activeTab === 'layersIsland') {
+      const cBtn = hostEl.querySelector('.island-toggle');
+      if (cBtn && btnLayerActionMenu.parentNode !== cBtn.parentNode) cBtn.parentNode.insertBefore(btnLayerActionMenu, cBtn);
+      btnLayerActionMenu.style.display = '';
+    } else if (hostEl.contains(btnLayerActionMenu)) {
+      btnLayerActionMenu.style.display = 'none';
+    }
 
     // Width accommodates the widest docked palette
     const reqW = Math.max(...grp.tabs.map(pid => PALETTE_DEFS[pid].minW));
@@ -6560,6 +6672,7 @@
     dockGroups[targetHostId].activeTab = pid;
 
     const newHost = document.getElementById(targetHostId);
+    manuallyPositionedIslands.add(targetHostId);
     newHost.style.display = 'block';
     newHost.classList.remove('collapsed');
     newHost.style.right = 'auto';
@@ -6611,7 +6724,7 @@
     const tabbar = document.createElement('div');
     tabbar.className = 'island-tabbar';
     head.insertBefore(grip, head.firstChild);
-    head.insertBefore(tabbar, head.querySelector('.island-toggle'));
+    head.insertBefore(tabbar, head.lastElementChild);
 
     isl.addEventListener('pointerdown', () => raiseIsland(isl));
 
@@ -6627,6 +6740,7 @@
     });
     head.addEventListener('pointermove', (e) => {
       if (!drag) return;
+      manuallyPositionedIslands.add(id);
       isl.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
       isl.style.top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px';
       isl.style.right = 'auto';
@@ -6645,13 +6759,19 @@
         mergeHostIntoTarget(id, hoveredDockId);
       }
       hoveredDockId = null;
+      syncRightPaletteStack();
     };
     head.addEventListener('pointerup', finishDrag);
     head.addEventListener('pointercancel', finishDrag);
   });
 
   document.querySelectorAll('[data-collapse]').forEach(btn => {
-    btn.addEventListener('click', () => { const isl = document.getElementById(btn.getAttribute('data-collapse')); isl.classList.toggle('collapsed'); btn.textContent = isl.classList.contains('collapsed') ? '▸' : '▾'; });
+    btn.addEventListener('click', () => {
+      const isl = document.getElementById(btn.getAttribute('data-collapse'));
+      isl.classList.toggle('collapsed');
+      btn.textContent = isl.classList.contains('collapsed') ? '▸' : '▾';
+      syncRightPaletteStack();
+    });
   });
 
   // 1-Inch Floating Teardrop Brush Puck
@@ -6755,7 +6875,7 @@
 
   // Boot
   initDocument(1600, 1100);
-  syncLayersIslandPosition();
+  syncToolsRackLayout();
   drawColorWheel();
   syncToolPropertiesPanel();
 })();
