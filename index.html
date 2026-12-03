@@ -183,8 +183,8 @@
   #onionCanvas { pointer-events: none; z-index: 42; display: none; }
   #selOverlay { pointer-events: none; z-index: 45; display: none; }
   #vectorOverlay { pointer-events: auto; z-index: 48; display: none; }
-  #guideOverlay { pointer-events: auto; z-index: 49; display: none; }
-  #warpOverlay { pointer-events: auto; z-index: 50; display: none; }
+  #guideOverlay { pointer-events: none; z-index: 49; display: none; }
+  #warpOverlay { pointer-events: none; z-index: 50; display: none; }
 
   /* Floating & Tab-Dockable Islands */
   .island {
@@ -879,15 +879,15 @@
     pointer-events: auto; cursor: ew-resize;
   }
 
-  /* 16-Point Warp HUD & Free Transform HUD */
-  #warpHud, #transformHud {
+  /* 16-Point Warp HUD, Free Transform HUD & Guides HUD */
+  #warpHud, #transformHud, #guidesHud {
     display: none; position: fixed; bottom: calc(18px + var(--anim-bar-h)); left: 50%; transform: translateX(-50%);
     background: rgba(24, 28, 35, 0.96); border: 1px solid #38bdf8;
     border-radius: 10px; padding: 8px 12px; z-index: 1600;
     box-shadow: 0 10px 30px rgba(0,0,0,0.7);
     align-items: center; gap: 8px; flex-wrap: wrap;
   }
-  #warpHud.open, #transformHud.open { display: flex; }
+  #warpHud.open, #transformHud.open, #guidesHud.open { display: flex; }
   .tf-readout { font-size: 11px; color: #7dd3fc; font-variant-numeric: tabular-nums; font-weight: 600; padding: 0 4px; }
   .warp-mode-btn {
     background: #2b313d; border: 1px solid #475569; color: var(--text);
@@ -1280,10 +1280,13 @@
       <div class="tp-row">
         <span>Magnetic Snap</span>
         <button class="mini-btn active" id="btnToggleGuideSnap" style="flex:0; padding:3px 10px;">ON</button>
-        <button class="mini-btn" id="btnHideGuides" style="flex:0; padding:3px 10px;">Hide</button>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="mini-btn vec-btn" id="btnGuidesDone" title="Keep guides visible as snap reference and return to your drawing tool">✓ Keep &amp; Draw</button>
+        <button class="mini-btn del-btn" id="btnHideGuides" title="Turn off guides completely and return to your drawing tool">✕ Hide &amp; Exit</button>
       </div>
       <div class="tp-note">
-        Drag the gold vanishing point or ruler handles directly on the stage. Turn on <strong>Snap</strong> to pull your ink strokes along perspective rays or ellipse arcs.
+        Drag gold vanishing points or ruler handles on the stage. Click <strong>Keep &amp; Draw</strong> to ink along the guides, or <strong>Hide &amp; Exit</strong> (or press <strong>Esc</strong> / <strong>D</strong>) to turn them off.
       </div>
     </div>
 
@@ -1769,6 +1772,14 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- Perspective & Ruler Guides HUD -->
+<div id="guidesHud">
+  <span class="tf-readout" id="guidesHudLabel">Perspective Guides</span>
+  <button class="warp-mode-btn active" id="btnGuidesHudSnap" title="Toggle Magnetic Snap to Guides">⌖ Snap: ON</button>
+  <button class="warp-apply" id="btnGuidesHudKeep" title="Keep guides on screen and return to your drawing tool">✓ Keep &amp; Draw</button>
+  <button class="warp-cancel" id="btnGuidesHudHide" title="Hide guides completely and return to your drawing tool">✕ Hide &amp; Exit</button>
 </div>
 
 <!-- Move / Free Transform HUD -->
@@ -2351,6 +2362,8 @@
 
   function loadFrameSlot(idx, movePlayheadToPanelStart = true) {
     if (idx < 0 || idx >= animFrames.length) return;
+    if (typeof transformState !== 'undefined' && transformState.active) exitTransform(true, false);
+    if (typeof warpState !== 'undefined' && warpState.active) exitWarp(true, false);
     if (idx !== activeFrameIdx) {
       saveActiveFrameToSlot();
       activeFrameIdx = idx;
@@ -3307,14 +3320,69 @@
   // Perspective & Ruler Guides Rendering and Dragging
   const guideOverlay = document.getElementById('guideOverlay');
   const gCtx = guideOverlay.getContext('2d');
+  const guidesHud = document.getElementById('guidesHud');
+
+  const GUIDE_MODE_LABELS = {
+    '1pt': '1-Point Perspective',
+    '2pt': '2-Point Perspective',
+    '3pt': '3-Point Perspective',
+    'ellipse': 'Ellipse Guide',
+    'ruler': 'Straight Ruler'
+  };
+
+  function syncGuidesUI() {
+    const sel = document.getElementById('guideModeSelect');
+    if (sel) sel.value = guideState.mode;
+    const snapBtn = document.getElementById('btnToggleGuideSnap');
+    if (snapBtn) {
+      snapBtn.textContent = guideState.snapEnabled ? 'ON' : 'OFF';
+      snapBtn.classList.toggle('active', guideState.snapEnabled);
+    }
+    const hudSnap = document.getElementById('btnGuidesHudSnap');
+    if (hudSnap) {
+      hudSnap.textContent = guideState.snapEnabled ? '⌖ Snap: ON' : '⌖ Snap: OFF';
+      hudSnap.classList.toggle('active', guideState.snapEnabled);
+    }
+    const flagSnap = document.getElementById('flagGuideSnap');
+    if (flagSnap) flagSnap.classList.toggle('active', guideState.snapEnabled && guideState.visible);
+    const hudLbl = document.getElementById('guidesHudLabel');
+    if (hudLbl) hudLbl.textContent = GUIDE_MODE_LABELS[guideState.mode] || 'Perspective Guides';
+    if (guidesHud) guidesHud.classList.toggle('open', currentTool === 'guides' && guideState.visible);
+  }
+
+  function hideAndExitGuides() {
+    guideState.visible = false;
+    guideState.dragTarget = null;
+    guideOverlay.style.display = 'none';
+    guideOverlay.style.pointerEvents = 'none';
+    if (guidesHud) guidesHud.classList.remove('open');
+    if (currentTool === 'guides') {
+      selectTool(activeStrokeToolKey || 'pencil');
+    } else {
+      syncGuidesUI();
+    }
+  }
+
+  function keepGuidesAndDraw() {
+    guideState.dragTarget = null;
+    if (currentTool === 'guides') {
+      selectTool(activeStrokeToolKey || 'pencil');
+    } else {
+      renderPerspectiveAndRulerGuides();
+    }
+  }
 
   function renderPerspectiveAndRulerGuides() {
-    if (!guideState.visible && currentTool !== 'guides') {
+    if (!guideState.visible) {
       guideOverlay.style.display = 'none';
+      guideOverlay.style.pointerEvents = 'none';
+      guideState.dragTarget = null;
+      syncGuidesUI();
       return;
     }
     guideOverlay.style.display = 'block';
     guideOverlay.style.pointerEvents = currentTool === 'guides' ? 'auto' : 'none';
+    syncGuidesUI();
     gCtx.clearRect(0, 0, docW, docH);
 
     const drawVpRays = (vp, color) => {
@@ -3426,11 +3494,34 @@
     renderPerspectiveAndRulerGuides();
   });
   guideOverlay.addEventListener('pointerup', () => { guideState.dragTarget = null; });
+  guideOverlay.addEventListener('pointercancel', () => { guideState.dragTarget = null; });
 
-  document.getElementById('guideModeSelect').addEventListener('change', (e) => { guideState.mode = e.target.value; guideState.visible = true; renderPerspectiveAndRulerGuides(); });
-  document.getElementById('btnToggleGuideSnap').addEventListener('click', (e) => { guideState.snapEnabled = !guideState.snapEnabled; e.target.textContent = guideState.snapEnabled ? 'ON' : 'OFF'; e.target.classList.toggle('active', guideState.snapEnabled); });
-  document.getElementById('btnHideGuides').addEventListener('click', () => { guideState.visible = false; renderPerspectiveAndRulerGuides(); });
-  document.getElementById('flagGuideSnap').addEventListener('click', (e) => { guideState.snapEnabled = !guideState.snapEnabled; guideState.visible = true; e.target.classList.toggle('active', guideState.snapEnabled); renderPerspectiveAndRulerGuides(); });
+  document.getElementById('guideModeSelect').addEventListener('change', (e) => {
+    guideState.mode = e.target.value;
+    guideState.visible = true;
+    renderPerspectiveAndRulerGuides();
+  });
+  function toggleGuideSnap() {
+    guideState.snapEnabled = !guideState.snapEnabled;
+    if (guideState.snapEnabled) guideState.visible = true;
+    renderPerspectiveAndRulerGuides();
+  }
+  document.getElementById('btnToggleGuideSnap').addEventListener('click', toggleGuideSnap);
+  document.getElementById('btnGuidesHudSnap').addEventListener('click', toggleGuideSnap);
+  document.getElementById('btnGuidesDone').addEventListener('click', keepGuidesAndDraw);
+  document.getElementById('btnGuidesHudKeep').addEventListener('click', keepGuidesAndDraw);
+  document.getElementById('btnHideGuides').addEventListener('click', hideAndExitGuides);
+  document.getElementById('btnGuidesHudHide').addEventListener('click', hideAndExitGuides);
+  document.getElementById('flagGuideSnap').addEventListener('click', () => {
+    if (guideState.snapEnabled && guideState.visible) {
+      guideState.snapEnabled = false;
+      guideState.visible = false;
+    } else {
+      guideState.snapEnabled = true;
+      guideState.visible = true;
+    }
+    renderPerspectiveAndRulerGuides();
+  });
 
   // Blue-Line Rough Tint & Auto-Flat Regions Under Ink
   document.getElementById('actBlueLineRough').addEventListener('click', () => {
@@ -3557,6 +3648,7 @@
   function renderShapePreview(shiftHeld) {
     if (!shapeState.active) return;
     wCtx.clearRect(0, 0, docW, docH);
+    warpOverlay.style.pointerEvents = 'none';
     warpOverlay.style.display = 'block';
     const box = computeShapeBox(shapeState.startX, shapeState.startY, shapeState.currX, shapeState.currY, shapeState.constrain || shiftHeld, shapeState.fromCenter);
     wCtx.save();
@@ -4123,6 +4215,11 @@
     }
     vecEditState.active = false; vecEditState.cutStart = null; vecEditState.bowDrag = null;
   });
+  vectorOverlay.addEventListener('pointercancel', () => {
+    vecEditState.active = false; vecEditState.cutStart = null; vecEditState.bowDrag = null;
+    hideVecBowCursorBadge();
+    renderVectorEditorOverlay();
+  });
   vectorOverlay.addEventListener('pointerleave', () => {
     if (!vecEditState.active && currentTool === 'vecBow') { hideVecBowCursorBadge(); renderVectorEditorOverlay(); }
   });
@@ -4440,6 +4537,9 @@
 
   // Initialize Document & Layers
   function initDocument(w, h, keepAnimFrames = false) {
+    if (typeof transformState !== 'undefined' && transformState.active) exitTransform(false, false);
+    if (typeof warpState !== 'undefined' && warpState.active) exitWarp(false, false);
+    if (typeof cancelInProgressDraws === 'function') cancelInProgressDraws();
     docW = w; docH = h;
     stage.style.width = docW + 'px'; stage.style.height = docH + 'px';
     onionCanvas.width = docW; onionCanvas.height = docH;
@@ -4537,6 +4637,8 @@
       `;
 
       row.addEventListener('click', (e) => {
+        if (typeof transformState !== 'undefined' && transformState.active) exitTransform(true, false);
+        if (typeof warpState !== 'undefined' && warpState.active) exitWarp(true, false);
         const act = e.target.getAttribute('data-act');
         if (act === 'vis') { L.visible = !L.visible; applyLayerOpacities(); renderLayerList(); return; }
         if (act === 'lock') { L.locked = !L.locked; renderLayerList(); return; }
@@ -4790,6 +4892,7 @@
   function renderSelDrawPreview(shiftHeld) {
     if (!selDrawState.active) return;
     wCtx.clearRect(0, 0, docW, docH);
+    warpOverlay.style.pointerEvents = 'none';
     warpOverlay.style.display = 'block';
     wCtx.save();
     wCtx.strokeStyle = '#38bdf8';
@@ -5212,6 +5315,7 @@
 
   viewport.addEventListener('pointerdown', (e) => {
     if (warpState.active || transformState.active || currentTool === 'guides') return;
+    if (currentTool === 'vecBow' || currentTool === 'vecNode' || currentTool === 'vecWidth' || currentTool === 'vecCutter') return;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activePointers.size === 2) {
@@ -5374,7 +5478,7 @@
     const isEr = currentTool === 'eraser' || currentTool === 'hardEraser';
     const isSmudge = currentTool === 'smudge';
     if (!isSmudge && (e.shiftKey || b.lineSnap)) {
-      wCtx.clearRect(0, 0, docW, docH); warpOverlay.style.display = 'block';
+      wCtx.clearRect(0, 0, docW, docH); warpOverlay.style.pointerEvents = 'none'; warpOverlay.style.display = 'block';
       wCtx.strokeStyle = '#38bdf8'; wCtx.lineWidth = 1.5 / zoom; wCtx.setLineDash([5, 5]);
       wCtx.beginPath(); wCtx.moveTo(startPt.x, startPt.y); wCtx.lineTo(raw.x, raw.y); wCtx.stroke(); wCtx.setLineDash([]);
       lastPt = { x: raw.x, y: raw.y, p }; return;
@@ -5437,8 +5541,12 @@
 
     const isEr = currentTool === 'eraser' || currentTool === 'hardEraser';
     const isSmudge = currentTool === 'smudge';
+    if (!warpState.active && !transformState.active) {
+      wCtx.clearRect(0, 0, docW, docH);
+      warpOverlay.style.display = 'none';
+      warpOverlay.style.pointerEvents = 'none';
+    }
     if (!isSmudge && (e.shiftKey || b.lineSnap) && startPt && lastPt) {
-      wCtx.clearRect(0, 0, docW, docH); if (!warpState.active && !transformState.active) warpOverlay.style.display = 'none';
       const dist = Math.hypot(lastPt.x - startPt.x, lastPt.y - startPt.y);
       const step = Math.max(0.45, b.size * (b.spacing || 0.13));
       const steps = Math.max(1, Math.ceil(dist / step));
@@ -5483,7 +5591,7 @@
       document.getElementById('flagPressure').classList.toggle('active', b.pressure);
       document.getElementById('flagTaper').classList.toggle('active', b.taper);
       document.getElementById('flagLine').classList.toggle('active', b.lineSnap);
-      document.getElementById('flagGuideSnap').classList.toggle('active', guideState.snapEnabled);
+      document.getElementById('flagGuideSnap').classList.toggle('active', guideState.snapEnabled && guideState.visible);
       document.getElementById('strokePropsView').style.display = 'block';
       renderPresetGrid(); renderBrushPreviews(); syncBrushEditorModal();
     } else if (currentTool === 'vecBow') {
@@ -5495,7 +5603,7 @@
     } else if (currentTool === 'vecNode') { titleEl.textContent = 'Vector Spine / Node Editor'; document.getElementById('vecNodePropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
     else if (currentTool === 'vecWidth') { titleEl.textContent = 'Vector Line Width Sculptor'; document.getElementById('vecWidthPropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
     else if (currentTool === 'vecCutter') { titleEl.textContent = 'Vector Overhang Cutter'; document.getElementById('vecCutterPropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
-    else if (currentTool === 'guides') { titleEl.textContent = 'Perspective & Ruler Guides'; guideState.visible = true; document.getElementById('guidesPropsView').style.display = 'flex'; renderPerspectiveAndRulerGuides(); }
+    else if (currentTool === 'guides') { titleEl.textContent = 'Perspective & Ruler Guides'; document.getElementById('guidesPropsView').style.display = 'flex'; renderPerspectiveAndRulerGuides(); }
     else if (currentTool === 'shapeCircle' || currentTool === 'shapeSquare') {
       const isCirc = currentTool === 'shapeCircle';
       titleEl.textContent = isCirc ? 'Tool Properties — Circle / Ellipse' : 'Tool Properties — Square / Rectangle';
@@ -5593,6 +5701,7 @@
     bar.addEventListener('pointerdown', (e) => { if (e.target.id === 'btnCloseBem') return; d = true; bar.setPointerCapture(e.pointerId); const r = bemModal.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; });
     bar.addEventListener('pointermove', (e) => { if (!d) return; bemModal.style.left = Math.max(0, Math.min(window.innerWidth - 100, e.clientX - ox)) + 'px'; bemModal.style.top = Math.max(40, Math.min(window.innerHeight - 60, e.clientY - oy)) + 'px'; });
     bar.addEventListener('pointerup', () => d = false);
+    bar.addEventListener('pointercancel', () => d = false);
   })();
 
   document.querySelectorAll('.bem-tab').forEach(tab => {
@@ -5695,19 +5804,24 @@
   wheel.addEventListener('pointermove', (e) => { if (pickingColor) handleWheelPick(e); }); wheel.addEventListener('pointerup', () => pickingColor = false);
 
   // 16-Point Bicubic Warp Lattice
-  const warpState = { active: false, mode: 'warp', pts: [], origPts: [], pivot: { x: 0, y: 0 }, bias: 0.5, srcCanvas: null, bounds: null, dragIdx: -1, draggingPivot: false };
+  const warpState = { active: false, mode: 'warp', pts: [], origPts: [], pivot: { x: 0, y: 0 }, bias: 0.5, srcCanvas: null, bounds: null, dragIdx: -1, draggingPivot: false, prevTool: 'pencil' };
 
   function enterWarpTool() {
-    if (transformState.active) exitTransform(true);
+    if (transformState.active) exitTransform(true, false);
+    if (warpState.active) { exitWarp(true); return; }
     const L = layers[activeLayerIdx]; if (!L || L.locked) return;
     if (L.type === 'vector') renderVectorLayer(L);
+    warpState.prevTool = (currentTool === 'warp' || currentTool === 'transform' || currentTool === 'guides') ? (activeStrokeToolKey || 'pencil') : currentTool;
     currentTool = 'warp'; document.querySelectorAll('#toolsGrid .tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === 'warp')); syncToolPropertiesPanel();
+    renderPerspectiveAndRulerGuides();
+    renderVectorEditorOverlay();
     warpState.active = true; warpState.mode = 'warp';
     const copy = document.createElement('canvas'); copy.width = docW; copy.height = docH; copy.getContext('2d').drawImage(L.canvas, 0, 0); warpState.srcCanvas = copy;
     const padX = docW * 0.15, padY = docH * 0.15; const x0 = padX, y0 = padY, w = docW - padX * 2, h = docH - padY * 2;
     warpState.bounds = { x0, y0, w, h }; warpState.pts = [];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) warpState.pts.push({ x: x0 + (w * c) / 3, y: y0 + (h * r) / 3 });
     warpState.origPts = warpState.pts.map(p => ({ ...p })); warpState.pivot = { x: x0 + w / 2, y: y0 + h / 2 };
+    warpOverlay.style.pointerEvents = 'auto';
     warpOverlay.style.display = 'block'; document.getElementById('warpHud').classList.add('open'); renderWarpMesh();
   }
 
@@ -5785,6 +5899,7 @@
     renderWarpMesh();
   });
   warpOverlay.addEventListener('pointerup', () => { warpState.dragIdx = -1; warpState.draggingPivot = false; });
+  warpOverlay.addEventListener('pointercancel', () => { warpState.dragIdx = -1; warpState.draggingPivot = false; });
   document.querySelectorAll('[data-wmode]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-wmode]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); warpState.mode = btn.getAttribute('data-wmode'); renderWarpMesh(); }));
   document.getElementById('btnFlopH').addEventListener('click', () => { const px = warpState.pivot.x; warpState.pts.forEach(p => p.x = px - (p.x - px)); renderWarpMesh(); });
   document.getElementById('btnFlopV').addEventListener('click', () => { const py = warpState.pivot.y; warpState.pts.forEach(p => p.y = py - (p.y - py)); renderWarpMesh(); });
@@ -5793,8 +5908,11 @@
     if (!warpState.active) return; const L = layers[activeLayerIdx];
     if (!commit) { if (L && warpState.srcCanvas) { L.ctx.clearRect(0, 0, docW, docH); L.ctx.drawImage(warpState.srcCanvas, 0, 0); } }
     else { if (L && L.type === 'vector') { L.type = 'bitmap'; L.strokes = []; renderLayerList(); } pushHistory(); }
-    warpState.active = false; warpOverlay.style.display = 'none'; document.getElementById('warpHud').classList.remove('open');
-    if (returnToPrev) selectTool('pencil');
+    warpState.active = false; warpState.dragIdx = -1; warpState.draggingPivot = false;
+    wCtx.clearRect(0, 0, docW, docH);
+    warpOverlay.style.display = 'none'; warpOverlay.style.pointerEvents = 'none';
+    document.getElementById('warpHud').classList.remove('open');
+    if (returnToPrev) selectTool(warpState.prevTool || activeStrokeToolKey || 'pencil');
   }
   document.getElementById('btnWarpApply').addEventListener('click', () => exitWarp(true)); document.getElementById('btnWarpCancel').addEventListener('click', () => exitWarp(false));
 
@@ -5979,8 +6097,11 @@
   }
 
   function enterTransformTool(fromClipboard = null) {
-    if (warpState.active) exitWarp(false);
-    if (transformState.active) exitTransform(true);
+    if (warpState.active) exitWarp(false, false);
+    if (transformState.active) {
+      if (!fromClipboard) { exitTransform(true); return; }
+      exitTransform(true, false);
+    }
 
     let L = layers[activeLayerIdx];
     if (fromClipboard) {
@@ -5994,7 +6115,7 @@
     }
     if (!L || L.locked) return;
 
-    const prevTool = (currentTool === 'transform') ? 'pencil' : currentTool;
+    const prevTool = (currentTool === 'transform' || currentTool === 'warp' || currentTool === 'guides') ? (activeStrokeToolKey || 'pencil') : currentTool;
     transformState.prevTool = prevTool;
     transformState.isPaste = !!fromClipboard;
     transformState.isVector = false;
@@ -6080,6 +6201,9 @@
     currentTool = 'transform';
     document.querySelectorAll('#toolsGrid .tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === 'transform'));
     syncToolPropertiesPanel();
+    renderPerspectiveAndRulerGuides();
+    renderVectorEditorOverlay();
+    warpOverlay.style.pointerEvents = 'auto';
     warpOverlay.style.display = 'block';
     document.getElementById('transformHud').classList.add('open');
     renderTransformPreview();
@@ -6120,9 +6244,11 @@
     }
     transformState.active = false;
     transformState.dragMode = null;
+    wCtx.clearRect(0, 0, docW, docH);
     warpOverlay.style.display = 'none';
+    warpOverlay.style.pointerEvents = 'none';
     document.getElementById('transformHud').classList.remove('open');
-    if (returnToPrev) selectTool(transformState.prevTool || 'pencil');
+    if (returnToPrev) selectTool(transformState.prevTool || activeStrokeToolKey || 'pencil');
   }
 
   // Transform Pointer Handling on warpOverlay
@@ -6195,6 +6321,7 @@
   });
 
   warpOverlay.addEventListener('pointerup', () => { if (transformState.active) transformState.dragMode = null; });
+  warpOverlay.addEventListener('pointercancel', () => { if (transformState.active) transformState.dragMode = null; });
 
   document.getElementById('btnTfLockAspect').addEventListener('click', (e) => {
     transformState.lockAspect = !transformState.lockAspect;
@@ -6244,11 +6371,40 @@
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('pointerdown', (e) => { if (!radialMenu.contains(e.target) && e.button !== 2) radialMenu.classList.remove('open'); });
 
+  function cancelInProgressDraws() {
+    isDrawing = false;
+    activeVectorStrokes = [];
+    smudgeBuffers = [];
+    activeStrokeTargetCanvas = null;
+    activeStrokeTargetCtx = null;
+    lastPt = null;
+    shapeState.active = false;
+    selDrawState.active = false;
+    selDrawState.lassoPts = [];
+    vecEditState.active = false;
+    vecEditState.cutStart = null;
+    vecEditState.bowDrag = null;
+    guideState.dragTarget = null;
+    hideVecBowCursorBadge();
+    if (!warpState.active && !transformState.active) {
+      wCtx.clearRect(0, 0, docW, docH);
+      warpOverlay.style.display = 'none';
+      warpOverlay.style.pointerEvents = 'none';
+    }
+  }
+
   function selectTool(t) {
+    cancelInProgressDraws();
+    // Clicking Guides again while already on Guides toggles guides OFF and returns to your brush!
+    if (t === 'guides' && currentTool === 'guides') {
+      hideAndExitGuides();
+      return;
+    }
     if (transformState.active && t !== 'transform') exitTransform(true, false);
     if (warpState.active && t !== 'warp') exitWarp(true, false);
     if (t === 'warp') { enterWarpTool(); return; }
     if (t === 'transform') { enterTransformTool(); return; }
+    if (t === 'guides') guideState.visible = true;
     currentTool = t;
     if (t === 'wand' || t === 'selectColor') colorSel.mode = t;
     document.querySelectorAll('#toolsGrid .tool-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tool') === t));
@@ -6780,6 +6936,7 @@
   puckMoveHandle.addEventListener('pointerdown', (e) => { e.stopPropagation(); puckMode = 'move'; puckMoveHandle.setPointerCapture(e.pointerId); const r = puck.getBoundingClientRect(); puckStart = { ox: e.clientX - r.left, oy: e.clientY - r.top }; });
   puckMoveHandle.addEventListener('pointermove', (e) => { if (puckMode !== 'move' || !puckStart) return; puck.style.left = Math.max(0, Math.min(window.innerWidth - 96, e.clientX - puckStart.ox)) + 'px'; puck.style.top = Math.max(40, Math.min(window.innerHeight - 96, e.clientY - puckStart.oy)) + 'px'; puck.style.bottom = 'auto'; });
   puckMoveHandle.addEventListener('pointerup', () => { puckMode = null; puckStart = null; });
+  puckMoveHandle.addEventListener('pointercancel', () => { puckMode = null; puckStart = null; });
 
   puck.addEventListener('pointerdown', (e) => { if (e.target === puckMoveHandle) return; if (palmRejectionMode && e.pointerType === 'touch') return; puckMode = 'size'; puck.classList.add('scrubbing'); puck.setPointerCapture(e.pointerId); puckStart = { x: e.clientX, size: getBrush().size }; });
   puck.addEventListener('pointermove', (e) => { if (puckMode !== 'size' || !puckStart) return; const dx = e.clientX - puckStart.x; const stepScale = puckStart.size < 15 ? 0.15 : (puckStart.size < 60 ? 0.4 : 0.9); setBrushSize(puckStart.size + dx * stepScale); });
@@ -6863,15 +7020,31 @@
     else if (key === 'm') cycleSymmetry();
     else if (e.key === 'Enter' && transformState.active) exitTransform(true);
     else if (e.key === 'Enter' && warpState.active) exitWarp(true);
+    else if (e.key === 'Enter' && currentTool === 'guides') keepGuidesAndDraw();
     else if (e.key === 'Escape') {
+      closeMenus();
+      if (typeof closeLayerActionMenu === 'function') closeLayerActionMenu();
+      radialMenu.classList.remove('open');
       if (retimeModal.classList.contains('open')) closeRetimeModal();
+      const newMod = document.getElementById('newModal');
+      if (newMod && newMod.classList.contains('open')) newMod.classList.remove('open');
+      if (bemModal.classList.contains('open')) bemModal.classList.remove('open');
+      cancelInProgressDraws();
       if (transformState.active) exitTransform(false);
       if (warpState.active) exitWarp(false);
       if (colorSel.active) clearColorSelection();
-      if (bemModal.classList.contains('open')) bemModal.classList.remove('open');
+      if (currentTool === 'guides' || guideState.visible) hideAndExitGuides();
+      if (selectedVecStrokeId) { selectedVecStrokeId = null; activeVecNodeIdx = -1; renderVectorEditorOverlay(); }
     }
   });
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') { spaceDown = false; viewport.style.cursor = 'crosshair'; } });
+  window.addEventListener('blur', () => {
+    spaceDown = false;
+    isPanning = false;
+    panStart = null;
+    viewport.style.cursor = 'crosshair';
+    cancelInProgressDraws();
+  });
 
   // Boot
   initDocument(1600, 1100);
