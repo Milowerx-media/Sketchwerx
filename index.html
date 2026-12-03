@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sketchwerx Studio v2.4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Sketchwerx" />
+<title>Sketchwerx Studio v2.5</title>
 <style>
   :root {
     --bg-app: #191c21;
@@ -130,7 +133,7 @@
   #toolsRack.orient-v #toolsGrid {
     flex-direction: column;
     flex-wrap: wrap;
-    max-height: calc(100vh - 105px - var(--anim-bar-h));
+    max-height: calc(100vh - 172px - var(--anim-bar-h));
     align-content: flex-start;
   }
   #toolsRack.orient-h #toolsGrid {
@@ -209,7 +212,7 @@
   .island.collapsed { width: auto !important; }
 
   /* Layers Island */
-  #layersIsland { top: 46px; left: 108px; width: 254px; }
+  #layersIsland { top: 46px; left: 108px; width: 268px; }
   .layers-actions {
     display: flex; gap: 3px; padding: 5px 6px; border-bottom: 1px solid var(--border);
   }
@@ -225,10 +228,10 @@
     display: flex; align-items: center; gap: 5px; padding: 5px 8px;
     border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
   }
-  .layer-op-row input[type=range] { flex: 1; accent-color: #38bdf8; }
+  .layer-op-row input[type=range] { flex: 1; min-width: 0; accent-color: #38bdf8; }
   .layer-op-row select {
     background: #1a1e24; border: 1px solid #475569; color: #e2e8f0;
-    border-radius: 4px; padding: 2px 4px; font-size: 10px;
+    border-radius: 4px; padding: 2px 4px; font-size: 10px; flex-shrink: 0;
   }
   .layer-hint {
     font-size: 9.5px; color: #94a3b8; padding: 3px 8px; background: #1c2026;
@@ -361,7 +364,7 @@
   .tp-note { font-size: 11px; color: #9aa3b2; line-height: 1.35; background: #1e2228; padding: 7px; border-radius: 6px; border: 1px solid #38404e; }
 
   /* Color Editor Island */
-  #colorIsland { top: 365px; right: 10px; width: 320px; max-height: calc(100vh - 375px - var(--anim-bar-h)); overflow-y: auto; }
+  #colorIsland { top: 412px; right: 10px; width: 320px; max-height: calc(100vh - 422px - var(--anim-bar-h)); overflow-y: auto; }
   .color-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
   .wheel-top-row { display: flex; gap: 10px; align-items: center; width: 100%; }
   #colorWheel { cursor: crosshair; border-radius: 50%; flex-shrink: 0; }
@@ -553,29 +556,265 @@
   #puckMoveHandle:hover { background: #93c5fd; border-color: #1d4ed8; }
   #puckMoveHandle:active { cursor: grabbing; }
 
-  /* Optional Animation Timeline Bar (Hidden until Animation Mode is unlocked/switched ON) */
+  /* Sketchwerx Storyboard Pro-Style Animation & Audio Timeline */
   #animTimelineBar {
-    display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 112px;
-    background: #1a1523; border-top: 2px solid #9333ea; z-index: 2080;
-    flex-direction: column; padding: 6px 10px; gap: 6px;
-    box-shadow: 0 -8px 28px rgba(0,0,0,0.7);
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 224px;
+    background: #1a1e24; border-top: 2px solid #38bdf8; z-index: 2080;
+    flex-direction: column;
+    box-shadow: 0 -10px 32px rgba(0,0,0,0.75);
   }
   #animTimelineBar.open { display: flex; }
-  .tl-controls { display: flex; align-items: center; gap: 8px; }
+
+  .tl-topbar {
+    height: 30px; background: #1f242c; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 6px; gap: 3px;
+    overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+  }
+  .tl-topbar::-webkit-scrollbar { display: none; }
+  .tl-badge {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; color: #38bdf8;
+    background: #0f172a; border: 1px solid #1e3a5f; padding: 2px 6px; border-radius: 4px;
+    flex-shrink: 0;
+  }
   .tl-btn {
-    background: #2e1f47; border: 1px solid #7e22ce; color: #f3e8ff;
-    border-radius: 5px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    background: #2b313d; border: 1px solid #454e5e; color: #e2e8f0;
+    border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; flex-shrink: 0;
   }
-  .tl-btn:hover, .tl-btn.active { background: #7e22ce; border-color: #d8b4fe; color: #fff; }
-  .tl-frames {
-    display: flex; gap: 5px; overflow-x: auto; flex: 1; align-items: center; padding: 2px 0;
+  .tl-btn:hover { background: #374050; border-color: #7dd3fc; color: #fff; }
+  .tl-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  .tl-btn.play-on { background: #dc2626; border-color: #fca5a5; color: #fff; }
+  .tl-btn.audio-btn { background: #0f3d4c; border-color: #0ea5e9; color: #bae6fd; }
+  .tl-btn.audio-btn:hover { background: #0369a1; color: #fff; }
+  .tl-btn.danger-btn:hover { background: #7f1d1d; border-color: #f87171; }
+  .tl-select {
+    background: #14181f; border: 1px solid #454e5e; color: #e2e8f0;
+    border-radius: 4px; padding: 2px 5px; font-size: 10.5px; flex-shrink: 0;
   }
-  .tl-frame-card {
-    min-width: 66px; height: 56px; background: #262033; border: 2px solid #4c3a6e;
-    border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 11px; font-weight: 700; color: #cbd5e1; position: relative;
+  .tl-sep { width: 1px; height: 16px; background: #3b414d; margin: 0 2px; flex-shrink: 0; }
+
+  /* Split Body: Fixed Left Track Headers + Right Scrollable Tracks */
+  .tl-body {
+    flex: 1; display: flex; min-height: 0; overflow: hidden; position: relative;
   }
-  .tl-frame-card.active { background: #581c87; border-color: #e879f9; color: #fff; }
+  .tl-sidebar {
+    width: 148px; flex-shrink: 0; background: #181b20; border-right: 1px solid #3f4654;
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+  }
+  .tl-tc-box {
+    height: 104px; flex-shrink: 0; background: #15181d; border-bottom: 1px solid #3b414d;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px 4px 8px;
+  }
+  .tl-tc-main {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px;
+    text-align: center; line-height: 1.1;
+  }
+  .tl-tc-total {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; color: #64748b; text-align: center; margin-top: 1px;
+  }
+  .tl-scene-meta {
+    display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: #cbd5e1;
+    padding: 3px 0; border-top: 1px solid #262c36;
+  }
+  .tl-scene-meta .meta-row { display: flex; justify-content: space-between; }
+  .tl-scene-meta .meta-val { color: #38bdf8; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tl-side-mini-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 3px; border-top: 1px solid #262c36; font-size: 10px; color: #94a3b8;
+  }
+  .tl-side-mini-btns { display: flex; gap: 2px; }
+  .tl-side-mini-btns button {
+    background: #272d38; border: 1px solid #3f4756; color: #e2e8f0;
+    border-radius: 3px; width: 20px; height: 18px; font-size: 11px; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .tl-side-mini-btns button:hover { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+
+  #tlAudioHeaders { display: flex; flex-direction: column; }
+  .tl-audio-hdr {
+    height: 44px; flex-shrink: 0; background: #1e232b; border-bottom: 1px solid #333a46;
+    display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 10.5px; color: #cbd5e1;
+  }
+  .tl-audio-hdr .a-name { font-weight: 700; color: #7dd3fc; width: 22px; }
+  .tl-hdr-icon {
+    background: #29303c; border: 1px solid #3e4756; color: #cbd5e1;
+    border-radius: 3px; width: 21px; height: 21px; font-size: 10.5px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .tl-hdr-icon:hover { border-color: #38bdf8; color: #fff; }
+  .tl-hdr-icon.muted { background: #7f1d1d; border-color: #f87171; color: #fecaca; }
+  .tl-hdr-icon.locked { background: #78350f; border-color: #f59e0b; color: #fde68a; }
+
+  /* Right Scrollable Track Viewport */
+  #tlScrollArea {
+    flex: 1; overflow-x: auto; overflow-y: auto; position: relative;
+    background: #20242c;
+  }
+  #tlTrackStage {
+    position: relative; min-width: 100%; min-height: 100%;
+  }
+  #tlRulerWrap {
+    position: sticky; top: 0; height: 26px; background: #292e38;
+    border-bottom: 1px solid #444c5c; z-index: 25; cursor: ew-resize;
+  }
+  #tlRulerCanvas { display: block; height: 26px; }
+
+  /* Storyboard Panel Track */
+  #tlPanelTrack {
+    position: relative; height: 78px; background: #191c22;
+    border-bottom: 1px solid #3b414d;
+  }
+  .tl-panel {
+    position: absolute; top: 3px; bottom: 3px;
+    background: #2c323e; border: 1.5px solid #475163; border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden; transition: border-color 0.08s;
+  }
+  .tl-panel:hover { border-color: #7dd3fc; background: #333b4a; }
+  .tl-panel.active {
+    border: 2px solid #ef4444; background: #363e4e;
+    box-shadow: inset 0 0 0 1px rgba(239,68,68,0.45), 0 0 10px rgba(239,68,68,0.25);
+    z-index: 4;
+  }
+  .tl-panel-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+    pointer-events: none;
+  }
+  .tl-panel-bar.bar-a { background: #22c55e; }
+  .tl-panel-bar.bar-b { background: #dc2626; }
+  .tl-panel-bar.bar-c { background: #38bdf8; }
+  .tl-panel-bar.bar-d { background: #f59e0b; }
+  .tl-panel-thumb {
+    max-width: calc(100% - 10px); max-height: 46px; background: #fff;
+    border: 1px solid #14171d; border-radius: 2px; pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  }
+  .tl-panel.multi-sel {
+    border: 2px solid #38bdf8; background: #223852;
+    box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45), 0 0 8px rgba(56,189,248,0.3);
+    z-index: 3;
+  }
+  .tl-panel.active.multi-sel {
+    border: 2px solid #f59e0b;
+    box-shadow: inset 0 0 0 1px rgba(245,158,11,0.5), 0 0 10px rgba(56,189,248,0.4);
+    z-index: 5;
+  }
+  .tl-panel-label {
+    position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 700;
+    color: #e2e8f0; background: rgba(15, 23, 42, 0.78); padding: 1px 4px; border-radius: 3px;
+    pointer-events: none; white-space: nowrap;
+  }
+  .tl-panel-dur {
+    position: absolute; top: 2px; right: 8px; font-size: 8.5px; font-weight: 700;
+    color: #7dd3fc; background: rgba(15, 23, 42, 0.75); padding: 1px 3px; border-radius: 3px;
+    pointer-events: none; font-variant-numeric: tabular-nums;
+  }
+  /* Dedicated Tactile Split-Edge Grab Handle Between Panels */
+  .tl-split-grab {
+    position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px;
+    cursor: ew-resize; z-index: 16; display: flex; align-items: center; justify-content: center;
+  }
+  .tl-split-grab::before {
+    content: ""; position: absolute; top: 2px; bottom: 2px; left: 50%; width: 2px;
+    margin-left: -1px; background: transparent; border-radius: 2px; transition: background 0.1s;
+  }
+  .tl-split-grab .grab-pill {
+    opacity: 0; pointer-events: none; font-size: 9px; font-weight: 900; line-height: 1;
+    color: #0f172a; background: #38bdf8; border: 1px solid #e0f2fe;
+    border-radius: 8px; padding: 2px 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    transition: opacity 0.1s, transform 0.1s; white-space: nowrap;
+  }
+  .tl-split-grab:hover::before, .tl-split-grab.dragging::before { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .tl-split-grab:hover .grab-pill, .tl-split-grab.dragging .grab-pill { opacity: 1; transform: scale(1.06); }
+  .tl-split-grab.dragging .grab-pill { background: #fbbf24; border-color: #fef3c7; }
+  .tl-split-grab.dragging::before { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+
+  /* Flash / Animate-Style Vector Curve Bow Cursor Badge */
+  #vecBowCursorBadge {
+    display: none; position: fixed; z-index: 3950; pointer-events: none;
+    width: 24px; height: 20px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 3px rgba(0,0,0,0.65));
+  }
+  #vecBowCursorBadge svg { width: 24px; height: 20px; display: block; }
+
+  /* Floating Live Retime Badge While Dragging a Panel Split */
+  #tlRetimeToast {
+    display: none; position: fixed; z-index: 3800; pointer-events: none;
+    background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8; color: #f8fafc;
+    border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.7); white-space: nowrap;
+    transform: translate(-50%, -100%);
+  }
+
+  /* Right-Click Retime / Panel Duration Dialog */
+  #retimeModal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 3600; align-items: center; justify-content: center;
+  }
+  #retimeModal.open { display: flex; }
+  .retime-card {
+    background: #222731; border: 1.5px solid #38bdf8; border-radius: 10px;
+    padding: 14px 16px; width: 320px; box-shadow: 0 20px 54px rgba(0,0,0,0.8);
+    color: var(--text);
+  }
+  .retime-card h3 { margin: 0 0 4px 0; font-size: 13.5px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .retime-sub { font-size: 10.5px; color: #94a3b8; margin-bottom: 10px; }
+  .retime-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 11px; }
+  .rt-chip {
+    background: #2c3340; border: 1px solid #475569; color: #cbd5e1;
+    border-radius: 4px; padding: 3px 7px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .rt-chip:hover { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  .retime-tc-preview {
+    background: #141820; border: 1px solid #334155; border-radius: 6px;
+    padding: 6px 8px; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 10px;
+  }
+  #tlPanelDurReadout { cursor: pointer; color: #7dd3fc; font-weight: 700; }
+  #tlPanelDurReadout:hover { text-decoration: underline; color: #fff; }
+
+  /* Audio Track Rows & Clips */
+  #tlAudioTracks { display: flex; flex-direction: column; position: relative; }
+  .tl-audio-lane {
+    position: relative; height: 44px; background: #21262f;
+    border-bottom: 1px solid #333a46;
+  }
+  .tl-audio-lane.muted { opacity: 0.45; }
+  .tl-audio-clip {
+    position: absolute; top: 3px; bottom: 3px;
+    background: linear-gradient(180deg, #133b52 0%, #0d2a3b 100%);
+    border: 1.5px solid #38bdf8; border-radius: 4px;
+    overflow: hidden; cursor: grab; user-select: none;
+  }
+  .tl-audio-clip:active { cursor: grabbing; border-color: #fbbf24; }
+  .tl-audio-clip canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tl-clip-tag {
+    position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 700;
+    color: #e0f2fe; background: rgba(10, 20, 32, 0.78); padding: 1px 5px; border-radius: 3px;
+    pointer-events: none; max-width: calc(100% - 26px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tl-clip-del {
+    position: absolute; top: 2px; right: 3px; width: 15px; height: 15px;
+    background: rgba(127, 29, 29, 0.85); border: 1px solid #f87171; color: #fff;
+    border-radius: 3px; font-size: 9px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+
+  /* Full-Height Red Playhead */
+  #tlPlayhead {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 2px;
+    background: #ef4444; z-index: 40; pointer-events: none;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.65);
+  }
+  #tlPlayheadCap {
+    position: absolute; top: 0; left: -6px; width: 14px; height: 13px;
+    background: #ef4444; border: 1px solid #fecaca;
+    clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+    pointer-events: auto; cursor: ew-resize;
+  }
 
   /* 16-Point Warp HUD & Free Transform HUD */
   #warpHud, #transformHud {
@@ -648,7 +887,7 @@
 <body>
 
 <div id="topbar">
-  <div class="brand"><span class="brand-dot"></span>SKETCHWERX <span class="brand-ver">v2.4</span></div>
+  <div class="brand"><span class="brand-dot"></span>SKETCHWERX <span class="brand-ver">v2.5</span></div>
 
   <!-- Clean File Menu (Document I/O & Workspace Switcher) -->
   <div class="menu-wrap">
@@ -730,7 +969,7 @@
 
   <button class="top-btn" id="btnSymmetry" data-tip="Mirror Symmetry" data-kbd="M" data-desc="Cycle Off, Vertical, Horizontal, and Quad live drawing symmetry.">Sym: Off</button>
 
-  <button class="top-btn" id="btnAnimWorkspaceToggle" data-tip="Animation Workspace Mode" data-desc="Unlock and switch into the Animation-friendly workspace with timeline frames and onion skinning.">
+  <button class="top-btn" id="btnAnimWorkspaceToggle" data-tip="Switch Workspace Mode" data-desc="Toggle between Illustration/Drawing Mode and Animation Timeline Mode (all frames & audio are preserved when switching).">
     🎬 Anim Mode
   </button>
 
@@ -805,6 +1044,12 @@
     <div class="tool-sep"></div>
 
     <!-- Vector Line-Art Editing Tools -->
+    <button class="tool-btn vec-tool" data-tool="vecBow" data-tip="Vector Select & Curve Bow (Flash/Animate)" data-kbd="J" data-desc="Hover any vector line to see the bowed-curve icon (⌒) and drag to bend curves smoothly, drag corners/ends (∟), or hold Alt to move the whole stroke.">
+      <svg viewBox="0 0 32 32">
+        <path d="M7 4 L7 21 L11.5 16.8 L14.5 23 L17 21.8 L14 15.6 L19.5 15.6 Z" fill="#f8fafc" stroke="#6d28d9" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M16 26 Q22 18 28 26" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
     <button class="tool-btn vec-tool" data-tool="vecNode" data-tip="Vector Spine / Node Editor" data-kbd="V" data-desc="Click any vector ink stroke on a Vector Layer to select it, drag spine nodes to reshape curves, or smooth/delete.">
       <svg viewBox="0 0 32 32"><path d="M6 25 Q16 5 26 23" fill="none" stroke="#c084fc" stroke-width="2.5"/><rect x="4" y="22" width="5" height="5" fill="#fff" stroke="#7e22ce" stroke-width="1.5"/><rect x="13.5" y="11" width="5" height="5" fill="#fbbf24" stroke="#7e22ce" stroke-width="1.5"/><rect x="23" y="20" width="5" height="5" fill="#fff" stroke="#7e22ce" stroke-width="1.5"/></svg>
     </button>
@@ -913,7 +1158,7 @@
     <div id="strokePropsView" class="sbp-panel">
       <div class="sbp-title">
         <span id="sbpBrushName">2B Pencil 2.5</span>
-        <button class="mini-btn" id="btnOpenBrushEditor" style="flex:0; padding:1px 7px; font-size:10px; color:#38bdf8;" title="Open Full Brush Properties Window (or double-click any brush icon)">⚙ Edit</button>
+        <button class="mini-btn" id="btnOpenBrushEditor" style="flex:0; padding:1px 7px; font-size:10px; color:#38bdf8; white-space:nowrap;" title="Open Full Brush Properties Window (or double-click any brush icon)">⚙ Edit</button>
       </div>
       <div class="sbp-preview-row">
         <div class="sbp-dab-box" id="dabBoxTrigger" title="Click or double-click brush icon to open Brush Properties"><canvas id="dabPreview" width="44" height="44"></canvas></div>
@@ -1004,6 +1249,35 @@
       </div>
       <div class="tp-note">
         Drag anywhere on the stage to place your shape. Works on both <strong>Bitmap</strong> layers and editable <strong>Vector Ink</strong> layers.
+      </div>
+    </div>
+
+    <!-- Flash / Animate-Style Vector Select & Curve Bow Properties View -->
+    <div id="vecBowPropsView" class="tool-prop-box" style="display:none;">
+      <div class="tp-row">
+        <span>Active Stroke</span>
+        <span id="vecBowStatus" style="color:#c084fc; font-weight:700;">Hover a Vector Line</span>
+      </div>
+      <div class="tp-row">
+        <span>Bow Spread</span>
+        <input type="range" id="vecBowSpread" min="20" max="100" value="85" />
+        <span class="tp-val" id="vecBowSpreadVal">85%</span>
+      </div>
+      <div class="tp-row">
+        <span>Pin Corners &amp; Ends</span>
+        <button class="mini-btn active" id="btnVecBowPinCorners" style="flex:0; padding:3px 10px;">ON</button>
+      </div>
+      <div id="vecBowLayerHint" style="display:none; background:#3b0764; border:1px solid #c084fc; border-radius:6px; padding:6px; font-size:10.5px; color:#f3e8ff; align-items:center; justify-content:space-between; gap:6px;">
+        <span>Currently on a Bitmap layer.</span>
+        <button class="mini-btn vec-btn" id="btnVecBowSwitchLayer" style="flex:0; white-space:nowrap;">Select Vector Layer</button>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="mini-btn vec-btn" id="btnVecBowSmooth">Smooth Curve</button>
+        <button class="mini-btn vec-btn" id="btnVecBowRecolor">Apply Color</button>
+        <button class="mini-btn del-btn" id="btnVecBowDelete">Delete Stroke</button>
+      </div>
+      <div class="tp-note">
+        Hover any vector line for the <strong>bowed-curve icon (⌒)</strong> and drag to bend it like Flash/Animate. Hover corners/ends for <strong>(∟)</strong>, or hold <strong>Alt</strong> to drag-move the whole stroke.
       </div>
     </div>
 
@@ -1364,20 +1638,73 @@
   </div>
 </div>
 
-<!-- Optional Animation Timeline Bar (Unlocked & Shown Only When Animation Workspace Mode Is Activated) -->
+<!-- Sketchwerx Storyboard Pro-Style Animation & Audio Timeline -->
 <div id="animTimelineBar">
-  <div class="tl-controls">
-    <span style="font-weight:800; color:#e879f9; font-size:11px;">ANIMATION TIMELINE</span>
-    <button class="tl-btn" id="btnTlPrev">◀ Prev</button>
-    <button class="tl-btn" id="btnTlNext">Next ▶</button>
-    <button class="tl-btn" id="btnTlAddFrame">+ Frame</button>
-    <button class="tl-btn" id="btnTlDupFrame">Dup Frame</button>
-    <button class="tl-btn active" id="btnTlOnion">Onion Skin</button>
-    <button class="tl-btn" id="btnTlPlay">▶ Play</button>
-    <span id="tlFrameCounter" style="margin-left:auto; font-size:11px; color:#d8b4fe; font-variant-numeric:tabular-nums;">Frame 1 / 1</span>
-    <button class="tl-btn" id="btnExitAnimMode" style="background:#3f1d2b; border-color:#f43f5e;">Exit Anim Mode</button>
+  <div class="tl-topbar">
+    <span class="tl-badge">TIMELINE</span>
+    <select id="tlFpsSelect" class="tl-select" title="Timeline Frame Rate (FPS)">
+      <option value="12">12 fps</option>
+      <option value="24" selected>24 fps</option>
+      <option value="30">30 fps</option>
+    </select>
+    <div class="tl-sep"></div>
+    <button class="tl-btn" id="btnTlStart" title="Jump to Start (Home)">⏮</button>
+    <button class="tl-btn" id="btnTlStepBack" title="Step Back 1 Frame (,)">◂1f</button>
+    <button class="tl-btn" id="btnTlPlay" title="Play / Stop Timeline (with Audio)">▶ Play</button>
+    <button class="tl-btn" id="btnTlStepFwd" title="Step Forward 1 Frame (.)">1f▸</button>
+    <button class="tl-btn active" id="btnTlLoop" title="Loop Playback">🔁 Loop</button>
+    <div class="tl-sep"></div>
+    <button class="tl-btn" id="btnTlPrev" title="Previous Panel">◀</button>
+    <button class="tl-btn" id="btnTlNext" title="Next Panel">▶</button>
+    <button class="tl-btn" id="btnTlAddFrame" title="Add Blank Panel After Current">+ Panel</button>
+    <button class="tl-btn" id="btnTlDupFrame" title="Duplicate Current Panel">Dup</button>
+    <button class="tl-btn" id="btnTlNewScene" title="Add Panel in a New Scene">+ Scene</button>
+    <button class="tl-btn danger-btn" id="btnTlDelFrame" title="Delete Active Panel">Del</button>
+    <div class="tl-sep"></div>
+    <button class="tl-btn active" id="btnTlOnion" title="Dual-Tint Onion Skin (Red = Prev, Green = Next)">Onion</button>
+    <button class="tl-btn" id="btnTlRipple" title="Ripple Edit OFF (default): Dragging a split keeps downstream frames in place. Turn ON (or hold Shift) to slide downstream frames.">Ripple</button>
+    <div class="tl-sep"></div>
+    <button class="tl-btn audio-btn" id="btnTlImportAudio" title="Import AIFF, WAV, or MP3 Audio onto Timeline">🎵 Audio</button>
+    <button class="tl-btn active" id="btnTlScrubAudio" title="Hear Audio Slowly While Scrubbing Playhead or Stepping Frames">🔊 Scrub</button>
+    <button class="tl-btn" id="btnTlAddAudioTrack" title="Add Another Audio Track (A2, A3...)">+ A</button>
+    <div class="tl-sep"></div>
+    <input type="range" id="tlZoomSlider" min="4" max="40" step="1" value="18" style="width:44px; accent-color:#38bdf8;" title="Timeline Zoom (Pixels per Frame)" />
+    <span style="flex:1;"></span>
+    <button class="tl-btn" id="btnExitAnimMode" style="background:#1e3a5f; border-color:#38bdf8; color:#e0f2fe;" title="Switch back to Drawing Studio Mode (preserves all frames & audio)">✏ Draw</button>
   </div>
-  <div class="tl-frames" id="tlFramesContainer"></div>
+
+  <div class="tl-body">
+    <div class="tl-sidebar" id="tlSidebar">
+      <div class="tl-tc-box">
+        <div>
+          <div class="tl-tc-main" id="tlTimecode">00:00:00:00</div>
+          <div class="tl-tc-total" id="tlTotalTimecode">00:00:00:02</div>
+        </div>
+        <div class="tl-scene-meta">
+          <div class="meta-row"><span>Scene:</span><span class="meta-val" id="tlSceneReadout">001</span></div>
+          <div class="meta-row"><span>Panel:</span><span class="meta-val" id="tlPanelReadout">01</span></div>
+        </div>
+        <div class="tl-side-mini-bar">
+          <span id="tlPanelDurReadout" title="Active Panel Duration (click to retime)">D: 2f</span>
+          <div class="tl-side-mini-btns">
+            <button id="btnTlSidePrev" title="Previous Panel">‹</button>
+            <button id="btnTlSideAdd" title="Add Panel">+</button>
+            <button id="btnTlSideNext" title="Next Panel">›</button>
+          </div>
+        </div>
+      </div>
+      <div id="tlAudioHeaders"></div>
+    </div>
+
+    <div id="tlScrollArea">
+      <div id="tlTrackStage">
+        <div id="tlRulerWrap"><canvas id="tlRulerCanvas"></canvas></div>
+        <div id="tlPanelTrack"></div>
+        <div id="tlAudioTracks"></div>
+        <div id="tlPlayhead"><div id="tlPlayheadCap"></div></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Move / Free Transform HUD -->
@@ -1417,6 +1744,43 @@
   <div class="tt-desc" id="ttDesc"></div>
 </div>
 
+<!-- Flash / Animate Vector Curve Bow Cursor Icon -->
+<div id="vecBowCursorBadge"></div>
+
+<!-- Live Retime Drag Floating Badge -->
+<div id="tlRetimeToast">24f · 1.00s</div>
+
+<!-- Right-Click Panel Retime / Duration Dialog -->
+<div id="retimeModal">
+  <div class="retime-card">
+    <h3><span id="retimeModalTitle">Retime Panel</span><span id="retimeFpsTag" style="font-size:10px; color:#38bdf8; font-weight:700;">24 fps</span></h3>
+    <div class="retime-sub" id="retimeModalSub">Set duration in frames or seconds (Shift+Click multiple panels to batch retime).</div>
+    <div class="retime-presets">
+      <button class="rt-chip" data-rtf="1">1f</button>
+      <button class="rt-chip" data-rtf="2">2f</button>
+      <button class="rt-chip" data-rtf="4">4f</button>
+      <button class="rt-chip" data-rtf="6">6f</button>
+      <button class="rt-chip" data-rtf="12">12f</button>
+      <button class="rt-chip" data-rtf="24">24f (1s)</button>
+      <button class="rt-chip" data-rtf="48">48f (2s)</button>
+      <button class="rt-chip" data-rtf="72">72f (3s)</button>
+    </div>
+    <div class="modal-row">
+      <span>Duration (Frames)</span>
+      <input type="number" id="retimeFramesInput" min="1" max="3600" step="1" value="24" />
+    </div>
+    <div class="modal-row">
+      <span>Duration (Seconds)</span>
+      <input type="number" id="retimeSecondsInput" min="0.04" max="150" step="0.05" value="1.00" />
+    </div>
+    <div class="retime-tc-preview" id="retimeTcPreview">00:00:01:00 (24 frames)</div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="mini-btn" id="btnCancelRetime" style="flex:0; padding:5px 12px;">Cancel</button>
+      <button class="warp-apply" id="btnApplyRetime">✓ Apply</button>
+    </div>
+  </div>
+</div>
+
 <!-- New Canvas Modal -->
 <div id="newModal">
   <div class="modal-card">
@@ -1449,6 +1813,7 @@
 <input type="file" id="fileInputOpen" accept="image/*,.json" style="display:none" />
 <input type="file" id="fileInputRef" accept="image/*" style="display:none" />
 <input type="file" id="fileInputSwatches" accept=".json" style="display:none" />
+<input type="file" id="fileInputAudio" accept=".wav,.mp3,.aiff,.aif,audio/wav,audio/mpeg,audio/aiff,audio/x-aiff,audio/*" style="display:none" />
 
 <script>
 (() => {
@@ -1510,32 +1875,389 @@
     applyStageTransform();
   });
 
-  function stopAnimPlayback() {
-    if (animPlayTimer) {
-      clearInterval(animPlayTimer);
-      animPlayTimer = null;
-      const playBtn = document.getElementById('btnTlPlay');
-      if (playBtn) playBtn.textContent = '▶ Play';
+  // ============================================================================
+  // Storyboard Pro-Style Animation Timeline + AIFF/WAV/MP3 Audio & Scrubbing
+  // ============================================================================
+  const tlState = {
+    fps: 24,
+    defaultDuration: 2,
+    pxPerFrame: 18,
+    playheadFrame: 0,
+    loop: true,
+    ripple: false,
+    scrubAudio: true,
+    playing: false,
+    rafId: null,
+    playStartWall: 0,
+    playStartFrame: 0,
+    importTargetTrackIdx: 0
+  };
+  let selectedPanelIds = new Set();
+  let lastClickedPanelIdx = 0;
+  let retimeTargetIndices = [];
+
+  let audioTracks = [
+    { id: 'AT_1', name: 'A1', muted: false, locked: false, volume: 1.0, showWave: true, clips: [] }
+  ];
+
+  // Web Audio Context & Active Playback Nodes
+  let audioCtx = null;
+  let activePlayAudioNodes = [];
+  let lastScrubWallMs = 0;
+  let lastScrubTimeSec = 0;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
     }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
   }
 
-  // Animation Workspace Mode Toggle
+  function stopPlaybackAudioNodes() {
+    activePlayAudioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (_) {} });
+    activePlayAudioNodes = [];
+  }
+
+  // Pure-JS AIFF / AIFC Decoder (guarantees .aiff & .aif work in Chrome, Edge, Firefox, Safari)
+  function parseIeee80SampleRate(view, offset) {
+    const b0 = view.getUint8(offset), b1 = view.getUint8(offset + 1);
+    const expon = ((b0 & 0x7F) << 8) | b1;
+    const hiMant = view.getUint32(offset + 2, false);
+    const loMant = view.getUint32(offset + 6, false);
+    if (expon === 0 && hiMant === 0 && loMant === 0) return 44100;
+    const sign = (b0 & 0x80) ? -1 : 1;
+    const val = (hiMant * Math.pow(2, expon - 16383 - 31)) + (loMant * Math.pow(2, expon - 16383 - 63));
+    return Math.max(8000, Math.min(192000, Math.round(sign * val)));
+  }
+
+  function decodeAiffToAudioBuffer(arrayBuffer, ctx) {
+    const view = new DataView(arrayBuffer);
+    const readTag = (o) => String.fromCharCode(view.getUint8(o), view.getUint8(o + 1), view.getUint8(o + 2), view.getUint8(o + 3));
+    if (arrayBuffer.byteLength < 12 || readTag(0) !== 'FORM') throw new Error('Not a FORM/AIFF file');
+    const formType = readTag(8);
+    if (formType !== 'AIFF' && formType !== 'AIFC') throw new Error('Unsupported FORM type: ' + formType);
+
+    let numChannels = 0, numFrames = 0, sampleSize = 16, sampleRate = 44100, compType = 'NONE';
+    let ssndDataOffset = -1, ssndDataLen = 0;
+
+    let pos = 12;
+    while (pos + 8 <= arrayBuffer.byteLength) {
+      const id = readTag(pos);
+      const size = view.getUint32(pos + 4, false);
+      const dataStart = pos + 8;
+      if (id === 'COMM' && size >= 18) {
+        numChannels = view.getInt16(dataStart, false);
+        numFrames = view.getUint32(dataStart + 2, false);
+        sampleSize = view.getInt16(dataStart + 6, false);
+        sampleRate = parseIeee80SampleRate(view, dataStart + 8);
+        if (formType === 'AIFC' && size >= 22) compType = readTag(dataStart + 18);
+      } else if (id === 'SSND' && size >= 8) {
+        const ssndOff = view.getUint32(dataStart, false);
+        ssndDataOffset = dataStart + 8 + ssndOff;
+        ssndDataLen = Math.max(0, size - 8 - ssndOff);
+      }
+      pos += 8 + size + (size & 1);
+    }
+
+    if (!numChannels || !numFrames || ssndDataOffset < 0) throw new Error('Missing AIFF COMM or SSND chunk');
+    const supportedComp = (compType === 'NONE' || compType === 'sowt' || compType === 'twos' || compType === 'fl32' || compType === 'FL32');
+    if (!supportedComp) throw new Error('Compressed AIFC codec: ' + compType);
+
+    const littleEndian = (compType === 'sowt');
+    const isFloat = (compType === 'fl32' || compType === 'FL32');
+    const bytesPerSample = Math.ceil(sampleSize / 8);
+    const maxFrames = Math.min(numFrames, Math.floor((arrayBuffer.byteLength - ssndDataOffset) / (bytesPerSample * numChannels)));
+    const audioBuf = ctx.createBuffer(numChannels, Math.max(1, maxFrames), sampleRate);
+    const channels = [];
+    for (let ch = 0; ch < numChannels; ch++) channels.push(audioBuf.getChannelData(ch));
+
+    let ptr = ssndDataOffset;
+    for (let f = 0; f < maxFrames; f++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        let s = 0;
+        if (isFloat && bytesPerSample === 4) {
+          s = view.getFloat32(ptr, littleEndian);
+        } else if (bytesPerSample === 1) {
+          s = view.getInt8(ptr) / 128;
+        } else if (bytesPerSample === 2) {
+          s = view.getInt16(ptr, littleEndian) / 32768;
+        } else if (bytesPerSample === 3) {
+          let v;
+          if (littleEndian) v = view.getUint8(ptr) | (view.getUint8(ptr + 1) << 8) | (view.getInt8(ptr + 2) << 16);
+          else v = (view.getInt8(ptr) << 16) | (view.getUint8(ptr + 1) << 8) | view.getUint8(ptr + 2);
+          s = v / 8388608;
+        } else if (bytesPerSample === 4) {
+          s = view.getInt32(ptr, littleEndian) / 2147483648;
+        }
+        channels[ch][f] = Math.max(-1, Math.min(1, s));
+        ptr += bytesPerSample;
+      }
+    }
+    return audioBuf;
+  }
+
+  async function decodeUniversalAudio(arrayBuffer) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) throw new Error('Web Audio API unavailable');
+    // Detect AIFF / AIFC magic bytes first
+    if (arrayBuffer.byteLength >= 12) {
+      const u8 = new Uint8Array(arrayBuffer, 0, 12);
+      const form = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
+      const type = String.fromCharCode(u8[8], u8[9], u8[10], u8[11]);
+      if (form === 'FORM' && (type === 'AIFF' || type === 'AIFC')) {
+        try { return decodeAiffToAudioBuffer(arrayBuffer, ctx); }
+        catch (_) { /* fall back to native decodeAudioData (e.g. Safari compressed AIFC) */ }
+      }
+    }
+    return await ctx.decodeAudioData(arrayBuffer.slice(0));
+  }
+
+  function computeAudioPeaks(audioBuffer, buckets = 1200) {
+    const ch0 = audioBuffer.getChannelData(0);
+    const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+    const count = Math.min(buckets, Math.max(60, Math.ceil(audioBuffer.duration * 90)));
+    const peaks = new Float32Array(count);
+    const step = Math.max(1, Math.floor(ch0.length / count));
+    for (let i = 0; i < count; i++) {
+      let maxV = 0;
+      const start = i * step, end = Math.min(ch0.length, start + step);
+      const stride = Math.max(1, Math.floor((end - start) / 40));
+      for (let j = start; j < end; j += stride) {
+        const v = ch1 ? Math.max(Math.abs(ch0[j]), Math.abs(ch1[j])) : Math.abs(ch0[j]);
+        if (v > maxV) maxV = v;
+      }
+      peaks[i] = maxV;
+    }
+    return peaks;
+  }
+
+  function getReversedAudioBuffer(clip) {
+    if (clip.revBuffer) return clip.revBuffer;
+    const ctx = ensureAudioCtx();
+    if (!ctx || !clip.buffer) return null;
+    const src = clip.buffer;
+    const rev = ctx.createBuffer(src.numberOfChannels, src.length, src.sampleRate);
+    for (let ch = 0; ch < src.numberOfChannels; ch++) {
+      const s = src.getChannelData(ch), d = rev.getChannelData(ch);
+      for (let i = 0, n = s.length; i < n; i++) d[i] = s[n - 1 - i];
+    }
+    clip.revBuffer = rev;
+    return rev;
+  }
+
+  // Play a smooth, click-free windowed audio grain for slow/reverse/frame-step scrubbing
+  function playScrubGrain(timeSec, rate = 1.0, grainDurSec = 0.085, reverse = false) {
+    if (!tlState.scrubAudio) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const clampedRate = Math.max(0.28, Math.min(1.85, Math.abs(rate)));
+
+    audioTracks.forEach(tr => {
+      if (tr.muted) return;
+      tr.clips.forEach(clip => {
+        if (!clip.buffer) return;
+        const clipStartSec = clip.startFrame / tlState.fps;
+        const offsetSec = timeSec - clipStartSec;
+        if (offsetSec < 0 || offsetSec >= clip.durationSec) return;
+
+        const useBuf = reverse ? getReversedAudioBuffer(clip) : clip.buffer;
+        if (!useBuf) return;
+        const startOffset = reverse ? Math.max(0, clip.durationSec - offsetSec) : offsetSec;
+        const maxAvail = Math.max(0.01, useBuf.duration - startOffset);
+        const dur = Math.min(grainDurSec, maxAvail / clampedRate);
+        if (dur <= 0.01) return;
+
+        const src = ctx.createBufferSource();
+        src.buffer = useBuf;
+        src.playbackRate.value = clampedRate;
+
+        const gain = ctx.createGain();
+        const peakVol = Math.max(0.05, Math.min(1.0, tr.volume ?? 1.0));
+        const fade = Math.min(0.016, dur * 0.3);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakVol, now + fade);
+        gain.gain.setValueAtTime(peakVol, now + Math.max(fade, dur - fade));
+        gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now, startOffset, dur * clampedRate);
+        src.stop(now + dur + 0.01);
+      });
+    });
+  }
+
+  function scrubAudioToFrame(targetFrame, isStep = false) {
+    const timeSec = targetFrame / tlState.fps;
+    if (isStep) {
+      playScrubGrain(timeSec, 1.0, Math.max(0.055, 1.25 / tlState.fps), false);
+      lastScrubWallMs = performance.now();
+      lastScrubTimeSec = timeSec;
+      return;
+    }
+    const now = performance.now();
+    const dtWall = (now - lastScrubWallMs) / 1000;
+    const dtAudio = timeSec - lastScrubTimeSec;
+    if (dtWall < 0.036 || Math.abs(dtAudio) < 0.002) return;
+    const vel = dtAudio / Math.max(0.02, dtWall);
+    const reverse = vel < 0;
+    const absVel = Math.abs(vel);
+    // Slow drag -> stretched slow playback (0.35x - 0.85x) so user hears phonemes/beats slowly!
+    const rate = absVel < 0.85 ? Math.max(0.35, 0.32 + absVel * 0.65) : Math.min(1.75, absVel);
+    playScrubGrain(timeSec, rate, 0.095, reverse);
+    lastScrubWallMs = now;
+    lastScrubTimeSec = timeSec;
+  }
+
+  function startPlaybackAudioFrom(startTimeSec) {
+    stopPlaybackAudioNodes();
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    audioTracks.forEach(tr => {
+      if (tr.muted) return;
+      tr.clips.forEach(clip => {
+        if (!clip.buffer) return;
+        const clipStart = clip.startFrame / tlState.fps;
+        const clipEnd = clipStart + clip.durationSec;
+        if (clipEnd <= startTimeSec) return;
+
+        const src = ctx.createBufferSource();
+        src.buffer = clip.buffer;
+        const gain = ctx.createGain();
+        gain.gain.value = tr.volume ?? 1.0;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (startTimeSec >= clipStart) {
+          src.start(now, startTimeSec - clipStart);
+        } else {
+          src.start(now + (clipStart - startTimeSec), 0);
+        }
+        activePlayAudioNodes.push(src);
+      });
+    });
+  }
+
+  function formatTimecode(frameFloat, fps) {
+    const totalF = Math.max(0, Math.floor(frameFloat));
+    const ff = totalF % fps;
+    const totalSec = Math.floor(totalF / fps);
+    const ss = totalSec % 60;
+    const mm = Math.floor(totalSec / 60) % 60;
+    const hh = Math.floor(totalSec / 3600);
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${p2(hh)}:${p2(mm)}:${p2(ss)}:${p2(ff)}`;
+  }
+
+  function generatePanelThumbnail(snap) {
+    const tw = 96, th = Math.max(40, Math.round(96 * (docH / docW)));
+    const c = document.createElement('canvas'); c.width = tw; c.height = th;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+    const tmp = document.createElement('canvas'); tmp.width = docW; tmp.height = docH;
+    const tctx = tmp.getContext('2d');
+    snap.forEach(s => {
+      if (!s.visible) return;
+      tctx.clearRect(0, 0, docW, docH);
+      if (s.type === 'bitmap' && s.data) {
+        tctx.putImageData(s.data, 0, 0);
+      } else if (s.type === 'vector' && s.strokes) {
+        s.strokes.forEach(st => drawVariableWidthVectorStroke(tctx, st));
+      } else return;
+      ctx.save();
+      ctx.globalAlpha = s.opacity ?? 1;
+      ctx.globalCompositeOperation = s.blendMode === 'multiply' ? 'multiply' : 'source-over';
+      ctx.drawImage(tmp, 0, 0, tw, th);
+      ctx.restore();
+    });
+    return c.toDataURL('image/png');
+  }
+
+  function makePanelObj(snap, scene = 1, duration = null) {
+    return {
+      id: 'PNL_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      scene,
+      duration: duration || tlState.defaultDuration,
+      snap,
+      thumbUrl: generatePanelThumbnail(snap)
+    };
+  }
+
+  function getTimelineLayout() {
+    let cursor = 0;
+    const sceneCounters = new Map();
+    const meta = animFrames.map((p, idx) => {
+      const startFrame = cursor;
+      const dur = Math.max(1, p.duration || tlState.defaultDuration);
+      cursor += dur;
+      const sc = p.scene || 1;
+      const pNum = (sceneCounters.get(sc) || 0) + 1;
+      sceneCounters.set(sc, pNum);
+      return { idx, startFrame, endFrame: cursor, duration: dur, scene: sc, panelNum: pNum };
+    });
+    const totalPanelFrames = cursor;
+    let maxAudioFrames = 0;
+    audioTracks.forEach(tr => tr.clips.forEach(cl => {
+      const endF = Math.ceil(cl.startFrame + cl.durationSec * tlState.fps);
+      if (endF > maxAudioFrames) maxAudioFrames = endF;
+    }));
+    const contentFrames = Math.max(totalPanelFrames, maxAudioFrames, 1);
+    const totalTimelineFrames = Math.max(contentFrames + tlState.fps * 2, tlState.fps * 4);
+    return { meta, totalPanelFrames, contentFrames, totalTimelineFrames };
+  }
+
+  function getPanelIndexAtFrame(frame) {
+    const { meta } = getTimelineLayout();
+    for (let i = 0; i < meta.length; i++) {
+      if (frame < meta[i].endFrame) return i;
+    }
+    return Math.max(0, meta.length - 1);
+  }
+
+  function stopAnimPlayback() {
+    if (tlState.rafId) { cancelAnimationFrame(tlState.rafId); tlState.rafId = null; }
+    if (animPlayTimer) { clearInterval(animPlayTimer); animPlayTimer = null; }
+    stopPlaybackAudioNodes();
+    tlState.playing = false;
+    const playBtn = document.getElementById('btnTlPlay');
+    if (playBtn) { playBtn.textContent = '▶ Play'; playBtn.classList.remove('play-on'); }
+  }
+
   function setAnimationWorkspace(enabled) {
-    if (!enabled) stopAnimPlayback();
+    if (!enabled) {
+      saveActiveFrameToSlot();
+      stopAnimPlayback();
+    }
     animationWorkspaceEnabled = enabled;
-    document.documentElement.style.setProperty('--anim-bar-h', enabled ? '112px' : '0px');
+    document.documentElement.style.setProperty('--anim-bar-h', enabled ? '224px' : '0px');
     document.getElementById('animTimelineBar').classList.toggle('open', enabled);
-    document.getElementById('btnAnimWorkspaceToggle').classList.toggle('anim-on', enabled);
+
+    const toggleBtn = document.getElementById('btnAnimWorkspaceToggle');
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('anim-on', enabled);
+      toggleBtn.textContent = enabled ? '✏ Draw Mode' : '🎬 Anim Mode';
+    }
+    const menuAct = document.getElementById('actSwitchAnimWorkspace');
+    if (menuAct) {
+      menuAct.textContent = enabled ? 'Switch to Drawing Mode' : 'Switch to Animation Workspace…';
+    }
+
     if (enabled && animFrames.length === 0) {
-      animFrames.push(captureCurrentFrameSnapshot());
+      animFrames.push(makePanelObj(captureCurrentFrameSnapshot(), 1, tlState.defaultDuration));
       activeFrameIdx = 0;
+      tlState.playheadFrame = 0;
     }
     renderTimelineStrip();
     renderOnionSkin();
+    fitStageToViewport();
   }
 
   document.getElementById('btnAnimWorkspaceToggle').addEventListener('click', () => setAnimationWorkspace(!animationWorkspaceEnabled));
-  document.getElementById('actSwitchAnimWorkspace').addEventListener('click', () => { closeMenus(); setAnimationWorkspace(true); });
+  document.getElementById('actSwitchAnimWorkspace').addEventListener('click', () => { closeMenus(); setAnimationWorkspace(!animationWorkspaceEnabled); });
   document.getElementById('btnExitAnimMode').addEventListener('click', () => setAnimationWorkspace(false));
 
   function captureCurrentFrameSnapshot() {
@@ -1549,64 +2271,564 @@
 
   function saveActiveFrameToSlot() {
     if (!animationWorkspaceEnabled || !animFrames[activeFrameIdx]) return;
-    animFrames[activeFrameIdx] = captureCurrentFrameSnapshot();
+    const snap = captureCurrentFrameSnapshot();
+    animFrames[activeFrameIdx].snap = snap;
+    animFrames[activeFrameIdx].thumbUrl = generatePanelThumbnail(snap);
   }
 
-  function loadFrameSlot(idx) {
+  function updateActivePanelThumbnail() {
+    if (!animationWorkspaceEnabled || !animFrames[activeFrameIdx]) return;
+    const p = animFrames[activeFrameIdx];
+    p.thumbUrl = generatePanelThumbnail(p.snap);
+    const img = document.querySelector(`.tl-panel[data-pidx="${activeFrameIdx}"] .tl-panel-thumb`);
+    if (img) img.src = p.thumbUrl;
+  }
+
+  function loadFrameSlot(idx, movePlayheadToPanelStart = true) {
     if (idx < 0 || idx >= animFrames.length) return;
-    saveActiveFrameToSlot();
-    activeFrameIdx = idx;
-    restoreSnapshot({ activeLayerIdx, snap: animFrames[activeFrameIdx] });
+    if (idx !== activeFrameIdx) {
+      saveActiveFrameToSlot();
+      activeFrameIdx = idx;
+      restoreSnapshot({ activeLayerIdx, snap: animFrames[activeFrameIdx].snap });
+    }
+    if (movePlayheadToPanelStart) {
+      const { meta } = getTimelineLayout();
+      if (meta[idx]) tlState.playheadFrame = meta[idx].startFrame;
+    }
     renderTimelineStrip();
     renderOnionSkin();
   }
 
-  function renderTimelineStrip() {
-    const c = document.getElementById('tlFramesContainer');
-    c.innerHTML = '';
-    document.getElementById('tlFrameCounter').textContent = `Frame ${activeFrameIdx + 1} / ${animFrames.length}`;
-    animFrames.forEach((_, idx) => {
-      const card = document.createElement('div');
-      card.className = 'tl-frame-card' + (idx === activeFrameIdx ? ' active' : '');
-      card.textContent = `F${idx + 1}`;
-      card.addEventListener('click', () => loadFrameSlot(idx));
-      c.appendChild(card);
-    });
+  function seekPlayheadToFrame(frame, scrubSound = false, isStep = false) {
+    const { contentFrames } = getTimelineLayout();
+    const clamped = Math.max(0, Math.min(Math.max(contentFrames, tlState.fps * 60), frame));
+    tlState.playheadFrame = clamped;
+    const pIdx = getPanelIndexAtFrame(clamped);
+    if (pIdx !== activeFrameIdx && animFrames[pIdx]) {
+      saveActiveFrameToSlot();
+      activeFrameIdx = pIdx;
+      restoreSnapshot({ activeLayerIdx, snap: animFrames[activeFrameIdx].snap });
+      renderOnionSkin();
+      document.querySelectorAll('.tl-panel').forEach(el => el.classList.toggle('active', Number(el.dataset.pidx) === activeFrameIdx));
+    }
+    updateTimelineReadoutsAndPlayhead();
+    if (scrubSound) scrubAudioToFrame(clamped, isStep);
   }
 
+  function updateTimelineReadoutsAndPlayhead() {
+    const { meta, contentFrames } = getTimelineLayout();
+    const phEl = document.getElementById('tlPlayhead');
+    if (phEl) phEl.style.left = Math.round(tlState.playheadFrame * tlState.pxPerFrame) + 'px';
+    document.getElementById('tlTimecode').textContent = formatTimecode(tlState.playheadFrame, tlState.fps);
+    document.getElementById('tlTotalTimecode').textContent = formatTimecode(contentFrames, tlState.fps);
+    const cur = meta[activeFrameIdx];
+    if (cur) {
+      document.getElementById('tlSceneReadout').textContent = String(cur.scene).padStart(3, '0');
+      document.getElementById('tlPanelReadout').textContent = String(cur.panelNum).padStart(2, '0');
+      const selCount = selectedPanelIds.size;
+      document.getElementById('tlPanelDurReadout').textContent = selCount > 1 ? `D: ${cur.duration}f (${selCount} sel)` : `D: ${cur.duration}f`;
+    }
+  }
+
+  function drawTimelineRuler(totalFrames) {
+    const canvas = document.getElementById('tlRulerCanvas');
+    if (!canvas) return;
+    const w = Math.max(600, Math.ceil(totalFrames * tlState.pxPerFrame));
+    const h = 26;
+    canvas.width = w; canvas.height = h;
+    canvas.style.width = w + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    const fps = tlState.fps;
+    const ppf = tlState.pxPerFrame;
+    const secPx = fps * ppf;
+    const labelEverySec = secPx < 55 ? 4 : (secPx < 105 ? 2 : 1);
+
+    ctx.strokeStyle = '#64748b';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textBaseline = 'top';
+
+    const frameTickStep = ppf < 3.5 ? 6 : (ppf < 6 ? 2 : 1);
+    for (let f = 0; f <= totalFrames; f += frameTickStep) {
+      const x = Math.round(f * ppf) + 0.5;
+      const isSec = (f % fps) === 0;
+      const isHalf = !isSec && (f % Math.max(1, Math.floor(fps / 2))) === 0;
+      ctx.beginPath();
+      ctx.strokeStyle = isSec ? '#94a3b8' : '#475569';
+      ctx.moveTo(x, isSec ? 0 : (isHalf ? 12 : 17));
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      if (isSec && ((f / fps) % labelEverySec === 0)) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(formatTimecode(f, fps), x + 4, 3);
+      }
+    }
+  }
+
+  function drawAudioClipWaveform(canvas, clip, widthPx) {
+    const w = Math.max(16, Math.round(widthPx));
+    const h = 38;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    if (!clip.peaks || !clip.peaks.length) return;
+    const mid = h / 2;
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+    const n = clip.peaks.length;
+    for (let x = 0; x < w; x++) {
+      const idx = Math.min(n - 1, Math.floor((x / w) * n));
+      const amp = Math.max(1, clip.peaks[idx] * (h * 0.44));
+      ctx.fillRect(x, mid - amp, 1, amp * 2);
+    }
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+    ctx.fillRect(0, mid, w, 1);
+  }
+
+  // Right-Click Panel Retime Dialog Logic
+  const retimeModal = document.getElementById('retimeModal');
+  const retimeFramesInput = document.getElementById('retimeFramesInput');
+  const retimeSecondsInput = document.getElementById('retimeSecondsInput');
+
+  function syncRetimePreviewFromFrames(framesVal) {
+    const f = Math.max(1, Math.min(tlState.fps * 150, Math.round(Number(framesVal) || 1)));
+    const sec = f / tlState.fps;
+    retimeSecondsInput.value = sec.toFixed(2);
+    document.getElementById('retimeTcPreview').textContent = `${formatTimecode(f, tlState.fps)} (${f} frame${f === 1 ? '' : 's'})`;
+  }
+
+  function openRetimeModal(clickedIdx) {
+    if (!animFrames.length) return;
+    stopAnimPlayback();
+    const idx = Math.max(0, Math.min(animFrames.length - 1, clickedIdx));
+    const clickedPanel = animFrames[idx];
+    if (!selectedPanelIds.has(clickedPanel.id)) {
+      selectedPanelIds = new Set([clickedPanel.id]);
+      lastClickedPanelIdx = idx;
+      activeFrameIdx = idx;
+      renderTimelineStrip();
+    }
+    retimeTargetIndices = [];
+    animFrames.forEach((p, i) => { if (selectedPanelIds.has(p.id)) retimeTargetIndices.push(i); });
+    if (!retimeTargetIndices.length) retimeTargetIndices = [idx];
+
+    const { meta } = getTimelineLayout();
+    const m = meta[idx];
+    const count = retimeTargetIndices.length;
+    document.getElementById('retimeFpsTag').textContent = `${tlState.fps} fps`;
+    if (count > 1) {
+      document.getElementById('retimeModalTitle').textContent = `Retime ${count} Selected Panels`;
+      document.getElementById('retimeModalSub').textContent = `All ${count} Shift-selected panels will be set to this duration.`;
+    } else {
+      document.getElementById('retimeModalTitle').textContent = `Retime Panel S${String(m.scene).padStart(2, '0')}·P${String(m.panelNum).padStart(2, '0')}`;
+      document.getElementById('retimeModalSub').textContent = 'Type frames or seconds below (Shift+Click multiple panels to batch retime).';
+    }
+    retimeFramesInput.value = clickedPanel.duration;
+    syncRetimePreviewFromFrames(clickedPanel.duration);
+    retimeModal.classList.add('open');
+    setTimeout(() => { retimeFramesInput.focus(); retimeFramesInput.select(); }, 10);
+  }
+
+  function closeRetimeModal() { retimeModal.classList.remove('open'); }
+
+  function applyRetimeModal() {
+    const f = Math.max(1, Math.min(tlState.fps * 150, Math.round(Number(retimeFramesInput.value) || 1)));
+    retimeTargetIndices.forEach(i => { if (animFrames[i]) animFrames[i].duration = f; });
+    closeRetimeModal();
+    renderTimelineStrip();
+  }
+
+  retimeFramesInput.addEventListener('input', () => syncRetimePreviewFromFrames(retimeFramesInput.value));
+  retimeSecondsInput.addEventListener('input', () => {
+    const sec = Math.max(0.01, Number(retimeSecondsInput.value) || 0.04);
+    const f = Math.max(1, Math.min(tlState.fps * 150, Math.round(sec * tlState.fps)));
+    retimeFramesInput.value = f;
+    document.getElementById('retimeTcPreview').textContent = `${formatTimecode(f, tlState.fps)} (${f} frame${f === 1 ? '' : 's'})`;
+  });
+  [retimeFramesInput, retimeSecondsInput].forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); applyRetimeModal(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeRetimeModal(); }
+    });
+  });
+  document.querySelectorAll('.rt-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = Number(btn.getAttribute('data-rtf'));
+      retimeFramesInput.value = f;
+      syncRetimePreviewFromFrames(f);
+      retimeFramesInput.focus();
+    });
+  });
+  document.getElementById('btnApplyRetime').addEventListener('click', applyRetimeModal);
+  document.getElementById('btnCancelRetime').addEventListener('click', closeRetimeModal);
+  retimeModal.addEventListener('click', (e) => { if (e.target === retimeModal) closeRetimeModal(); });
+  document.getElementById('tlPanelDurReadout').addEventListener('click', () => openRetimeModal(activeFrameIdx));
+
+  // Smooth In-Place Layout Update While Dragging a Split Edge (Zero DOM Teardown!)
+  function updatePanelTrackPositionsLive() {
+    const { meta, totalTimelineFrames } = getTimelineLayout();
+    const stageW = Math.max(document.getElementById('tlScrollArea').clientWidth || 800, Math.ceil(totalTimelineFrames * tlState.pxPerFrame));
+    document.getElementById('tlTrackStage').style.width = stageW + 'px';
+    drawTimelineRuler(totalTimelineFrames);
+
+    meta.forEach(m => {
+      const leftPx = Math.round(m.startFrame * tlState.pxPerFrame);
+      const widthPx = Math.max(4, Math.round(m.duration * tlState.pxPerFrame));
+      const card = document.querySelector(`.tl-panel[data-pidx="${m.idx}"]`);
+      if (card) {
+        card.style.left = leftPx + 'px';
+        card.style.width = widthPx + 'px';
+        const durEl = card.querySelector('.tl-panel-dur');
+        if (durEl) durEl.textContent = `${m.duration}f`;
+      }
+      const split = document.querySelector(`.tl-split-grab[data-sidx="${m.idx}"]`);
+      if (split) split.style.left = Math.round(m.endFrame * tlState.pxPerFrame) + 'px';
+    });
+    updateTimelineReadoutsAndPlayhead();
+    return meta;
+  }
+
+  function renderTimelineStrip() {
+    if (!animationWorkspaceEnabled) return;
+    if (animFrames[activeFrameIdx] && !selectedPanelIds.size) selectedPanelIds.add(animFrames[activeFrameIdx].id);
+    const { meta, totalTimelineFrames } = getTimelineLayout();
+    const stageW = Math.max(document.getElementById('tlScrollArea').clientWidth || 800, Math.ceil(totalTimelineFrames * tlState.pxPerFrame));
+    const trackStage = document.getElementById('tlTrackStage');
+    trackStage.style.width = stageW + 'px';
+
+    drawTimelineRuler(totalTimelineFrames);
+
+    // 1. Render Storyboard Panels & Dedicated Split-Edge Grab Handles
+    const panelTrack = document.getElementById('tlPanelTrack');
+    panelTrack.innerHTML = '';
+    const barClasses = ['bar-a', 'bar-b', 'bar-c', 'bar-d'];
+    const toast = document.getElementById('tlRetimeToast');
+
+    meta.forEach(m => {
+      const p = animFrames[m.idx];
+      const leftPx = Math.round(m.startFrame * tlState.pxPerFrame);
+      const widthPx = Math.max(4, Math.round(m.duration * tlState.pxPerFrame));
+      const isMulti = selectedPanelIds.size > 1 && selectedPanelIds.has(p.id);
+      const card = document.createElement('div');
+      card.className = 'tl-panel' + (m.idx === activeFrameIdx ? ' active' : '') + (isMulti ? ' multi-sel' : '');
+      card.dataset.pidx = m.idx;
+      card.style.left = leftPx + 'px';
+      card.style.width = widthPx + 'px';
+      card.title = `S${String(m.scene).padStart(2, '0')}·P${String(m.panelNum).padStart(2, '0')} (${m.duration}f) — Click to select, Shift+Click multi-select, Right-Click to retime`;
+
+      if (widthPx >= 22) {
+        const thumb = document.createElement('img');
+        thumb.className = 'tl-panel-thumb';
+        thumb.src = p.thumbUrl || '';
+        card.appendChild(thumb);
+      }
+
+      if (widthPx >= 54) {
+        const lbl = document.createElement('span');
+        lbl.className = 'tl-panel-label';
+        lbl.textContent = `S${String(m.scene).padStart(2, '0')}·P${String(m.panelNum).padStart(2, '0')}`;
+        card.appendChild(lbl);
+      }
+      if (widthPx >= 26) {
+        const durLbl = document.createElement('span');
+        durLbl.className = 'tl-panel-dur';
+        durLbl.textContent = `${m.duration}f`;
+        card.appendChild(durLbl);
+      }
+
+      const bar = document.createElement('div');
+      bar.className = 'tl-panel-bar ' + barClasses[m.idx % 2 === 0 ? (m.scene % 2 === 1 ? 0 : 2) : (m.scene % 2 === 1 ? 1 : 3)];
+      card.appendChild(bar);
+
+      card.addEventListener('click', (e) => {
+        stopAnimPlayback();
+        if (e.shiftKey) {
+          const from = Math.min(lastClickedPanelIdx, m.idx);
+          const to = Math.max(lastClickedPanelIdx, m.idx);
+          for (let k = from; k <= to; k++) if (animFrames[k]) selectedPanelIds.add(animFrames[k].id);
+          loadFrameSlot(m.idx, false);
+        } else if (e.ctrlKey || e.metaKey) {
+          if (selectedPanelIds.has(p.id) && selectedPanelIds.size > 1) selectedPanelIds.delete(p.id);
+          else selectedPanelIds.add(p.id);
+          lastClickedPanelIdx = m.idx;
+          loadFrameSlot(m.idx, false);
+        } else {
+          selectedPanelIds = new Set([p.id]);
+          lastClickedPanelIdx = m.idx;
+          loadFrameSlot(m.idx, true);
+        }
+      });
+
+      card.addEventListener('contextmenu', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        openRetimeModal(m.idx);
+      });
+
+      panelTrack.appendChild(card);
+
+      // Dedicated Split-Edge Grab Handle right on the boundary between panels
+      const splitGrab = document.createElement('div');
+      splitGrab.className = 'tl-split-grab';
+      splitGrab.dataset.sidx = m.idx;
+      splitGrab.style.left = Math.round(m.endFrame * tlState.pxPerFrame) + 'px';
+      splitGrab.title = `Drag split left/right to roll-retime without sliding downstream frames (hold Shift or enable Ripple to push later frames; Right-Click to type exact frames)`;
+      splitGrab.innerHTML = '<span class="grab-pill">◂▸</span>';
+
+      splitGrab.addEventListener('contextmenu', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        openRetimeModal(m.idx);
+      });
+
+      splitGrab.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        e.preventDefault(); e.stopPropagation();
+        stopAnimPlayback();
+        splitGrab.setPointerCapture(e.pointerId);
+        splitGrab.classList.add('dragging');
+        const startX = e.clientX;
+        const origDur = p.duration;
+        const nextP = animFrames[m.idx + 1] || null;
+        const origNextDur = nextP ? nextP.duration : null;
+
+        const showToast = (clientX, curMeta, isRippleMode) => {
+          const mm = curMeta[m.idx];
+          const sec = (p.duration / tlState.fps).toFixed(2);
+          if (!isRippleMode && nextP) {
+            const nm = curMeta[m.idx + 1];
+            toast.textContent = `Roll · P${String(mm.panelNum).padStart(2, '0')}: ${p.duration}f | P${String(nm.panelNum).padStart(2, '0')}: ${nextP.duration}f (downstream locked)`;
+          } else {
+            toast.textContent = `${isRippleMode && nextP ? 'Ripple · ' : ''}S${String(mm.scene).padStart(2, '0')}·P${String(mm.panelNum).padStart(2, '0')}: ${p.duration}f (${sec}s) · End ${formatTimecode(mm.endFrame, tlState.fps)}`;
+          }
+          const r = splitGrab.getBoundingClientRect();
+          toast.style.left = Math.max(130, Math.min(window.innerWidth - 130, clientX)) + 'px';
+          toast.style.top = (r.top - 10) + 'px';
+          toast.style.display = 'block';
+        };
+        showToast(e.clientX, meta, tlState.ripple || e.shiftKey || !nextP);
+
+        const onMove = (ev) => {
+          const rawDelta = Math.round((ev.clientX - startX) / tlState.pxPerFrame);
+          const isRippleMode = tlState.ripple || ev.shiftKey || !nextP;
+          if (isRippleMode) {
+            p.duration = Math.max(1, Math.min(tlState.fps * 150, origDur + rawDelta));
+            if (nextP) nextP.duration = origNextDur;
+          } else {
+            // Default Roll Edit: adjust split between p and nextP while keeping all later frames locked in place!
+            const minDelta = -(origDur - 1);
+            const maxDelta = origNextDur - 1;
+            const delta = Math.max(minDelta, Math.min(maxDelta, rawDelta));
+            p.duration = origDur + delta;
+            nextP.duration = origNextDur - delta;
+          }
+          const updatedMeta = updatePanelTrackPositionsLive();
+          showToast(ev.clientX, updatedMeta, isRippleMode);
+        };
+        const onUp = () => {
+          splitGrab.classList.remove('dragging');
+          toast.style.display = 'none';
+          splitGrab.removeEventListener('pointermove', onMove);
+          splitGrab.removeEventListener('pointerup', onUp);
+          splitGrab.removeEventListener('pointercancel', onUp);
+          renderTimelineStrip();
+        };
+        splitGrab.addEventListener('pointermove', onMove);
+        splitGrab.addEventListener('pointerup', onUp);
+        splitGrab.addEventListener('pointercancel', onUp);
+      });
+
+      panelTrack.appendChild(splitGrab);
+    });
+
+    // 2. Render Audio Track Headers & Waveform Lanes
+    const hdrWrap = document.getElementById('tlAudioHeaders');
+    const lanesWrap = document.getElementById('tlAudioTracks');
+    hdrWrap.innerHTML = '';
+    lanesWrap.innerHTML = '';
+
+    audioTracks.forEach((tr, tIdx) => {
+      const hdr = document.createElement('div');
+      hdr.className = 'tl-audio-hdr';
+      hdr.innerHTML = `
+        <span class="a-name">${tr.name}</span>
+        <button class="tl-hdr-icon ${tr.muted ? 'muted' : ''}" data-aact="mute" title="Mute / Unmute Track">${tr.muted ? '🔇' : '🔊'}</button>
+        <button class="tl-hdr-icon ${tr.locked ? 'locked' : ''}" data-aact="lock" title="Lock / Unlock Track">${tr.locked ? '🔒' : '🔓'}</button>
+        <button class="tl-hdr-icon" data-aact="wave" title="Toggle Waveform Display">${tr.showWave ? '∿' : '—'}</button>
+        <button class="tl-hdr-icon" data-aact="import" title="Import AIFF / WAV / MP3 onto ${tr.name}">+</button>
+      `;
+      hdr.addEventListener('click', (e) => {
+        const act = e.target.getAttribute('data-aact');
+        if (act === 'mute') { tr.muted = !tr.muted; renderTimelineStrip(); }
+        else if (act === 'lock') { tr.locked = !tr.locked; renderTimelineStrip(); }
+        else if (act === 'wave') { tr.showWave = !tr.showWave; renderTimelineStrip(); }
+        else if (act === 'import') { tlState.importTargetTrackIdx = tIdx; document.getElementById('fileInputAudio').click(); }
+      });
+      hdrWrap.appendChild(hdr);
+
+      const lane = document.createElement('div');
+      lane.className = 'tl-audio-lane' + (tr.muted ? ' muted' : '');
+
+      tr.clips.forEach((clip, cIdx) => {
+        const clipLeft = Math.round(clip.startFrame * tlState.pxPerFrame);
+        const clipW = Math.max(24, Math.round(clip.durationSec * tlState.fps * tlState.pxPerFrame));
+        const el = document.createElement('div');
+        el.className = 'tl-audio-clip';
+        el.style.left = clipLeft + 'px';
+        el.style.width = clipW + 'px';
+        el.title = `${clip.name} (${clip.durationSec.toFixed(2)}s) — drag horizontally to reposition`;
+
+        if (tr.showWave) {
+          const wc = document.createElement('canvas');
+          drawAudioClipWaveform(wc, clip, clipW);
+          el.appendChild(wc);
+        }
+
+        const tag = document.createElement('span');
+        tag.className = 'tl-clip-tag';
+        tag.textContent = `${clip.name} (${clip.durationSec.toFixed(1)}s)`;
+        el.appendChild(tag);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'tl-clip-del';
+        delBtn.textContent = '×';
+        delBtn.title = 'Remove Audio Clip';
+        delBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (tr.locked) return;
+          tr.clips.splice(cIdx, 1);
+          renderTimelineStrip();
+        });
+        el.appendChild(delBtn);
+
+        // Drag clip horizontally to adjust startFrame
+        el.addEventListener('pointerdown', (e) => {
+          if (tr.locked || e.target === delBtn) return;
+          e.stopPropagation();
+          stopAnimPlayback();
+          el.setPointerCapture(e.pointerId);
+          const startX = e.clientX, origStartF = clip.startFrame;
+          const onMove = (ev) => {
+            const df = Math.round((ev.clientX - startX) / tlState.pxPerFrame);
+            clip.startFrame = Math.max(0, origStartF + df);
+            el.style.left = Math.round(clip.startFrame * tlState.pxPerFrame) + 'px';
+          };
+          const onUp = () => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerup', onUp);
+            renderTimelineStrip();
+          };
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerup', onUp);
+        });
+
+        lane.appendChild(el);
+      });
+
+      lanesWrap.appendChild(lane);
+    });
+
+    updateTimelineReadoutsAndPlayhead();
+  }
+
+  // Ruler & Playhead Scrubbing (Supports Slow & Reverse Audio Scrubbing!)
+  (() => {
+    const rulerWrap = document.getElementById('tlRulerWrap');
+    const playheadCap = document.getElementById('tlPlayheadCap');
+    const scrollArea = document.getElementById('tlScrollArea');
+    let scrubbing = false;
+
+    const frameFromClientX = (clientX) => {
+      const r = scrollArea.getBoundingClientRect();
+      const localX = (clientX - r.left) + scrollArea.scrollLeft;
+      return Math.max(0, localX / tlState.pxPerFrame);
+    };
+
+    const startScrub = (e) => {
+      e.preventDefault();
+      stopAnimPlayback();
+      ensureAudioCtx();
+      scrubbing = true;
+      const target = e.currentTarget;
+      target.setPointerCapture(e.pointerId);
+      const f = frameFromClientX(e.clientX);
+      lastScrubWallMs = performance.now() - 40;
+      lastScrubTimeSec = f / tlState.fps;
+      seekPlayheadToFrame(Math.round(f), true, true);
+    };
+    const moveScrub = (e) => {
+      if (!scrubbing) return;
+      const f = frameFromClientX(e.clientX);
+      seekPlayheadToFrame(f, true, false);
+    };
+    const endScrub = () => {
+      if (!scrubbing) return;
+      scrubbing = false;
+      seekPlayheadToFrame(Math.round(tlState.playheadFrame), false, false);
+    };
+
+    [rulerWrap, playheadCap].forEach(el => {
+      el.addEventListener('pointerdown', startScrub);
+      el.addEventListener('pointermove', moveScrub);
+      el.addEventListener('pointerup', endScrub);
+      el.addEventListener('pointercancel', endScrub);
+    });
+
+    // Keep sidebar vertical scroll in sync with track scroll area
+    scrollArea.addEventListener('scroll', () => {
+      const sb = document.getElementById('tlSidebar');
+      if (sb) sb.scrollTop = scrollArea.scrollTop;
+    });
+  })();
+
+  // Dual-Tint Onion Skin (Red = Previous Panel, Green = Next Panel)
   const onionCanvas = document.getElementById('onionCanvas');
   const onionCtx = onionCanvas.getContext('2d');
+  function drawTintedOnionSnap(snap, tintColor, alpha) {
+    if (!snap) return;
+    const buf = document.createElement('canvas'); buf.width = docW; buf.height = docH;
+    const bctx = buf.getContext('2d');
+    const tmp = document.createElement('canvas'); tmp.width = docW; tmp.height = docH;
+    const tctx = tmp.getContext('2d');
+    snap.forEach(s => {
+      if (!s.visible || s.isRef) return;
+      tctx.clearRect(0, 0, docW, docH);
+      if (s.type === 'bitmap' && s.data) tctx.putImageData(s.data, 0, 0);
+      else if (s.type === 'vector' && s.strokes) s.strokes.forEach(st => drawVariableWidthVectorStroke(tctx, st));
+      else return;
+      bctx.drawImage(tmp, 0, 0);
+    });
+    bctx.globalCompositeOperation = 'source-in';
+    bctx.fillStyle = tintColor;
+    bctx.fillRect(0, 0, docW, docH);
+    onionCtx.save();
+    onionCtx.globalAlpha = alpha;
+    onionCtx.drawImage(buf, 0, 0);
+    onionCtx.restore();
+  }
+
   function renderOnionSkin() {
-    if (!animationWorkspaceEnabled || !onionSkinEnabled || activeFrameIdx <= 0) {
+    if (!animationWorkspaceEnabled || !onionSkinEnabled || animFrames.length <= 1) {
       onionCanvas.style.display = 'none';
       return;
     }
     onionCanvas.style.display = 'block';
     onionCtx.clearRect(0, 0, docW, docH);
-    const prevSnap = animFrames[activeFrameIdx - 1];
-    if (!prevSnap) return;
-    prevSnap.forEach(s => {
-      if (!s.visible) return;
-      if (s.type === 'bitmap' && s.data) {
-        const tmp = document.createElement('canvas');
-        tmp.width = docW; tmp.height = docH;
-        tmp.getContext('2d').putImageData(s.data, 0, 0);
-        onionCtx.save(); onionCtx.globalAlpha = 0.25; onionCtx.drawImage(tmp, 0, 0); onionCtx.restore();
-      } else if (s.type === 'vector' && s.strokes) {
-        const tmp = document.createElement('canvas');
-        tmp.width = docW; tmp.height = docH;
-        const tctx = tmp.getContext('2d');
-        s.strokes.forEach(st => drawVariableWidthVectorStroke(tctx, st));
-        onionCtx.save(); onionCtx.globalAlpha = 0.25; onionCtx.drawImage(tmp, 0, 0); onionCtx.restore();
-      }
-    });
+    if (activeFrameIdx > 0 && animFrames[activeFrameIdx - 1]) {
+      drawTintedOnionSnap(animFrames[activeFrameIdx - 1].snap, '#ef4444', 0.28);
+    }
+    if (activeFrameIdx < animFrames.length - 1 && animFrames[activeFrameIdx + 1]) {
+      drawTintedOnionSnap(animFrames[activeFrameIdx + 1].snap, '#22c55e', 0.22);
+    }
   }
 
-  document.getElementById('btnTlPrev').addEventListener('click', () => loadFrameSlot(Math.max(0, activeFrameIdx - 1)));
-  document.getElementById('btnTlNext').addEventListener('click', () => loadFrameSlot(Math.min(animFrames.length - 1, activeFrameIdx + 1)));
-  document.getElementById('btnTlAddFrame').addEventListener('click', () => {
+  // Timeline Panel & Transport Controls
+  function addNewBlankPanel(newScene = false) {
     stopAnimPlayback();
     saveActiveFrameToSlot();
+    const curScene = (animFrames[activeFrameIdx] && animFrames[activeFrameIdx].scene) || 1;
+    const nextScene = newScene ? (Math.max(...animFrames.map(p => p.scene || 1), 0) + 1) : curScene;
     stage.querySelectorAll('canvas.art-layer').forEach(c => c.remove());
     layers = [];
     const roughLayer = createLayer('Rough (Bitmap)', false, 1.0, false, 'bitmap');
@@ -1615,29 +2837,191 @@
     selectedLayerIds = new Set([roughLayer.id]);
     lastClickedLayerIdx = 0;
     rebuildLayerDOM();
-    animFrames.splice(activeFrameIdx + 1, 0, captureCurrentFrameSnapshot());
+    const pnl = makePanelObj(captureCurrentFrameSnapshot(), nextScene, tlState.defaultDuration);
+    animFrames.splice(activeFrameIdx + 1, 0, pnl);
     activeFrameIdx = activeFrameIdx + 1;
+    selectedPanelIds = new Set([pnl.id]);
+    lastClickedPanelIdx = activeFrameIdx;
+    const { meta } = getTimelineLayout();
+    if (meta[activeFrameIdx]) tlState.playheadFrame = meta[activeFrameIdx].startFrame;
     pushHistory();
     renderTimelineStrip(); renderOnionSkin();
-  });
+  }
+
+  function stepTimelineFrame(delta) {
+    stopAnimPlayback();
+    const nextF = Math.max(0, Math.round(tlState.playheadFrame) + delta);
+    seekPlayheadToFrame(nextF, true, true);
+  }
+
+  document.getElementById('btnTlStart').addEventListener('click', () => { stopAnimPlayback(); seekPlayheadToFrame(0, false, false); });
+  document.getElementById('btnTlStepBack').addEventListener('click', () => stepTimelineFrame(-1));
+  document.getElementById('btnTlStepFwd').addEventListener('click', () => stepTimelineFrame(1));
+  document.getElementById('btnTlPrev').addEventListener('click', () => { stopAnimPlayback(); loadFrameSlot(Math.max(0, activeFrameIdx - 1), true); });
+  document.getElementById('btnTlNext').addEventListener('click', () => { stopAnimPlayback(); loadFrameSlot(Math.min(animFrames.length - 1, activeFrameIdx + 1), true); });
+  document.getElementById('btnTlSidePrev').addEventListener('click', () => { stopAnimPlayback(); loadFrameSlot(Math.max(0, activeFrameIdx - 1), true); });
+  document.getElementById('btnTlSideNext').addEventListener('click', () => { stopAnimPlayback(); loadFrameSlot(Math.min(animFrames.length - 1, activeFrameIdx + 1), true); });
+  document.getElementById('btnTlSideAdd').addEventListener('click', () => addNewBlankPanel(false));
+  document.getElementById('btnTlAddFrame').addEventListener('click', () => addNewBlankPanel(false));
+  document.getElementById('btnTlNewScene').addEventListener('click', () => addNewBlankPanel(true));
+
   document.getElementById('btnTlDupFrame').addEventListener('click', () => {
     stopAnimPlayback();
     saveActiveFrameToSlot();
-    animFrames.splice(activeFrameIdx + 1, 0, captureCurrentFrameSnapshot());
-    loadFrameSlot(activeFrameIdx + 1);
+    const cur = animFrames[activeFrameIdx];
+    const dup = makePanelObj(captureCurrentFrameSnapshot(), cur ? cur.scene : 1, cur ? cur.duration : tlState.fps);
+    animFrames.splice(activeFrameIdx + 1, 0, dup);
+    selectedPanelIds = new Set([dup.id]);
+    lastClickedPanelIdx = activeFrameIdx + 1;
+    loadFrameSlot(activeFrameIdx + 1, true);
   });
+
+  document.getElementById('btnTlDelFrame').addEventListener('click', () => {
+    if (animFrames.length <= 1) return;
+    stopAnimPlayback();
+    const toDel = new Set();
+    animFrames.forEach((p, idx) => { if (selectedPanelIds.has(p.id)) toDel.add(idx); });
+    if (!toDel.size) toDel.add(activeFrameIdx);
+    if (toDel.size >= animFrames.length) toDel.delete(0);
+    animFrames = animFrames.filter((_, idx) => !toDel.has(idx));
+    activeFrameIdx = Math.max(0, Math.min(activeFrameIdx, animFrames.length - 1));
+    selectedPanelIds = new Set([animFrames[activeFrameIdx].id]);
+    lastClickedPanelIdx = activeFrameIdx;
+    restoreSnapshot({ activeLayerIdx, snap: animFrames[activeFrameIdx].snap });
+    const { meta } = getTimelineLayout();
+    if (meta[activeFrameIdx]) tlState.playheadFrame = meta[activeFrameIdx].startFrame;
+    renderTimelineStrip(); renderOnionSkin();
+  });
+
   document.getElementById('btnTlOnion').addEventListener('click', (e) => {
     onionSkinEnabled = !onionSkinEnabled;
     e.currentTarget.classList.toggle('active', onionSkinEnabled);
     renderOnionSkin();
   });
+
+  document.getElementById('btnTlRipple').addEventListener('click', (e) => {
+    tlState.ripple = !tlState.ripple;
+    e.currentTarget.classList.toggle('active', tlState.ripple);
+  });
+
+  document.getElementById('btnTlLoop').addEventListener('click', (e) => {
+    tlState.loop = !tlState.loop;
+    e.currentTarget.classList.toggle('active', tlState.loop);
+  });
+
+  document.getElementById('btnTlScrubAudio').addEventListener('click', (e) => {
+    tlState.scrubAudio = !tlState.scrubAudio;
+    e.currentTarget.classList.toggle('active', tlState.scrubAudio);
+    e.currentTarget.textContent = tlState.scrubAudio ? '🔊 Scrub' : '🔇 Scrub';
+  });
+
+  document.getElementById('tlFpsSelect').addEventListener('change', (e) => {
+    stopAnimPlayback();
+    tlState.fps = Number(e.target.value) || 24;
+    renderTimelineStrip();
+  });
+
+  document.getElementById('tlZoomSlider').addEventListener('input', (e) => {
+    tlState.pxPerFrame = Number(e.target.value) || 6;
+    renderTimelineStrip();
+  });
+
+  // Audio Import (AIFF, WAV, MP3) & Track Creation
+  document.getElementById('btnTlImportAudio').addEventListener('click', () => {
+    tlState.importTargetTrackIdx = 0;
+    document.getElementById('fileInputAudio').click();
+  });
+
+  document.getElementById('btnTlAddAudioTrack').addEventListener('click', () => {
+    const num = audioTracks.length + 1;
+    audioTracks.push({ id: 'AT_' + Date.now(), name: 'A' + num, muted: false, locked: false, volume: 1.0, showWave: true, clips: [] });
+    renderTimelineStrip();
+  });
+
+  async function importAudioFileToTrack(file, trackIdx = 0) {
+    if (!file) return;
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const audioBuf = await decodeUniversalAudio(arrayBuf);
+      const track = audioTracks[trackIdx] || audioTracks[0];
+      track.clips.push({
+        id: 'AC_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: file.name,
+        startFrame: Math.max(0, Math.round(tlState.playheadFrame)),
+        durationSec: audioBuf.duration,
+        buffer: audioBuf,
+        revBuffer: null,
+        peaks: computeAudioPeaks(audioBuf)
+      });
+      renderTimelineStrip();
+    } catch (err) {
+      alert('Could not decode audio file "' + file.name + '". Supported formats: AIFF (.aiff/.aif), WAV (.wav), MP3 (.mp3).\nDetails: ' + err.message);
+    }
+  }
+
+  document.getElementById('fileInputAudio').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    await importAudioFileToTrack(file, tlState.importTargetTrackIdx);
+  });
+
+  // Allow dragging & dropping .aiff / .wav / .mp3 directly onto the Timeline
+  const animBarEl = document.getElementById('animTimelineBar');
+  animBarEl.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); });
+  animBarEl.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) importAudioFileToTrack(f, 0);
+  });
+
+  // Frame-Accurate Audio + Panel Playback Loop
   document.getElementById('btnTlPlay').addEventListener('click', (e) => {
-    if (animPlayTimer) { stopAnimPlayback(); return; }
+    if (tlState.playing) { stopAnimPlayback(); return; }
+    saveActiveFrameToSlot();
+    const { contentFrames } = getTimelineLayout();
+    if (tlState.playheadFrame >= contentFrames - 0.5) tlState.playheadFrame = 0;
+
+    tlState.playing = true;
     e.currentTarget.textContent = '❚❚ Stop';
-    animPlayTimer = setInterval(() => {
-      if (animFrames.length <= 1) return;
-      loadFrameSlot((activeFrameIdx + 1) % animFrames.length);
-    }, 140);
+    e.currentTarget.classList.add('play-on');
+
+    const startFromFrame = tlState.playheadFrame;
+    const ctx = ensureAudioCtx();
+    const startWall = performance.now();
+    startPlaybackAudioFrom(startFromFrame / tlState.fps);
+
+    const tick = (now) => {
+      if (!tlState.playing) return;
+      const elapsedSec = (now - startWall) / 1000;
+      const curFrame = startFromFrame + elapsedSec * tlState.fps;
+      const layout = getTimelineLayout();
+
+      if (curFrame >= layout.contentFrames) {
+        if (tlState.loop) {
+          stopPlaybackAudioNodes();
+          tlState.playheadFrame = 0;
+          seekPlayheadToFrame(0, false, false);
+          // Restart loop cleanly
+          stopAnimPlayback();
+          document.getElementById('btnTlPlay').click();
+          return;
+        } else {
+          seekPlayheadToFrame(layout.contentFrames - 1, false, false);
+          stopAnimPlayback();
+          return;
+        }
+      }
+
+      seekPlayheadToFrame(curFrame, false, false);
+      // Auto-scroll timeline to keep playhead visible
+      const sa = document.getElementById('tlScrollArea');
+      const px = curFrame * tlState.pxPerFrame;
+      if (px > sa.scrollLeft + sa.clientWidth - 60 || px < sa.scrollLeft) {
+        sa.scrollLeft = Math.max(0, px - sa.clientWidth * 0.25);
+      }
+      tlState.rafId = requestAnimationFrame(tick);
+    };
+    tlState.rafId = requestAnimationFrame(tick);
   });
 
   // Dockable Tools Rack
@@ -1707,7 +3091,7 @@
     });
   })();
 
-  window.addEventListener('resize', syncLayersIslandPosition);
+  window.addEventListener('resize', () => { syncLayersIslandPosition(); if (animationWorkspaceEnabled) renderTimelineStrip(); });
   document.getElementById('actToggleToolsBar').addEventListener('click', () => { toolsRack.style.display = toolsRack.style.display === 'none' ? 'flex' : 'none'; closeMenus(); });
   document.getElementById('actTogglePuck').addEventListener('click', () => { const p = document.getElementById('brushPuck'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; closeMenus(); });
 
@@ -2200,7 +3584,9 @@
     if (!pts || pts.length < 2) return null;
     const dense = [];
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const p1 = pts[i], p2 = pts[i + 1];
+      const p0 = (i > 0 && !isSharpVectorCorner(pts, i)) ? pts[i - 1] : p1;
+      const p3 = (i + 2 < pts.length && !isSharpVectorCorner(pts, i + 1)) ? pts[i + 2] : p2;
       const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
       const steps = Math.max(2, Math.min(16, Math.ceil(segLen / 3)));
       for (let s = 0; s < steps; s++) {
@@ -2265,18 +3651,110 @@
     return out;
   }
 
+  // Flash / Animate-Style Vector Select & Curve Bow State
+  const vecBowSettings = { spread: 0.85, pinCorners: true };
+  let vecBowHover = { strokeId: null, hitType: null, closestPt: null, nodeIdx: -1 };
+  const vecBowCursorBadge = document.getElementById('vecBowCursorBadge');
+
+  const VEC_BOW_SVGS = {
+    curve: '<svg viewBox="0 0 24 20"><path d="M3 14 Q12 2 21 14" fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round"/><path d="M3 14 Q12 2 21 14" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    corner: '<svg viewBox="0 0 24 20"><path d="M6 3 L6 15 L19 15" fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 3 L6 15 L19 15" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    move: '<svg viewBox="0 0 24 20"><path d="M12 2 V18 M4 10 H20" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><path d="M12 2 V18 M4 10 H20" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+
+  function showVecBowCursorBadge(type, clientX, clientY) {
+    if (!type || currentTool !== 'vecBow') { vecBowCursorBadge.style.display = 'none'; return; }
+    if (vecBowCursorBadge.dataset.type !== type) {
+      vecBowCursorBadge.innerHTML = VEC_BOW_SVGS[type] || '';
+      vecBowCursorBadge.dataset.type = type;
+    }
+    vecBowCursorBadge.style.left = (clientX + 12) + 'px';
+    vecBowCursorBadge.style.top = (clientY + 12) + 'px';
+    vecBowCursorBadge.style.display = 'block';
+  }
+
+  function hideVecBowCursorBadge() {
+    vecBowCursorBadge.style.display = 'none';
+    vecBowHover = { strokeId: null, hitType: null, closestPt: null, nodeIdx: -1 };
+  }
+
+  function isSharpVectorCorner(pts, idx) {
+    if (idx <= 0 || idx >= pts.length - 1) return true;
+    const prev = pts[idx - 1], cur = pts[idx], next = pts[idx + 1];
+    const ax = cur.x - prev.x, ay = cur.y - prev.y;
+    const bx = next.x - cur.x, by = next.y - cur.y;
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    if (la < 0.5 || lb < 0.5) return false;
+    const cosAng = (ax * bx + ay * by) / (la * lb);
+    return cosAng < 0.72; // corner turn sharper than ~44 degrees
+  }
+
+  function findClosestPointOnVectorLayer(L, x, y, maxDistPx = 18) {
+    if (!L || L.type !== 'vector') return null;
+    const maxDoc = maxDistPx / zoom;
+    const cornerHitDoc = 10 / zoom;
+    let best = null;
+
+    L.strokes.forEach(st => {
+      const pts = st.points;
+      if (!pts || pts.length < 2) return;
+
+      // 1. Check sharp corners & endpoints first (Flash-style corner snap)
+      for (let i = 0; i < pts.length; i++) {
+        if (!isSharpVectorCorner(pts, i)) continue;
+        const d = Math.hypot(pts[i].x - x, pts[i].y - y);
+        if (d <= cornerHitDoc && (!best || d < best.dist)) {
+          best = { stroke: st, segIdx: Math.min(i, pts.length - 2), t: i === pts.length - 1 ? 1 : 0, closestPt: { x: pts[i].x, y: pts[i].y }, dist: d, hitType: 'corner', nodeIdx: i };
+        }
+      }
+
+      // 2. Check point-to-segment distance along every segment for curve bowing
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 > 1e-6 ? ((x - a.x) * dx + (y - a.y) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const qx = a.x + t * dx, qy = a.y + t * dy;
+        const d = Math.hypot(x - qx, y - qy);
+        const tol = Math.max(maxDoc, ((a.w + b.w) * 0.25) + 8 / zoom);
+        if (d <= tol && (!best || (best.hitType !== 'corner' && d < best.dist))) {
+          best = { stroke: st, segIdx: i, t, closestPt: { x: qx, y: qy }, dist: d, hitType: 'curve', nodeIdx: -1 };
+        }
+      }
+    });
+    return best;
+  }
+
+  function subdivideSegmentForBowing(st, segIdx) {
+    const a = st.points[segIdx], b = st.points[segIdx + 1];
+    if (!a || !b) return 0;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len <= 22) return 0;
+    const divs = Math.min(20, Math.max(6, Math.ceil(len / 14)));
+    const inserted = [];
+    for (let k = 1; k < divs; k++) {
+      const t = k / divs;
+      inserted.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t });
+    }
+    st.points.splice(segIdx + 1, 0, ...inserted);
+    return inserted.length;
+  }
+
   function renderVectorEditorOverlay(cutterLine = null, widthCursor = null) {
     const L = layers[activeLayerIdx];
-    const isVecTool = currentTool === 'vecNode' || currentTool === 'vecWidth' || currentTool === 'vecCutter';
-    if (!L || L.type !== 'vector' || (!isVecTool && !cutterLine)) { vectorOverlay.style.display = 'none'; return; }
+    const isVecTool = currentTool === 'vecBow' || currentTool === 'vecNode' || currentTool === 'vecWidth' || currentTool === 'vecCutter';
+    if (!L || L.type !== 'vector' || (!isVecTool && !cutterLine)) { vectorOverlay.style.display = 'none'; hideVecBowCursorBadge(); return; }
     vectorOverlay.style.display = 'block';
     vectorOverlay.style.pointerEvents = isVecTool ? 'auto' : 'none';
+    vectorOverlay.style.cursor = currentTool === 'vecBow' ? 'default' : 'crosshair';
     vOvCtx.clearRect(0, 0, docW, docH);
 
     L.strokes.forEach(st => {
       const isSel = st.id === selectedVecStrokeId;
-      vOvCtx.strokeStyle = isSel ? '#38bdf8' : 'rgba(192, 132, 252, 0.45)';
-      vOvCtx.lineWidth = (isSel ? 2 : 1.2) / zoom;
+      const isHover = currentTool === 'vecBow' && st.id === vecBowHover.strokeId;
+      vOvCtx.strokeStyle = isHover ? '#38bdf8' : (isSel ? '#38bdf8' : (currentTool === 'vecBow' ? 'rgba(192, 132, 252, 0.28)' : 'rgba(192, 132, 252, 0.45)'));
+      vOvCtx.lineWidth = (isHover ? 2.4 : (isSel ? 2 : 1.2)) / zoom;
       vOvCtx.beginPath();
       st.points.forEach((p, idx) => { if (idx === 0) vOvCtx.moveTo(p.x, p.y); else vOvCtx.lineTo(p.x, p.y); });
       vOvCtx.stroke();
@@ -2289,7 +3767,26 @@
           vOvCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2); vOvCtx.strokeRect(p.x - r, p.y - r, r * 2, r * 2);
         });
       }
+
+      if (currentTool === 'vecBow' && (isHover || isSel)) {
+        // Show subtle pinned corner / endpoint markers on hovered or selected stroke
+        st.points.forEach((p, idx) => {
+          if (!isSharpVectorCorner(st.points, idx)) return;
+          const isHotCorner = isHover && vecBowHover.hitType === 'corner' && vecBowHover.nodeIdx === idx;
+          const r = (isHotCorner ? 6 : 3.5) / zoom;
+          vOvCtx.fillStyle = isHotCorner ? '#fbbf24' : '#ffffff';
+          vOvCtx.strokeStyle = isHotCorner ? '#0f172a' : '#38bdf8';
+          vOvCtx.lineWidth = 1.5 / zoom;
+          vOvCtx.beginPath(); vOvCtx.arc(p.x, p.y, r, 0, Math.PI * 2); vOvCtx.fill(); vOvCtx.stroke();
+        });
+      }
     });
+
+    if (currentTool === 'vecBow' && vecBowHover.hitType === 'curve' && vecBowHover.closestPt) {
+      const cp = vecBowHover.closestPt;
+      vOvCtx.fillStyle = '#38bdf8'; vOvCtx.strokeStyle = '#0f172a'; vOvCtx.lineWidth = 1.5 / zoom;
+      vOvCtx.beginPath(); vOvCtx.arc(cp.x, cp.y, 4.5 / zoom, 0, Math.PI * 2); vOvCtx.fill(); vOvCtx.stroke();
+    }
 
     if (cutterLine) {
       vOvCtx.strokeStyle = '#ef4444'; vOvCtx.lineWidth = 2 / zoom; vOvCtx.setLineDash([6, 4]);
@@ -2361,7 +3858,7 @@
     if (changed) { renderVectorLayer(L); pushHistory(); }
   }
 
-  let vecEditState = { active: false, cutStart: null };
+  let vecEditState = { active: false, cutStart: null, bowDrag: null };
   vectorOverlay.addEventListener('pointerdown', (e) => {
     const L = layers[activeLayerIdx];
     if (!L || L.type !== 'vector' || L.locked) return;
@@ -2369,6 +3866,67 @@
     const pt = screenToDoc(e.clientX, e.clientY);
     vectorOverlay.setPointerCapture(e.pointerId);
     vecEditState.active = true;
+    vecEditState.bowDrag = null;
+
+    if (currentTool === 'vecBow') {
+      const hit = findClosestPointOnVectorLayer(L, pt.x, pt.y, 18);
+      if (!hit) {
+        selectedVecStrokeId = null;
+        document.getElementById('vecBowStatus').textContent = 'Hover a Vector Line';
+        renderVectorEditorOverlay();
+        return;
+      }
+      const st = hit.stroke;
+      selectedVecStrokeId = st.id;
+      document.getElementById('vecBowStatus').textContent = `${st.points.length} pts · ${e.altKey ? 'Move' : (hit.hitType === 'corner' ? 'Corner' : 'Bow Curve')}`;
+
+      if (e.altKey) {
+        // Move entire vector stroke
+        vecEditState.bowDrag = {
+          mode: 'move', stroke: st, startPt: pt,
+          origPoints: st.points.map(p => ({ ...p }))
+        };
+        showVecBowCursorBadge('move', e.clientX, e.clientY);
+      } else if (hit.hitType === 'corner') {
+        const isClosedEnd = (hit.nodeIdx === 0 || hit.nodeIdx === st.points.length - 1) && Math.hypot(st.points[0].x - st.points[st.points.length - 1].x, st.points[0].y - st.points[st.points.length - 1].y) < 1.5;
+        vecEditState.bowDrag = {
+          mode: 'corner', stroke: st, nodeIdx: hit.nodeIdx, isClosedEnd, startPt: pt,
+          origPoints: st.points.map(p => ({ ...p }))
+        };
+        showVecBowCursorBadge('corner', e.clientX, e.clientY);
+      } else {
+        // Auto-subdivide long straight segments so straight lines & rectangle sides bow into silky curves!
+        subdivideSegmentForBowing(st, hit.segIdx);
+        // Recompute exact closest point & cumulative arc lengths on the subdivided spine
+        const origPoints = st.points.map(p => ({ ...p }));
+        const arc = [0];
+        for (let i = 1; i < origPoints.length; i++) {
+          arc.push(arc[i - 1] + Math.hypot(origPoints[i].x - origPoints[i - 1].x, origPoints[i].y - origPoints[i - 1].y));
+        }
+        // Find exact grab arc-length along spine
+        let grabArc = 0, grabIdx = 0, bestD = Infinity;
+        for (let i = 0; i < origPoints.length - 1; i++) {
+          const a = origPoints[i], b = origPoints[i + 1];
+          const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+          const t = l2 > 1e-6 ? Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / l2)) : 0;
+          const d = Math.hypot(pt.x - (a.x + t * dx), pt.y - (a.y + t * dy));
+          if (d < bestD) { bestD = d; grabIdx = i; grabArc = arc[i] + t * (arc[i + 1] - arc[i]); }
+        }
+        // Find pinned sharp corners / endpoints bracketing grabIdx
+        let leftAnchorIdx = 0, rightAnchorIdx = origPoints.length - 1;
+        if (vecBowSettings.pinCorners) {
+          for (let i = grabIdx; i >= 0; i--) { if (isSharpVectorCorner(origPoints, i)) { leftAnchorIdx = i; break; } }
+          for (let i = grabIdx + 1; i < origPoints.length; i++) { if (isSharpVectorCorner(origPoints, i)) { rightAnchorIdx = i; break; } }
+        }
+        vecEditState.bowDrag = {
+          mode: 'curve', stroke: st, startPt: pt, origPoints, arc, grabArc, leftAnchorIdx, rightAnchorIdx
+        };
+        showVecBowCursorBadge('curve', e.clientX, e.clientY);
+      }
+      renderVectorEditorOverlay();
+      return;
+    }
+
     if (currentTool === 'vecNode') {
       const hit = findClosestVectorStroke(L, pt.x, pt.y, 26);
       if (hit.stroke) {
@@ -2390,6 +3948,73 @@
     const L = layers[activeLayerIdx];
     if (!L || L.type !== 'vector') return;
     const pt = screenToDoc(e.clientX, e.clientY);
+
+    if (currentTool === 'vecBow') {
+      if (vecEditState.active && vecEditState.bowDrag) {
+        const bd = vecEditState.bowDrag;
+        const st = bd.stroke;
+        const dx = pt.x - bd.startPt.x, dy = pt.y - bd.startPt.y;
+        if (bd.mode === 'move') {
+          st.points.forEach((p, i) => { p.x = bd.origPoints[i].x + dx; p.y = bd.origPoints[i].y + dy; });
+          showVecBowCursorBadge('move', e.clientX, e.clientY);
+        } else if (bd.mode === 'corner') {
+          st.points[bd.nodeIdx].x = bd.origPoints[bd.nodeIdx].x + dx;
+          st.points[bd.nodeIdx].y = bd.origPoints[bd.nodeIdx].y + dy;
+          if (bd.isClosedEnd) {
+            const other = bd.nodeIdx === 0 ? st.points.length - 1 : 0;
+            st.points[other].x = st.points[bd.nodeIdx].x;
+            st.points[other].y = st.points[bd.nodeIdx].y;
+          }
+          vecBowHover = { strokeId: st.id, hitType: 'corner', closestPt: { x: st.points[bd.nodeIdx].x, y: st.points[bd.nodeIdx].y }, nodeIdx: bd.nodeIdx };
+          showVecBowCursorBadge('corner', e.clientX, e.clientY);
+        } else if (bd.mode === 'curve') {
+          const { origPoints, arc, grabArc, leftAnchorIdx, rightAnchorIdx } = bd;
+          const totalSpan = Math.max(1, arc[rightAnchorIdx] - arc[leftAnchorIdx]);
+          const leftDist = Math.max(1, grabArc - arc[leftAnchorIdx]);
+          const rightDist = Math.max(1, arc[rightAnchorIdx] - grabArc);
+          const spreadFactor = vecBowSettings.spread; // 0.2 .. 1.0
+          const maxRad = spreadFactor >= 0.96 ? totalSpan : Math.max(36, totalSpan * spreadFactor);
+          const effLeft = Math.min(leftDist, maxRad);
+          const effRight = Math.min(rightDist, maxRad);
+
+          for (let i = 0; i < origPoints.length; i++) {
+            if (vecBowSettings.pinCorners && (i <= leftAnchorIdx || i >= rightAnchorIdx)) {
+              st.points[i].x = origPoints[i].x; st.points[i].y = origPoints[i].y;
+              continue;
+            }
+            const a = arc[i];
+            let u = 1;
+            if (a <= grabArc) u = (grabArc - a) / effLeft;
+            else u = (a - grabArc) / effRight;
+            if (u < 1) {
+              const inf = Math.pow(Math.cos(u * Math.PI * 0.5), 1.35);
+              st.points[i].x = origPoints[i].x + dx * inf;
+              st.points[i].y = origPoints[i].y + dy * inf;
+            } else {
+              st.points[i].x = origPoints[i].x;
+              st.points[i].y = origPoints[i].y;
+            }
+          }
+          vecBowHover = { strokeId: st.id, hitType: 'curve', closestPt: pt, nodeIdx: -1 };
+          showVecBowCursorBadge('curve', e.clientX, e.clientY);
+        }
+        renderVectorLayer(L);
+        renderVectorEditorOverlay();
+        return;
+      }
+
+      // Hover feedback: show Flash / Animate bowed-curve (⌒) or corner (∟) badge!
+      const hit = findClosestPointOnVectorLayer(L, pt.x, pt.y, 18);
+      if (hit) {
+        vecBowHover = { strokeId: hit.stroke.id, hitType: hit.hitType, closestPt: hit.closestPt, nodeIdx: hit.nodeIdx };
+        showVecBowCursorBadge(e.altKey ? 'move' : hit.hitType, e.clientX, e.clientY);
+      } else {
+        hideVecBowCursorBadge();
+      }
+      renderVectorEditorOverlay();
+      return;
+    }
+
     if (currentTool === 'vecNode' && vecEditState.active && selectedVecStrokeId && activeVecNodeIdx !== -1) {
       const st = L.strokes.find(s => s.id === selectedVecStrokeId);
       if (st && st.points[activeVecNodeIdx]) { st.points[activeVecNodeIdx].x = pt.x; st.points[activeVecNodeIdx].y = pt.y; renderVectorLayer(L); renderVectorEditorOverlay(); }
@@ -2402,10 +4027,44 @@
   });
   vectorOverlay.addEventListener('pointerup', (e) => {
     const L = layers[activeLayerIdx]; const pt = screenToDoc(e.clientX, e.clientY);
-    if (currentTool === 'vecCutter' && vecEditState.active && vecEditState.cutStart && L) { trimVectorOverhangsWithSwipe(L, vecEditState.cutStart, pt); renderVectorEditorOverlay(); }
-    else if (vecEditState.active && (currentTool === 'vecNode' || currentTool === 'vecWidth')) pushHistory();
-    vecEditState.active = false; vecEditState.cutStart = null;
+    if (currentTool === 'vecBow' && vecEditState.active && vecEditState.bowDrag) {
+      pushHistory();
+    } else if (currentTool === 'vecCutter' && vecEditState.active && vecEditState.cutStart && L) {
+      trimVectorOverhangsWithSwipe(L, vecEditState.cutStart, pt); renderVectorEditorOverlay();
+    } else if (vecEditState.active && (currentTool === 'vecNode' || currentTool === 'vecWidth')) {
+      pushHistory();
+    }
+    vecEditState.active = false; vecEditState.cutStart = null; vecEditState.bowDrag = null;
   });
+  vectorOverlay.addEventListener('pointerleave', () => {
+    if (!vecEditState.active && currentTool === 'vecBow') { hideVecBowCursorBadge(); renderVectorEditorOverlay(); }
+  });
+
+  // Wire Vector Select & Bow Property Controls
+  document.getElementById('vecBowSpread').addEventListener('input', (e) => {
+    vecBowSettings.spread = Number(e.target.value) / 100;
+    document.getElementById('vecBowSpreadVal').textContent = e.target.value + '%';
+  });
+  document.getElementById('btnVecBowPinCorners').addEventListener('click', (e) => {
+    vecBowSettings.pinCorners = !vecBowSettings.pinCorners;
+    e.currentTarget.textContent = vecBowSettings.pinCorners ? 'ON' : 'OFF';
+    e.currentTarget.classList.toggle('active', vecBowSettings.pinCorners);
+  });
+  document.getElementById('btnVecBowSwitchLayer').addEventListener('click', () => {
+    const vIdx = layers.findIndex(l => l.type === 'vector');
+    if (vIdx !== -1) {
+      activeLayerIdx = vIdx;
+      selectedLayerIds = new Set([layers[vIdx].id]);
+      lastClickedLayerIdx = vIdx;
+      applyLayerOpacities(); syncOpacitySlider(); renderLayerList(); syncToolPropertiesPanel(); renderVectorEditorOverlay();
+    } else {
+      const L = createLayer('Vector Ink ' + (layers.length + 1), false, 1.0, false, 'vector');
+      selectedLayerIds = new Set([L.id]); rebuildLayerDOM(); pushHistory();
+    }
+  });
+  document.getElementById('btnVecBowSmooth').addEventListener('click', () => document.getElementById('btnVecSmooth').click());
+  document.getElementById('btnVecBowRecolor').addEventListener('click', () => document.getElementById('btnVecRecolor').click());
+  document.getElementById('btnVecBowDelete').addEventListener('click', () => document.getElementById('btnVecDeleteStroke').click());
 
   function sculptVectorWidthAt(L, x, y) {
     const rad = vectorWidthSettings.radius, str = vectorWidthSettings.strength, grow = vectorWidthSettings.mode === 'thicken';
@@ -2706,7 +4365,12 @@
 
     stage.querySelectorAll('canvas.art-layer').forEach(c => c.remove());
     layers = []; history = []; redoStack = [];
-    if (!keepAnimFrames) { stopAnimPlayback(); animFrames = []; activeFrameIdx = 0; }
+    if (!keepAnimFrames) {
+      stopAnimPlayback(); animFrames = []; activeFrameIdx = 0;
+      selectedPanelIds = new Set(); lastClickedPanelIdx = 0;
+      tlState.playheadFrame = 0;
+      audioTracks = [{ id: 'AT_1', name: 'A1', muted: false, locked: false, volume: 1.0, showWave: true, clips: [] }];
+    }
 
     swatches = [
       { id: 'SW_DEF_1', hex: '#14171c', linked: true, baseSnap: null, origHex: '#14171c' },
@@ -2949,7 +4613,10 @@
     history.push({ activeLayerIdx, snap });
     if (history.length > 25) history.shift();
     redoStack = [];
-    if (animationWorkspaceEnabled && animFrames[activeFrameIdx]) animFrames[activeFrameIdx] = snap;
+    if (animationWorkspaceEnabled && animFrames[activeFrameIdx]) {
+      animFrames[activeFrameIdx].snap = snap;
+      updateActivePanelThumbnail();
+    }
   }
 
   function restoreSnapshot(entry) {
@@ -3712,7 +5379,7 @@
   }
 
   function syncToolPropertiesPanel() {
-    const views = ['strokePropsView', 'vecNodePropsView', 'vecWidthPropsView', 'vecCutterPropsView', 'guidesPropsView', 'shapePropsView', 'fillPropsView', 'marqueeLassoPropsView', 'selectPropsView', 'transformPropsView', 'warpPropsView', 'pickerPropsView'];
+    const views = ['strokePropsView', 'vecBowPropsView', 'vecNodePropsView', 'vecWidthPropsView', 'vecCutterPropsView', 'guidesPropsView', 'shapePropsView', 'fillPropsView', 'marqueeLassoPropsView', 'selectPropsView', 'transformPropsView', 'warpPropsView', 'pickerPropsView'];
     views.forEach(id => document.getElementById(id).style.display = 'none');
     const titleEl = document.getElementById('propsIslandTitle'); const activeL = layers[activeLayerIdx]; const modeTag = document.getElementById('activeLayerModeTag');
     if (modeTag && activeL) { modeTag.textContent = activeL.type === 'vector' ? 'Target: Vector Ink' : 'Target: Bitmap'; modeTag.style.color = activeL.type === 'vector' ? '#c084fc' : '#38bdf8'; }
@@ -3726,6 +5393,12 @@
       document.getElementById('flagGuideSnap').classList.toggle('active', guideState.snapEnabled);
       document.getElementById('strokePropsView').style.display = 'block';
       renderPresetGrid(); renderBrushPreviews(); syncBrushEditorModal();
+    } else if (currentTool === 'vecBow') {
+      titleEl.textContent = 'Vector Select & Curve Bow';
+      document.getElementById('vecBowPropsView').style.display = 'flex';
+      const hint = document.getElementById('vecBowLayerHint');
+      if (hint) hint.style.display = (!activeL || activeL.type !== 'vector') ? 'flex' : 'none';
+      renderVectorEditorOverlay();
     } else if (currentTool === 'vecNode') { titleEl.textContent = 'Vector Spine / Node Editor'; document.getElementById('vecNodePropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
     else if (currentTool === 'vecWidth') { titleEl.textContent = 'Vector Line Width Sculptor'; document.getElementById('vecWidthPropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
     else if (currentTool === 'vecCutter') { titleEl.textContent = 'Vector Overhang Cutter'; document.getElementById('vecCutterPropsView').style.display = 'flex'; renderVectorEditorOverlay(); }
@@ -4677,6 +6350,9 @@
 
     if (e.key === '[') setBrushSize(getBrush().size - (getBrush().size <= 10 ? 0.5 : 4));
     else if (e.key === ']') setBrushSize(getBrush().size + (getBrush().size < 10 ? 0.5 : 4));
+    else if (e.key === ',' && animationWorkspaceEnabled) { e.preventDefault(); stepTimelineFrame(-1); }
+    else if (e.key === '.' && animationWorkspaceEnabled) { e.preventDefault(); stepTimelineFrame(1); }
+    else if (e.key === 'Home' && animationWorkspaceEnabled) { e.preventDefault(); stopAnimPlayback(); seekPlayheadToFrame(0, false, false); }
     else if (e.key === '1') { zoom = Math.max(0.15, zoom * 0.85); applyStageTransform(); }
     else if (e.key === '2') { zoom = Math.min(6, zoom * 1.18); applyStageTransform(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); clearSelectionOrActiveLayer(); }
@@ -4694,7 +6370,9 @@
     else if (key === 'f') selectTool('fountain');
     else if (key === 'u') selectTool('smudge');
     else if (key === 'e') selectTool(e.shiftKey ? 'hardEraser' : 'eraser');
+    else if (key === 'v' && e.shiftKey) { e.preventDefault(); selectTool('vecBow'); }
     else if (key === 'v') selectTool('vecNode');
+    else if (key === 'j') selectTool('vecBow');
     else if (key === 'q') selectTool('vecWidth');
     else if (key === 'x') selectTool('vecCutter');
     else if (key === 'd') selectTool('guides');
@@ -4710,6 +6388,7 @@
     else if (e.key === 'Enter' && transformState.active) exitTransform(true);
     else if (e.key === 'Enter' && warpState.active) exitWarp(true);
     else if (e.key === 'Escape') {
+      if (retimeModal.classList.contains('open')) closeRetimeModal();
       if (transformState.active) exitTransform(false);
       if (warpState.active) exitWarp(false);
       if (colorSel.active) clearColorSelection();
