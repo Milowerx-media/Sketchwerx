@@ -1,6 +1,24 @@
-# Sketchwerx Studio v2.5
+# Sketchwerx Studio v2.6
 
 A single-file, zero-dependency HTML5 digital illustration, vector inking, storyboarding, and 2D animation studio built for desktop browsers and **iPad + Apple Pencil**.
+
+---
+
+## What's New in v2.6
+- **Storyboard Pro / SketchBook Pro Smooth Stroke Engine:**
+  - **Solid-Center → Smooth Zero-Opacity Falloff:** Replaced stepped halo/spatter dabs with a spacing-compensated continuous bell-curve radial falloff so the centerline reaches rich solid opacity while the sides drift smoothly down to `0%` with zero beading or dark outer rings.
+  - **Quadratic Midpoint Splines & Arc-Length Spacing:** Tight uniform spacing (`3.5%–6.5%`) with quadratic curve interpolation for silky, bead-free curves.
+  - **Per-Stroke Opacity Buffer & World-Aligned Additive Paper Tooth:** Caps single-stroke max opacity cleanly with zero blotchy self-intersections and applies canvas-aligned fine paper grain (`scale 8`) that shows tooth on light strokes/feathered edges and fills in smoothly under pressure.
+  - **Matched Storyboard Pro Presets:** **`SBPro Texture Brush` (`B`)** matches your Storyboard Pro `Brush 1` & `Texture 1–14` sizes (`5`–`61px`, `13.7%` min size, `0.3/5` soft core, `75.3%` max stroke opacity, aligned paper tooth), and **`Solid Brush / Sharpie Ink` (`K`)** includes **`Solid Brush 1`** (`5px`, `20%` min size, `5/5` crisp edge).
+- **Slim Studio Workspace Layout:**
+  - **Drag-to-Dock Slim Tools Rack:** Grab the `⋮⋮ TOOLS` handle and drag to any screen edge (left, right, top, or bottom) to dock with a live glow preview—no wasted toolbar margin.
+  - **Aligned Slim Right Column:** **Layers → Tool Properties → Color Editor** stack cleanly along the right edge (`256px` wide) to maximize drawing real estate.
+  - **Streamlined Layers Panel:** Layer actions (`Dupe`, `Merge`, `Clear`, `Del`) live in a top-right pull-down menu (`▾`), and new layer creation (`+ BMP`, `+ VEC`, `+ REF`) sits in a compact footer bar at the bottom of the palette.
+  - **Dockable Tabbed Palettes:** Drag **Layers**, **Tool Properties**, or **Color Editor** onto one another to merge into tabs; drag a tab out (or tap `↗`) to undock again.
+- **One-Click Animation ↔ Drawing Mode Switch:** Toggle seamlessly between **🎬 Anim Mode** and **✏ Draw Mode** from the top bar, `File` menu, or timeline header (`✏ Draw`).
+- **Perspective Guides HUD & Full Tool-Exit Hardening:**
+  - Added a bottom-center **Guides HUD** (`✓ Keep & Draw` / `✕ Hide & Exit` / `⌖ Snap`) matching Warp and Free Transform.
+  - Re-clicking **Guides** (`D`), **Warp**, or **Free Transform** toggles them off cleanly; tapping **`⌖ Snap`** off on iPad hides guides cleanly; **`Esc`** dismisses all active tools, overlays, selections, and modals; fixed `Shift` straight-line preview release, vector-tool bitmap guard, and iPad `pointercancel` cleanup.
 
 ---
 
@@ -23,10 +41,10 @@ Because Sketchwerx Studio is completely self-contained in `index.html`, you can 
 ### Drawing, Brushes & Color
 - **12 Brush & Eraser Engines:** Graphite Pencil (`P`), Graphite-Airbrush (`B`), Tapering Sharpie Ink Pen (`K`), Soft Airbrush (`A`), Chisel Calligrapher (`C`), Technical Ink Pen (`T`), Sable Round Brush (`R`), Sumi Ink Brush (`S`), Fountain Nib Pen (`F`), **Real-Time Wet Smudge / Blender (`U`)**, Hard Block Eraser (`Shift+E`), and Soft Kneaded Eraser (`E`).
 - **Full Brush Properties Modal:** Double-click any brush icon (or click `⚙ Edit`) to tune tip shape (`Circle`, `Diamond`, `Square`), pressure curve gamma, roundness/angle, core hardness, spacing, stabilizer, spatter, halo, and save custom presets.
-- **Dockable Tabbed Palettes:** Drag any floating palette (**Layers**, **Tool Properties**, **Color Editor**) onto another to dock them together into a single tabbed window. Click tabs to switch, drag a tab out (or tap `↗`) to undock it again, and drag the `⋮⋮` grip to move the entire tabbed group.
+- **Drag-to-Dock Toolbar & Dockable Tabbed Palettes:** Drag the `⋮⋮ TOOLS` rack to any edge (L/R/T/B), or drop **Layers**, **Tool Properties**, and **Color Editor** onto one another to combine them into tabs.
 - **1-Inch Teardrop Brush Puck:** Scrub left/right across the floating puck to resize your brush on the fly, or drag its grip dot to reposition it.
 - **Color Wheel & Stage-Linked Swatches:** Drawn colors auto-link to your swatch palette with real-time **Hue / Saturation / Lightness** adjustments across linked swatches or active selections, plus Swatch JSON import/export.
-- **Live Symmetry & Guides:** Cycle **Off / Vertical / Horizontal / Quad** symmetry (`M`) on both Bitmap and Vector layers, plus **1-, 2-, and 3-Point Perspective**, **Resizable Ellipse**, and **Straight Ruler** guides (`D`) with magnetic snapping.
+- **Live Symmetry & Perspective/Ruler Guides:** Cycle **Off / Vertical / Horizontal / Quad** symmetry (`M`) on both Bitmap and Vector layers, plus **1-, 2-, and 3-Point Perspective**, **Resizable Ellipse**, and **Straight Ruler** guides (`D`) with magnetic snapping and one-click **Keep & Draw** / **Hide & Exit**.
 
 ### Hybrid Bitmap + Vector Ink Layers
 - **Bitmap & Vector Ink Layers:** Mix raster sketch/color layers with editable variable-width **Vector Ink** layers.
@@ -44,7 +62,7 @@ Because Sketchwerx Studio is completely self-contained in `index.html`, you can 
 - **16-Point Bicubic Warp Lattice (`Ctrl+T`):** 4×4 mesh warp, Perspective, Skew, Flop H/V, and draggable Center Pivot.
 
 ### Storyboard Pro–Style Animation Timeline & Audio Scrubbing
-- **Timeline Workspace (`🎬 Anim Mode`):**
+- **Timeline Workspace (`🎬 Anim Mode` ↔ `✏ Draw Mode`):**
   - **Timecode Sidebar:** Live `HH:MM:SS:FF` playhead timecode & total duration, `Scene` / `Panel` counters, active duration readout, and quick `‹ + ›` panel controls.
   - **Storyboard Panels (Default `2f` on 2s):** Live thumbnails, `S01·P01` scene/panel numbering, `+ Panel`, `Dup`, `+ Scene`, `Del`, **12 / 24 / 30 fps**, zoomable ruler, and **Red/Green Dual-Tint Onion Skin**.
   - **Tactile Split-Edge Retiming (`◂▸`):** Drag the split between any two panels to roll-retime them **without sliding downstream frames** by default (toggle **`Ripple`** or hold **`Shift`** to push later frames).
@@ -72,7 +90,7 @@ Because Sketchwerx Studio is completely self-contained in `index.html`, you can 
 | `E` / `Shift+E` | Soft Eraser / Hard Block Eraser |
 | `J` or `Shift+V` | Vector Select & Curve Bow (Flash/Animate) |
 | `V` / `Q` / `X` | Vector Node Editor / Width Sculptor / Overhang Cutter |
-| `D` / `O` / `Y` | Perspective & Ruler Guides / Circle / Square |
+| `D` / `O` / `Y` | Perspective & Ruler Guides (toggle) / Circle / Square |
 | `G` / `I` | Paint Bucket / Eyedropper |
 | `Shift+R` / `Shift+L` / `W` / `Shift+W` | Marquee / Lasso / Magic Wand / Select by Color |
 | `Shift+T` / `Ctrl+T` | Move & Free Transform / 16-Point Warp |
@@ -83,4 +101,5 @@ Because Sketchwerx Studio is completely self-contained in `index.html`, you can 
 | `Space + Drag` / `1` / `2` | Pan / Zoom Out / Zoom In |
 | `L` / `H` / `M` / `Shift+P` | Light Table / Flip View / Symmetry / Palm Reject |
 | `,` / `.` / `Home` | Step Timeline Back 1f / Forward 1f / Jump to Start |
+| `Enter` / `Esc` | Apply Active Tool (Warp/Transform/Keep Guides) / Cancel & Hide Active Tool, Selection, or Modal |
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | New Canvas / Open Project / Save PNG |
