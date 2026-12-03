@@ -189,26 +189,68 @@
   #guideOverlay { pointer-events: auto; z-index: 49; display: none; }
   #warpOverlay { pointer-events: auto; z-index: 50; display: none; }
 
-  /* Floating Islands */
+  /* Floating & Tab-Dockable Islands */
   .island {
     position: fixed; background: rgba(37, 41, 48, 0.96);
     border: 1px solid #464e5d; border-radius: 9px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.55); z-index: 1200;
     backdrop-filter: blur(8px);
+    transition: box-shadow 0.12s, border-color 0.12s;
+  }
+  .island.drop-dock-target {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 14px 36px rgba(0,0,0,0.75) !important;
+  }
+  .island.drop-dock-target::after {
+    content: "⊕ Drop to Dock as Tab";
+    position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
+    background: rgba(2, 132, 199, 0.96); color: #fff; border: 1px solid #bae6fd;
+    font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 12px;
+    pointer-events: none; z-index: 50; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
   }
   .island-head {
     height: 28px; background: #1e2228; border-bottom: 1px solid var(--border);
-    border-radius: 8px 8px 0 0; padding: 0 8px;
-    display: flex; align-items: center; justify-content: space-between;
+    border-radius: 8px 8px 0 0; padding: 0 6px 0 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
     cursor: grab; font-weight: 600; font-size: 11px; color: #cbd5e1;
   }
   .island-head:active { cursor: grabbing; }
+  .island-head.has-tabs { padding: 0 4px 0 3px; background: #171a20; }
+  .island-tabbar {
+    display: none; flex: 1; align-items: stretch; gap: 2px; height: 100%;
+    overflow-x: auto; scrollbar-width: none; min-width: 0;
+  }
+  .island-tabbar::-webkit-scrollbar { display: none; }
+  .island-head.has-tabs .island-tabbar { display: flex; }
+  .island-head.has-tabs > .island-solo-title { display: none; }
+  .island-drag-grip { display: none; color: #64748b; font-size: 11px; padding: 0 3px; cursor: grab; flex-shrink: 0; }
+  .island-head.has-tabs > .island-drag-grip { display: inline-flex; align-items: center; }
+  .island-tab {
+    display: inline-flex; align-items: center; gap: 4px; padding: 0 8px;
+    height: 25px; margin-top: 3px; border-radius: 5px 5px 0 0;
+    background: #222731; border: 1px solid #353c4a; border-bottom: none;
+    color: #94a3b8; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0; transition: background 0.08s, color 0.08s;
+  }
+  .island-tab:hover { background: #2c3340; color: #e2e8f0; }
+  .island-tab.active {
+    background: #2f3644; color: #ffffff; border-color: #4f596d;
+    border-top: 2px solid #38bdf8;
+  }
+  .island-tab-undock {
+    background: transparent; border: none; color: #7dd3fc; font-size: 10px;
+    line-height: 1; padding: 1px 2px; border-radius: 3px; cursor: pointer;
+    opacity: 0.75;
+  }
+  .island-tab-undock:hover { background: rgba(56,189,248,0.22); color: #fff; opacity: 1; }
+  .island-body { max-height: calc(100vh - 82px - var(--anim-bar-h)); overflow-y: auto; }
   .island-toggle {
     background: none; border: none; color: var(--text-dim); cursor: pointer;
-    font-size: 12px; padding: 2px 5px; border-radius: 4px;
+    font-size: 12px; padding: 2px 5px; border-radius: 4px; flex-shrink: 0;
   }
   .island-toggle:hover { background: #333945; color: #fff; }
-  .island.collapsed .island-body { display: none; }
+  .island.collapsed .island-body { display: none !important; }
   .island.collapsed { width: auto !important; }
 
   /* Layers Island */
@@ -6178,7 +6220,12 @@
   window.addEventListener('click', closeMenus);
 
   document.querySelectorAll('[data-toggle-island]').forEach(btn => {
-    btn.addEventListener('click', () => { const el = document.getElementById(btn.getAttribute('data-toggle-island')); el.style.display = el.style.display === 'none' ? 'block' : 'none'; closeMenus(); });
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-toggle-island');
+      if (typeof toggleOrRevealPalette === 'function') toggleOrRevealPalette(id);
+      else { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+      closeMenus();
+    });
   });
 
   document.getElementById('actNew').addEventListener('click', () => { closeMenus(); document.getElementById('newModal').classList.add('open'); });
@@ -6286,12 +6333,321 @@
     closeMenus(); clearSelectionOrActiveLayer();
   });
 
-  // Draggable & Collapsible Islands
-  document.querySelectorAll('.island').forEach(isl => {
-    const head = isl.querySelector('.island-head'); let drag = false, ox = 0, oy = 0;
-    head.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = true; head.setPointerCapture(e.pointerId); const r = isl.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; });
-    head.addEventListener('pointermove', (e) => { if (!drag) return; isl.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px'; isl.style.top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px'; isl.style.right = 'auto'; });
-    head.addEventListener('pointerup', () => drag = false);
+  // ============================================================================
+  // Dockable, Tabbed & Tear-Off Floating Palette Islands
+  // ============================================================================
+  const PALETTE_DEFS = {
+    layersIsland: { label: 'Layers', minW: 268 },
+    propsIsland:  { label: 'Properties', minW: 320 },
+    colorIsland:  { label: 'Color', minW: 320 }
+  };
+  const paletteBodies = {};
+  const dockGroups = {}; // hostId -> { tabs: [paletteId, ...], activeTab: paletteId }
+  let islandTopZ = 1210;
+
+  function raiseIsland(el) {
+    if (!el) return;
+    islandTopZ += 1;
+    el.style.zIndex = islandTopZ;
+  }
+
+  function findHostOfPalette(paletteId) {
+    for (const [hostId, grp] of Object.entries(dockGroups)) {
+      if (grp.tabs.includes(paletteId)) return hostId;
+    }
+    return paletteId;
+  }
+
+  function findDockTargetAt(clientX, clientY, excludeHostId) {
+    let best = null;
+    let bestZ = -1;
+    Object.keys(PALETTE_DEFS).forEach(id => {
+      if (id === excludeHostId) return;
+      const el = document.getElementById(id);
+      if (!el || el.style.display === 'none') return;
+      const r = el.getBoundingClientRect();
+      const pad = 10;
+      if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad) {
+        const z = Number(el.style.zIndex) || 1200;
+        if (z >= bestZ) { bestZ = z; best = id; }
+      }
+    });
+    return best;
+  }
+
+  function clearAllDockHighlights() {
+    document.querySelectorAll('.island.drop-dock-target').forEach(el => el.classList.remove('drop-dock-target'));
+  }
+
+  function renderDockHost(hostId) {
+    const hostEl = document.getElementById(hostId);
+    const grp = dockGroups[hostId];
+    if (!hostEl || !grp) return;
+
+    if (grp.tabs.length === 0) {
+      hostEl.style.display = 'none';
+      return;
+    }
+
+    if (!grp.tabs.includes(grp.activeTab)) grp.activeTab = grp.tabs[0];
+
+    // Ensure every tab's body is physically attached inside hostEl
+    grp.tabs.forEach(pid => {
+      const body = paletteBodies[pid];
+      if (!body) return;
+      if (body.parentNode !== hostEl) hostEl.appendChild(body);
+      body.style.display = (pid === grp.activeTab) ? '' : 'none';
+    });
+
+    const head = hostEl.querySelector('.island-head');
+    const tabbar = head.querySelector('.island-tabbar');
+    const isMulti = grp.tabs.length > 1;
+    head.classList.toggle('has-tabs', isMulti);
+
+    // Width accommodates the widest docked palette
+    const reqW = Math.max(...grp.tabs.map(pid => PALETTE_DEFS[pid].minW));
+    hostEl.style.width = reqW + 'px';
+    if (isMulti) {
+      hostEl.style.maxHeight = 'none';
+      hostEl.style.overflow = 'visible';
+    }
+
+    tabbar.innerHTML = '';
+    if (isMulti) {
+      grp.tabs.forEach(pid => {
+        const isActive = pid === grp.activeTab;
+        const tab = document.createElement('div');
+        tab.className = 'island-tab' + (isActive ? ' active' : '');
+        tab.dataset.tabpid = pid;
+        tab.title = `Click to switch to ${PALETTE_DEFS[pid].label} — drag out to undock into its own palette`;
+        const lbl = document.createElement('span');
+        lbl.textContent = PALETTE_DEFS[pid].label;
+        tab.appendChild(lbl);
+
+        const undockBtn = document.createElement('button');
+        undockBtn.className = 'island-tab-undock';
+        undockBtn.textContent = '↗';
+        undockBtn.title = `Undock ${PALETTE_DEFS[pid].label} into its own floating palette`;
+        undockBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+        undockBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const r = hostEl.getBoundingClientRect();
+          const w = PALETTE_DEFS[pid].minW;
+          const popX = (r.left > window.innerWidth / 2) ? Math.max(12, r.left - w - 12) : Math.min(window.innerWidth - w - 12, r.right + 12);
+          undockTabToFloating(hostId, pid, popX, Math.max(46, Math.min(window.innerHeight - 160, r.top)));
+        });
+        tab.appendChild(undockBtn);
+
+        // Click to switch tab, OR drag tab > 24px away to tear off / move to another palette!
+        tab.addEventListener('pointerdown', (e) => {
+          if (e.target === undockBtn) return;
+          e.stopPropagation();
+          raiseIsland(hostEl);
+          tab.setPointerCapture(e.pointerId);
+          const startX = e.clientX, startY = e.clientY;
+          let tearing = false;
+          let hoveredTarget = null;
+
+          const onMove = (ev) => {
+            const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+            if (!tearing && dist > 24) {
+              tearing = true;
+              tab.style.opacity = '0.5';
+            }
+            if (tearing) {
+              clearAllDockHighlights();
+              hoveredTarget = findDockTargetAt(ev.clientX, ev.clientY, hostId);
+              if (hoveredTarget) document.getElementById(hoveredTarget).classList.add('drop-dock-target');
+            }
+          };
+          const onUp = (ev) => {
+            tab.style.opacity = '';
+            tab.removeEventListener('pointermove', onMove);
+            tab.removeEventListener('pointerup', onUp);
+            tab.removeEventListener('pointercancel', onUp);
+            clearAllDockHighlights();
+            if (!tearing) {
+              grp.activeTab = pid;
+              hostEl.classList.remove('collapsed');
+              const cBtn = hostEl.querySelector('.island-toggle');
+              if (cBtn) cBtn.textContent = '▾';
+              renderDockHost(hostId);
+              refreshPaletteVisuals(pid);
+            } else if (hoveredTarget && hoveredTarget !== hostId) {
+              moveSingleTabBetweenHosts(hostId, pid, hoveredTarget);
+            } else {
+              undockTabToFloating(hostId, pid, ev.clientX - 80, ev.clientY - 14);
+            }
+          };
+          tab.addEventListener('pointermove', onMove);
+          tab.addEventListener('pointerup', onUp);
+          tab.addEventListener('pointercancel', onUp);
+        });
+
+        tabbar.appendChild(tab);
+      });
+    } else {
+      // Ensure solo title matches the single palette currently housed here
+      const soloId = grp.tabs[0];
+      const soloSpan = head.querySelector('.island-solo-title');
+      if (soloSpan && soloId !== hostId) soloSpan.textContent = PALETTE_DEFS[soloId].label;
+    }
+
+    refreshPaletteVisuals(grp.activeTab);
+  }
+
+  function refreshPaletteVisuals(pid) {
+    if (pid === 'colorIsland') drawColorWheel();
+    else if (pid === 'propsIsland' && toolConfigs[currentTool]) renderBrushPreviews();
+  }
+
+  function mergeHostIntoTarget(srcHostId, dstHostId) {
+    if (!srcHostId || !dstHostId || srcHostId === dstHostId) return;
+    const srcGrp = dockGroups[srcHostId];
+    const dstGrp = dockGroups[dstHostId];
+    if (!srcGrp || !dstGrp || !srcGrp.tabs.length) return;
+
+    const newlyActive = srcGrp.activeTab || srcGrp.tabs[0];
+    srcGrp.tabs.forEach(pid => {
+      if (!dstGrp.tabs.includes(pid)) dstGrp.tabs.push(pid);
+    });
+    dstGrp.activeTab = newlyActive;
+    srcGrp.tabs = [];
+    srcGrp.activeTab = null;
+
+    const dstEl = document.getElementById(dstHostId);
+    dstEl.style.display = 'block';
+    dstEl.classList.remove('collapsed');
+    const cBtn = dstEl.querySelector('.island-toggle');
+    if (cBtn) cBtn.textContent = '▾';
+    raiseIsland(dstEl);
+
+    renderDockHost(srcHostId);
+    renderDockHost(dstHostId);
+  }
+
+  function moveSingleTabBetweenHosts(srcHostId, pid, dstHostId) {
+    if (srcHostId === dstHostId) return;
+    const srcGrp = dockGroups[srcHostId];
+    const dstGrp = dockGroups[dstHostId];
+    if (!srcGrp || !dstGrp) return;
+    srcGrp.tabs = srcGrp.tabs.filter(id => id !== pid);
+    if (!dstGrp.tabs.includes(pid)) dstGrp.tabs.push(pid);
+    dstGrp.activeTab = pid;
+
+    const dstEl = document.getElementById(dstHostId);
+    dstEl.style.display = 'block';
+    dstEl.classList.remove('collapsed');
+    raiseIsland(dstEl);
+    renderDockHost(srcHostId);
+    renderDockHost(dstHostId);
+  }
+
+  function undockTabToFloating(srcHostId, pid, clientX, clientY) {
+    const srcGrp = dockGroups[srcHostId];
+    if (!srcGrp || srcGrp.tabs.length <= 1) return;
+
+    // Pick a free shell to host the torn-off palette (prefer its own native shell pid if free!)
+    let targetHostId = pid;
+    if (targetHostId === srcHostId || (dockGroups[targetHostId] && dockGroups[targetHostId].tabs.length > 0)) {
+      const freeId = Object.keys(PALETTE_DEFS).find(id => id !== srcHostId && dockGroups[id].tabs.length === 0);
+      if (!freeId) return;
+      targetHostId = freeId;
+    }
+
+    srcGrp.tabs = srcGrp.tabs.filter(id => id !== pid);
+    dockGroups[targetHostId].tabs = [pid];
+    dockGroups[targetHostId].activeTab = pid;
+
+    const newHost = document.getElementById(targetHostId);
+    newHost.style.display = 'block';
+    newHost.classList.remove('collapsed');
+    newHost.style.right = 'auto';
+    newHost.style.maxHeight = 'none';
+    newHost.style.overflow = 'visible';
+    newHost.style.left = Math.max(8, Math.min(window.innerWidth - PALETTE_DEFS[pid].minW - 8, Math.round(clientX))) + 'px';
+    newHost.style.top = Math.max(44, Math.min(window.innerHeight - 120, Math.round(clientY))) + 'px';
+    const cBtn = newHost.querySelector('.island-toggle');
+    if (cBtn) cBtn.textContent = '▾';
+    raiseIsland(newHost);
+
+    renderDockHost(srcHostId);
+    renderDockHost(targetHostId);
+  }
+
+  function toggleOrRevealPalette(pid) {
+    const hostId = findHostOfPalette(pid);
+    const hostEl = document.getElementById(hostId);
+    const grp = dockGroups[hostId];
+    if (!hostEl || !grp) return;
+
+    if (grp.tabs.length > 1) {
+      hostEl.style.display = 'block';
+      hostEl.classList.remove('collapsed');
+      grp.activeTab = pid;
+      raiseIsland(hostEl);
+      renderDockHost(hostId);
+    } else {
+      const show = hostEl.style.display === 'none';
+      hostEl.style.display = show ? 'block' : 'none';
+      if (show) { raiseIsland(hostEl); refreshPaletteVisuals(pid); }
+    }
+  }
+
+  // Initialize all 3 islands with tabbars, drag-to-dock, and collapse support
+  Object.keys(PALETTE_DEFS).forEach(id => {
+    const isl = document.getElementById(id);
+    if (!isl) return;
+    paletteBodies[id] = isl.querySelector('.island-body');
+    dockGroups[id] = { tabs: [id], activeTab: id };
+
+    const head = isl.querySelector('.island-head');
+    const titleSpan = head.querySelector('span');
+    if (titleSpan) titleSpan.classList.add('island-solo-title');
+    const grip = document.createElement('span');
+    grip.className = 'island-drag-grip';
+    grip.textContent = '⋮⋮';
+    grip.title = 'Drag to move this tabbed palette group (or drop onto another palette)';
+    const tabbar = document.createElement('div');
+    tabbar.className = 'island-tabbar';
+    head.insertBefore(grip, head.firstChild);
+    head.insertBefore(tabbar, head.querySelector('.island-toggle'));
+
+    isl.addEventListener('pointerdown', () => raiseIsland(isl));
+
+    let drag = false, ox = 0, oy = 0, hoveredDockId = null;
+    head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('.island-tab')) return;
+      drag = true;
+      hoveredDockId = null;
+      raiseIsland(isl);
+      head.setPointerCapture(e.pointerId);
+      const r = isl.getBoundingClientRect();
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      isl.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
+      isl.style.top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px';
+      isl.style.right = 'auto';
+      isl.style.maxHeight = 'none';
+      isl.style.overflow = 'visible';
+
+      clearAllDockHighlights();
+      hoveredDockId = findDockTargetAt(e.clientX, e.clientY, id);
+      if (hoveredDockId) document.getElementById(hoveredDockId).classList.add('drop-dock-target');
+    });
+    const finishDrag = () => {
+      if (!drag) return;
+      drag = false;
+      clearAllDockHighlights();
+      if (hoveredDockId && hoveredDockId !== id) {
+        mergeHostIntoTarget(id, hoveredDockId);
+      }
+      hoveredDockId = null;
+    };
+    head.addEventListener('pointerup', finishDrag);
+    head.addEventListener('pointercancel', finishDrag);
   });
 
   document.querySelectorAll('[data-collapse]').forEach(btn => {
