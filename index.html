@@ -5250,10 +5250,14 @@
     ctx.restore();
   }
 
+  // Speed-up: the part of the canvas new dabs have touched since the last flush, so each pen move only redraws that area
+  let strokeDirty = null;
+  const emptyDirty = () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
   function stampDab(ctx, x, y, size, pressure, isEraser, isAutoPreview = false, alphaLock = false, spacingRatio = 0.07) {
     const b = getBrush();
     const effSize = computeEffectiveSize(size, pressure, b, isAutoPreview);
     const rad = Math.max(0.35, effSize * 0.5);
+    if (strokeDirty && ctx === strokeBufCtx) { const pad = rad * (3 + (b.halo || 0) + (b.spatter || 0)) + 6; strokeDirty.x0 = Math.min(strokeDirty.x0, x - pad); strokeDirty.y0 = Math.min(strokeDirty.y0, y - pad); strokeDirty.x1 = Math.max(strokeDirty.x1, x + pad); strokeDirty.y1 = Math.max(strokeDirty.y1, y + pad); }
     const core = Math.max(0, Math.min(1, b.core !== undefined ? b.core : 0.5));
     const softness = 1 - core;
     const pAlpha = b.pressAlpha !== undefined ? b.pressAlpha : 0.5;
@@ -5467,6 +5471,7 @@
     selPreCtx.clearRect(0, 0, docW, docH);
     selPreCtx.drawImage(L.canvas, 0, 0);
     strokeBufCtx.clearRect(0, 0, docW, docH);
+    strokeDirty = emptyDirty();
     activeStrokeTargetCanvas = strokeBufCanvas;
     activeStrokeTargetCtx = strokeBufCtx;
   }
@@ -5477,31 +5482,42 @@
       const b = getBrush();
       const maxOp = Math.max(0.05, Math.min(1, b.strokeOpacity !== undefined ? b.strokeOpacity : 1.0));
       let src = strokeBufCanvas;
+      // only redraw the area new dabs touched (the whole canvas if we don't know)
+      let rx = 0, ry = 0, rw = docW, rh = docH;
+      if (strokeDirty) {
+        if (strokeDirty.x1 < strokeDirty.x0) { if (layers.some(lay => lay.clipped)) refreshClippedLayers(); return; }
+        rx = Math.max(0, Math.floor(strokeDirty.x0)); ry = Math.max(0, Math.floor(strokeDirty.y0));
+        rw = Math.min(docW, Math.ceil(strokeDirty.x1)) - rx; rh = Math.min(docH, Math.ceil(strokeDirty.y1)) - ry;
+        strokeDirty = emptyDirty();
+        if (rw <= 0 || rh <= 0) { if (layers.some(lay => lay.clipped)) refreshClippedLayers(); return; }
+      }
       if (colorSel.active && colorSel.mask) {
         if (selTmpCanvas.width !== docW || selTmpCanvas.height !== docH) {
           selTmpCanvas.width = docW; selTmpCanvas.height = docH;
         }
         selTmpCtx.save();
+        selTmpCtx.setTransform(1, 0, 0, 1, 0, 0);
         selTmpCtx.globalCompositeOperation = 'source-over';
-        selTmpCtx.clearRect(0, 0, docW, docH);
-        selTmpCtx.drawImage(strokeBufCanvas, 0, 0);
+        selTmpCtx.clearRect(rx, ry, rw, rh);
+        selTmpCtx.drawImage(strokeBufCanvas, rx, ry, rw, rh, rx, ry, rw, rh);
         selTmpCtx.globalCompositeOperation = 'destination-in';
-        selTmpCtx.drawImage(selMaskCanvas, 0, 0);
+        selTmpCtx.drawImage(selMaskCanvas, rx, ry, rw, rh, rx, ry, rw, rh);
         selTmpCtx.restore();
         src = selTmpCanvas;
       }
 
       L.ctx.save();
+      L.ctx.setTransform(1, 0, 0, 1, 0, 0);   // draw at true scale even if the layer was left scaled
       L.ctx.globalCompositeOperation = 'source-over';
       L.ctx.globalAlpha = 1;
-      L.ctx.clearRect(0, 0, docW, docH);
-      L.ctx.drawImage(selPreCanvas, 0, 0);
+      L.ctx.clearRect(rx, ry, rw, rh);
+      L.ctx.drawImage(selPreCanvas, rx, ry, rw, rh, rx, ry, rw, rh);
 
       L.ctx.globalAlpha = maxOp;
       if (activeStrokeIsEraser) L.ctx.globalCompositeOperation = 'destination-out';
       else if (L.alphaLock) L.ctx.globalCompositeOperation = 'source-atop';
       else L.ctx.globalCompositeOperation = 'source-over';
-      L.ctx.drawImage(src, 0, 0);
+      L.ctx.drawImage(src, rx, ry, rw, rh, rx, ry, rw, rh);
       L.ctx.restore();
     } else if (colorSel.active && colorSel.mask && activeStrokeTargetCanvas === selWorkCanvas) {
       L.ctx.save();
