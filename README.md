@@ -5,6 +5,7 @@ A single-file, zero-dependency HTML5 digital illustration, vector inking, storyb
 ---
 
 ## What's New in v2.6
+- **AI Upscale (Upscalewerx):** **File → AI Upscale Artwork (2x / 4x)…** sends your flattened drawing to a built-in ESRGAN upscaler that runs on your device (nothing is uploaded). Pick **Fast**, **Balanced**, or **Max detail**, compare before/after with a slider, blend with **AI strength**, then **Save PNG** or **Open in Sketchwerx** as a new canvas (up to 4096 px a side). Also works on its own at `upscale.html`. Needs an internet connection the first time to load the AI library; the model files live in `models/`.
 - **Storyboard Pro / SketchBook Pro Smooth Stroke Engine:**
   - **Solid-Center → Smooth Zero-Opacity Falloff:** Replaced stepped halo/spatter dabs with a spacing-compensated continuous bell-curve radial falloff so the centerline reaches rich solid opacity while the sides drift smoothly down to `0%` with zero beading or dark outer rings.
   - **Quadratic Midpoint Splines & Arc-Length Spacing:** Tight uniform spacing (`3.5%–6.5%`) with quadratic curve interpolation for silky, bead-free curves.

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upscalewerx · Sketchwerx AI Upscale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet studio tool, confident and precise.
+   IDEA: a lightbox with a loupe: art laid on a glowing table, a split line showing old vs new.
+   PICTURE: the compare stage itself, big, with the draggable split.
+   COLOUR and TYPE: ink ground, lightbox panel, loupe orange accent. Archivo throughout.
+   LAYOUT: stage left wide, control column right; stacks below 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#121318);--panel:light-dark(#ffffff,#1c1e25);--ink:light-dark(#16171b,#eef0f4);--mute:light-dark(#62656e,#9aa0ad);--line:light-dark(#d9d6d0,#2c2f39);--acc:#ff6a3d;--acc2:light-dark(#c2410c,#ff9b78);--table:light-dark(#d7d4ce,#0b0c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h1 b{color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:15px}
+.hdr-sp{flex:1}.emb{display:none;align-self:center}body.embed .emb{display:inline-block}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;padding:12px max(4vw,16px) 28px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><h1>Upscale<b>werx</b></h1><p>AI enlarges your art 2x or 4x, right on this device. Nothing is uploaded.</p><span class="hdr-sp"></span><button class="btn ghost emb" id="sendBtn" type="button" disabled>Open in Sketchwerx</button><button class="btn ghost emb" id="closeBtn" type="button">✕ Close</button></header>
+<main>
+<style>
+.stagewrap{background:var(--table);border-radius:14px;position:relative;min-height:min(70vh,640px);display:grid;overflow:hidden;border:1px solid var(--line)}
+.view{overflow:auto;display:grid;place-items:safe center;padding:14px;max-height:78vh}
+.view.fit{overflow:hidden}
+.stage{position:relative;touch-action:none;box-shadow:0 10px 40px #0006;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/18px 18px;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view.px canvas{image-rendering:pixelated}
+.split{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);transform:translateX(-1px);pointer-events:none}
+.split i{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:var(--acc);box-shadow:0 2px 10px #0008;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:14px}
+.tag{position:absolute;top:10px;padding:3px 9px;border-radius:99px;background:#000a;color:#fff;font-size:13px;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px;background:var(--acc)}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer}
+.drop.hide{display:none}
+.drop .card{border:2px dashed var(--mute);border-radius:16px;padding:36px 28px;max-width:420px;color:var(--ink)}
+.drop.over .card{border-color:var(--acc);background:#ff6a3d18}
+.drop svg{width:84px;height:84px;margin-bottom:8px}
+.drop h2{margin:0 0 6px;font-size:22px}
+.drop p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.viewbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.viewbar label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex:1 1 200px}
+.viewbar input[type=range]{flex:1}
+</style>
+<section>
+<div class="stagewrap">
+  <div class="view fit" id="view"><div class="stage" id="stage" hidden>
+    <canvas id="cvB"></canvas><canvas id="cvA"></canvas>
+    <div class="split" id="split"><i>⇔</i></div>
+    <span class="tag l">Before</span><span class="tag r" id="tagA">After</span>
+  </div></div>
+  <div class="drop" id="drop"><div class="card">
+    <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="8" y="14" width="52" height="42" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 50l12-14 9 9 7-7 12 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="56" cy="54" r="15" fill="var(--panel)" stroke="#ff6a3d" stroke-width="4"/><path d="M67 65l10 10" stroke="#ff6a3d" stroke-width="6" stroke-linecap="round"/><path d="M50 54h12M56 48v12" stroke="#ff6a3d" stroke-width="3"/></svg>
+    <h2>Drop your art here</h2>
+    <p>PNG, JPG or WebP. Tap to choose a file.</p>
+    <button class="btn ghost" id="sampleBtn" type="button">Try a sample sketch</button>
+  </div></div>
+</div>
+<div class="viewbar">
+  <label>Compare <input type="range" id="splitR" min="0" max="100" value="50" aria-label="Compare split"></label>
+  <button class="chip on" id="fitBtn" type="button">Fit</button>
+  <button class="chip" id="oneBtn" type="button">100%</button>
+  <button class="chip" id="pxBtn" type="button" title="Show pixels without smoothing">Pixels</button>
+</div>
+</section>
+<style>
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px;align-self:start}
+aside h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--mute)}
+.seg{display:grid;gap:6px}
+.seg.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
+.opt small{color:var(--mute);font-size:13px}
+.opt.on{border-color:var(--acc);background:#ff6a3d14}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+.btn{border:0;border-radius:10px;min-height:48px;padding:0 18px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff;font-size:17px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:15px;min-height:44px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:99px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+.chip.on{border-color:var(--acc);color:var(--acc2)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--acc);transition:width .2s}
+#status{font-size:14px;color:var(--mute);min-height:21px;margin-top:6px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
+.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right;white-space:nowrap}
+.str{display:flex;align-items:center;gap:10px}.str input{flex:1}.str output{width:3.2em;text-align:right;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.warn{color:var(--acc2)}
+#saveImg{max-width:100%;border-radius:8px;display:block;margin-top:8px}
+</style>
+<aside>
+  <div><h3>Model</h3><div class="seg" id="models">
+    <button class="opt on" data-m="slim" type="button">Fast<small>Small model, quickest. Good for previews and phones.</small></button>
+    <button class="opt" data-m="medium" type="button">Balanced<small>Sharper detail, a few times slower.</small></button>
+    <button class="opt" data-m="thick" type="button">Max detail<small>Largest model, 4x only. Slow; best on a computer.</small></button>
+  </div></div>
+  <div><h3>Scale</h3><div class="seg two" id="scales">
+    <button class="opt" data-s="2" type="button">2x</button>
+    <button class="opt on" data-s="4" type="button">4x</button>
+  </div></div>
+  <div><h3>AI strength</h3><div class="str"><input type="range" id="strR" min="0" max="100" value="100" aria-label="AI strength"><output id="strO">100%</output></div>
+  <p class="note">Lower it to blend with a plain smooth resize if the AI look is too strong.</p></div>
+  <div>
+    <div class="row"><button class="btn" id="goBtn" type="button" disabled>Upscale</button></div>
+    <div style="margin-top:10px" class="bar"><div id="prog"></div></div>
+    <div id="status">Add an image to start.</div>
+  </div>
+  <dl class="facts" id="facts"></dl>
+  <div class="row"><button class="btn ghost" id="saveBtn" type="button" disabled>Save PNG</button><button class="btn ghost" id="newBtn" type="button">New image</button></div>
+  <div id="saveBox"></div>
+  <p class="note">This uses ESRGAN super-resolution models (UpscalerJS). They sharpen edges and fill in plausible fine detail; they don't redraw or add new content the way prompt-based "creative" upscalers do.</p>
+</aside>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/upscaler@1.0.0/dist/browser/umd/upscaler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0/dist/umd/models/esrgan-slim/src/x2/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0/dist/umd/models/esrgan-slim/src/x4/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-medium@1.0.0/dist/umd/models/esrgan-medium/src/x2/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-medium@1.0.0/dist/umd/models/esrgan-medium/src/x4/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-thick@1.0.0/dist/umd/models/esrgan-thick/src/x4/index.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAXPX=16e6;
+const DEFS={slim:{2:'ESRGANSlim2x',4:'ESRGANSlim4x'},medium:{2:'ESRGANMedium2x',4:'ESRGANMedium4x'},thick:{4:'ESRGANThick4x'}};
+const st={model:'slim',scale:4,src:null,name:'art',alpha:false,pre:1,ai:null,smooth:null,out:null,split:.5,zoom:'fit',busy:false,ups:{},downloads:null,sec:0};
+const cvA=$('cvA'),cvB=$('cvB'),stage=$('stage'),view=$('view');
+
+const EMBED=new URLSearchParams(location.search).has('embed')&&window.parent!==window;
+if(EMBED)document.body.classList.add('embed');
+const MAXDOC=4096;
+
+function setStatus(t,warn){const s=$('status');s.textContent=t;s.className=warn?'warn':''}
+function setProg(p){$('prog').style.width=Math.round(p*100)+'%'}
+function fmt(w,h){return Math.round(w)+' × '+Math.round(h)}
+
+function pickBtns(){
+  document.querySelectorAll('#models .opt').forEach(b=>b.classList.toggle('on',b.dataset.m===st.model));
+  document.querySelectorAll('#scales .opt').forEach(b=>{b.classList.toggle('on',+b.dataset.s===st.scale);b.disabled=!DEFS[st.model][b.dataset.s]});
+  showFacts();
+}
+$('models').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||st.busy)return;st.model=b.dataset.m;if(!DEFS[st.model][st.scale])st.scale=4;pickBtns()});
+$('scales').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||st.busy)return;st.scale=+b.dataset.s;pickBtns()});
+
+function plan(){
+  if(!st.src)return null;
+  const w=st.src.width,h=st.src.height,s=st.scale;
+  let pre=1; if(w*h*s*s>MAXPX) pre=Math.sqrt(MAXPX/(w*h*s*s));
+  const iw=Math.max(1,Math.round(w*pre)),ih=Math.max(1,Math.round(h*pre));
+  return {w,h,iw,ih,ow:iw*s,oh:ih*s,pre};
+}
+function showFacts(){
+  const p=plan(),f=$('facts');
+  if(!p){f.innerHTML='';return}
+  let html='<dt>Original</dt><dd>'+fmt(p.w,p.h)+'</dd>';
+  if(p.pre<1) html+='<dt>Shrunk first to</dt><dd class="warn">'+fmt(p.iw,p.ih)+'</dd>';
+  html+='<dt>Output</dt><dd>'+fmt(p.ow,p.oh)+'</dd>';
+  if(st.sec) html+='<dt>Last run</dt><dd>'+st.sec.toFixed(1)+' s</dd>';
+  f.innerHTML=html;
+}
+
+/* ---- loading images ---- */
+const fileIn=$('file'),drop=$('drop');
+drop.addEventListener('click',e=>{if(e.target.id!=='sampleBtn')fileIn.click()});
+$('newBtn').addEventListener('click',()=>{if(!st.busy)fileIn.click()});
+fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)loadFile(f);fileIn.value=''});
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(f&&!st.busy)loadFile(f)});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&!st.busy)loadFile(it.getAsFile())});
+
+function loadFile(f){
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);setSource(c,(f.name||'art').replace(/\.[^.]+$/,''))};
+  img.onerror=()=>{URL.revokeObjectURL(url);setStatus('That file could not be opened as an image.',true)};
+  img.src=url;
+}
+$('sampleBtn').addEventListener('click',e=>{e.stopPropagation();setSource(sample(),'sample-sketch')});
+function sample(){
+  const c=document.createElement('canvas');c.width=200;c.height=150;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#2b3d73');gr.addColorStop(1,'#f39a6b');g.fillStyle=gr;g.fillRect(0,0,200,150);
+  g.fillStyle='#ffe3a3';g.beginPath();g.arc(150,48,20,0,7);g.fill();
+  g.fillStyle='#3a2f4f';g.beginPath();g.moveTo(0,110);g.quadraticCurveTo(60,70,120,105);g.quadraticCurveTo(160,90,200,100);g.lineTo(200,150);g.lineTo(0,150);g.fill();
+  g.fillStyle='#1d1a2a';g.fillRect(0,128,200,22);
+  g.strokeStyle='#111';g.lineWidth=2;g.fillStyle='#f4f1ea';
+  g.beginPath();g.ellipse(70,100,13,16,0,0,7);g.fill();g.stroke();
+  g.beginPath();g.moveTo(59,90);g.lineTo(55,76);g.lineTo(65,86);g.moveTo(81,90);g.lineTo(85,76);g.lineTo(75,86);g.fill();g.stroke();
+  g.fillStyle='#111';g.beginPath();g.arc(65,99,2,0,7);g.arc(75,99,2,0,7);g.fill();
+  g.font='bold 14px sans-serif';g.fillStyle='#fff';g.fillText('Night owl',108,140);
+  return c;
+}
+function setSource(c,name){
+  st.src=c;st.name=name;st.ai=st.smooth=st.out=null;st.sec=0;
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;st.alpha=false;
+  for(let i=3;i<d.length;i+=4)if(d[i]<255){st.alpha=true;break}
+  drop.classList.add('hide');stage.hidden=false;$('goBtn').disabled=false;$('saveBtn').disabled=true;$('sendBtn').disabled=true;$('saveBox').innerHTML='';
+  $('tagA').textContent='After (not run yet)';
+  const p=plan();
+  cvB.width=cvA.width=p.ow;cvB.height=cvA.height=p.oh;
+  st.smooth=smoothResize(p);
+  cvB.getContext('2d').drawImage(st.smooth,0,0);
+  const ga=cvA.getContext('2d');ga.clearRect(0,0,p.ow,p.oh);ga.drawImage(st.smooth,0,0);
+  setProg(0);setStatus(p.pre<1?'Large image: it will be shrunk a little first so the result fits in browser memory.':'Ready. Pick a model and tap Upscale.',p.pre<1);
+  showFacts();layout();
+}
+function smoothResize(p){
+  // step down/up in halves for a clean plain enlargement (the "before" view and blend base)
+  const c=document.createElement('canvas');c.width=p.ow;c.height=p.oh;const g=c.getContext('2d');
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(st.src,0,0,p.ow,p.oh);return c;
+}
+
+/* ---- upscaling ---- */
+async function getUpscaler(){
+  const key=st.model+st.scale;
+  if(st.ups[key])return st.ups[key];
+  const def=window[DEFS[st.model][st.scale]];
+  if(!def||!window.Upscaler||!window.tf)throw new Error('The AI library did not load. Check your connection and reload.');
+  const dir='models/'+st.model+'/x'+st.scale+'/';
+  const u=new Upscaler({model:{...def,path:dir+'model.json'}});
+  await u.ready;st.ups[key]=u;return u;
+}
+let current=null;
+$('goBtn').addEventListener('click',async()=>{
+  if(st.busy){current&&current.abort();return}
+  if(!st.src)return;
+  const p=plan(),go=$('goBtn');
+  st.busy=true;go.textContent='Cancel';$('saveBtn').disabled=true;$('sendBtn').disabled=true;setProg(0);
+  const t0=performance.now();let input=null;
+  try{
+    setStatus('Loading the '+({slim:'Fast',medium:'Balanced',thick:'Max detail'})[st.model]+' model…');
+    await tf.ready();
+    const u=current=await getUpscaler();
+    if(tf.getBackend()==='cpu')setStatus('No GPU access here, so this will be slow.',true);else setStatus('Upscaling…');
+    // flatten onto white for the model; transparency is put back afterwards
+    const flat=document.createElement('canvas');flat.width=p.iw;flat.height=p.ih;const fg=flat.getContext('2d');
+    fg.fillStyle='#fff';fg.fillRect(0,0,p.iw,p.ih);fg.imageSmoothingQuality='high';fg.drawImage(st.src,0,0,p.iw,p.ih);
+    input=tf.browser.fromPixels(flat);
+    const patch=st.model==='thick'?48:96;
+    const res=await u.execute(input,{output:'tensor',patchSize:patch,padding:8,awaitNextFrame:true,progress:r=>{setProg(r);setStatus('Upscaling… '+Math.round(r*100)+'%')}});
+    const ai=document.createElement('canvas');ai.width=p.ow;ai.height=p.oh;
+    const px=tf.tidy(()=>res.squeeze().clipByValue(0,255).round().cast('int32'));
+    await tf.browser.toPixels(px,ai);px.dispose();res.dispose();
+    st.ai=ai;st.sec=(performance.now()-t0)/1000;
+    compose();setProg(1);setStatus('Done. Drag the line to compare.');$('saveBtn').disabled=false;$('sendBtn').disabled=false;
+    $('tagA').textContent='After · '+st.scale+'x';showFacts();
+  }catch(err){
+    const m=String(err&&err.message||err);
+    if(/abort/i.test(m))setStatus('Cancelled.');
+    else if(/memory|OOM|context lost|WebGL/i.test(m))setStatus('Ran out of graphics memory. Try Fast, 2x, or a smaller image.',true);
+    else setStatus('Something went wrong: '+m.slice(0,160),true);
+    setProg(0);
+  }finally{
+    input&&input.dispose();st.busy=false;current=null;go.textContent='Upscale';
+  }
+});
+
+function compose(){
+  if(!st.ai)return;
+  const p=plan(),k=$('strR').value/100;
+  const o=document.createElement('canvas');o.width=p.ow;o.height=p.oh;const g=o.getContext('2d');
+  if(st.alpha){g.fillStyle='#fff';g.fillRect(0,0,p.ow,p.oh)}
+  g.drawImage(st.smooth,0,0);g.globalAlpha=k;g.drawImage(st.ai,0,0);g.globalAlpha=1;
+  if(st.alpha){ // put the original transparency back, enlarged smoothly
+    g.globalCompositeOperation='destination-in';g.drawImage(st.smooth,0,0);g.globalCompositeOperation='source-over';
+  }
+  st.out=o;const ga=cvA.getContext('2d');ga.clearRect(0,0,p.ow,p.oh);ga.drawImage(o,0,0);
+}
+$('strR').addEventListener('input',()=>{$('strO').textContent=$('strR').value+'%';compose()});
+
+/* ---- viewing ---- */
+function layout(){
+  const p=plan();if(!p)return;
+  let w=p.ow,h=p.oh;
+  if(st.zoom==='fit'){const vw=view.clientWidth-28,vh=Math.min(window.innerHeight*.7,640)-28;const k=Math.min(vw/w,vh/h,1e9);w*=k;h*=k}
+  else{const dpr=window.devicePixelRatio||1;w/=dpr;h/=dpr}
+  stage.style.width=w+'px';stage.style.height=h+'px';setSplit(st.split);
+}
+function setSplit(v){
+  st.split=Math.min(1,Math.max(0,v));const pct=st.split*100;
+  cvA.style.clipPath='inset(0 0 0 '+pct+'%)';$('split').style.left=pct+'%';$('splitR').value=Math.round(pct);
+}
+$('splitR').addEventListener('input',e=>setSplit(e.target.value/100));
+let dragging=false;
+stage.addEventListener('pointerdown',e=>{if(st.zoom!=='fit')return;dragging=true;stage.setPointerCapture(e.pointerId);move(e)});
+stage.addEventListener('pointermove',e=>{if(dragging)move(e)});
+stage.addEventListener('pointerup',()=>dragging=false);
+function move(e){const r=stage.getBoundingClientRect();setSplit((e.clientX-r.left)/r.width)}
+function zoomTo(z){st.zoom=z;view.classList.toggle('fit',z==='fit');$('fitBtn').classList.toggle('on',z==='fit');$('oneBtn').classList.toggle('on',z!=='fit');stage.style.touchAction=z==='fit'?'none':'auto';layout()}
+$('fitBtn').addEventListener('click',()=>zoomTo('fit'));
+$('oneBtn').addEventListener('click',()=>zoomTo('one'));
+$('pxBtn').addEventListener('click',()=>{const on=view.classList.toggle('px');$('pxBtn').classList.toggle('on',on)});
+const ro=new ResizeObserver(()=>layout());ro.observe(view);
+
+/* ---- saving ---- */
+$('saveBtn').addEventListener('click',()=>{
+  if(!st.out)return;
+  st.out.toBlob(async blob=>{
+    if(!blob){setStatus('Could not make the PNG.',true);return}
+    const fname=st.name+'-upscaled-'+st.scale+'x.png';
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus('Saved '+fname);
+  },'image/png');
+});
+/* ---- Sketchwerx embed bridge ---- */
+if(EMBED){
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||!e.data||e.data.type!=='sketchwerx-image'||st.busy)return;
+    const c=document.createElement('canvas');c.width=e.data.width;c.height=e.data.height;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(e.data.pixels),e.data.width,e.data.height),0,0);
+    setSource(c,e.data.name||'sketchwerx-artwork');
+  });
+  $('closeBtn').addEventListener('click',()=>{if(st.busy&&current)current.abort();parent.postMessage({type:'sketchwerx-upscale-close'},location.origin)});
+  $('sendBtn').addEventListener('click',()=>{
+    if(!st.out)return;
+    if(st.out.width>MAXDOC||st.out.height>MAXDOC){setStatus('Too big for a Sketchwerx canvas (max '+MAXDOC+' px a side). Use 2x, or Save PNG instead.',true);return}
+    const d=st.out.getContext('2d').getImageData(0,0,st.out.width,st.out.height);
+    parent.postMessage({type:'sketchwerx-upscale-open',width:d.width,height:d.height,pixels:d.data.buffer},location.origin,[d.data.buffer]);
+  });
+  parent.postMessage({type:'sketchwerx-upscale-ready'},location.origin);
+}
+pickBtns();
+}
+</script>
+</body>
+</html>
